@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env：姓名、真實站名只放 .env.local（不進 git）
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.anonymity-strings
+
+# test output
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# misc
+.DS_Store
+npm-debug.log*

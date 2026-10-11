@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "../styles/tokens.css" layer(base);
+@import "../styles/theme.css";
+
+@layer base {
+  h1, h2, h3, h4 {
+    color: var(--text-strong);
+    letter-spacing: 0;
+  }
+  a {
+    color: var(--color-accent-text);
+    text-underline-offset: 3px;
+  }
+}
