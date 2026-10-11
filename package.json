@@ -14,7 +14,7 @@
     "start": "NEXT_TELEMETRY_DISABLED=1 next start -p 3000",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && node --test ci/__tests__/*.test.mjs",
     "guards": "node ci/guard-deps.mjs && node ci/guard-env.mjs && node ci/guard-build-env.mjs && node ci/anonymity-grep.mjs && npm run contrast",
     "contrast": "node ci/contrast/run.mjs",
     "e2e": "playwright test",
