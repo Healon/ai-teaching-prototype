@@ -1,7 +1,32 @@
 import { Play } from "lucide-react";
+import type { CourseDTO } from "@/lib/data/types";
 
-/** 試看影片位置的非播放占位（原型專用；模擬播放器於 PM4）。不是按鈕、不會播放。 */
-export function MockVideoPreview({ title }: { title: string }) {
+/** 原型本機影片預覽；無影片資料時保留非播放占位。 */
+export function MockVideoPreview({ title, previewVideo }: { title: string; previewVideo: CourseDTO["previewVideo"] }) {
+  if (previewVideo) {
+    return (
+      <figure data-testid="video-preview" className="m-0">
+        <video
+          controls
+          playsInline
+          preload="metadata"
+          poster={previewVideo.poster}
+          aria-label={previewVideo.label}
+          aria-describedby="preview-caption-note"
+          width={1668}
+          height={1080}
+          className="fixed-dark block aspect-[1668/1080] h-auto w-full rounded-lg border border-line bg-black object-contain"
+        >
+          <source src={previewVideo.src} type="video/mp4" />
+          您的瀏覽器不支援 HTML5 影片播放，請使用支援影片播放的瀏覽器。
+        </video>
+        <figcaption className="mt-2 text-sm text-fg-muted">
+          <span className="block">{previewVideo.label}</span>
+          <span id="preview-caption-note" className="block">示範影片尚無字幕</span>
+        </figcaption>
+      </figure>
+    );
+  }
   return (
     <figure data-testid="video-preview" className="m-0">
       <div

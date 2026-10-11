@@ -27,11 +27,17 @@ describe("catalog fixtures（示範課程）", () => {
     expect(course!.price).toBe(2400);
     expect(course!.durationDays).toBe(90);
     expect(course!.trailer).not.toBeNull();
+    expect(course!.previewVideo).toEqual({
+      src: "/media/sample-clip.mp4",
+      poster: "/media/sample-clip-poster.jpg",
+      label: "示範影片（僅示意）",
+    });
   });
 
   it("對照課沒有試看（001 AC-07）", async () => {
     const course = await repos.catalog.getCourseBySlug(ctx, "ai-writing-basics");
     expect(course?.trailer).toBeNull();
+    expect(course?.previewVideo).toBeNull();
   });
 
   it("講師只有匿名槽位 A／B，且 fixture 文字不含講師姓名欄位", async () => {

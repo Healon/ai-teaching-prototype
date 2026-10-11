@@ -43,7 +43,7 @@ test("課程頁內容：hero、示範 banner、價格、學習重點、適合對
   await expect(page.getByText("佔位，待業主提供").first()).toBeVisible();
 });
 
-test("匿名講師、試看占位（非播放）、FAQ、退款說明", async ({ page }) => {
+test("匿名講師、示範影片、FAQ、退款說明", async ({ page }) => {
   await page.goto(COURSE);
   const cards = page.getByTestId("instructor-card");
   await expect(cards).toHaveCount(2);
@@ -52,7 +52,8 @@ test("匿名講師、試看占位（非播放）、FAQ、退款說明", async ({
   await expect(page.getByTestId("instructors")).toContainText("講師簡介尚未提供");
   const preview = page.getByTestId("video-preview");
   await expect(preview).toBeVisible();
-  await expect(preview.locator("video, iframe, button, a")).toHaveCount(0);
+  await expect(preview.locator("video")).toHaveCount(1);
+  await expect(preview.locator("iframe")).toHaveCount(0);
   const faq = page.getByTestId("faq");
   await expect(faq.locator("details")).toHaveCount(4);
   const refundQ = faq.getByText("可以退款嗎？");
@@ -60,6 +61,40 @@ test("匿名講師、試看占位（非播放）、FAQ、退款說明", async ({
   await expect(faq).toContainText("開通影片觀看權限後不退款");
   await expect(page.getByTestId("refund-section")).toContainText("開通影片觀看權限後不退款");
   await expect(page.getByTestId("refund-note")).toContainText("開通影片觀看權限後不退款");
+});
+
+test("本機示範影片有原生控制、海報、固定比例且可以播放", async ({ page, request }) => {
+  await page.goto(COURSE);
+  const video = page.locator("video");
+  await expect(video).toBeVisible();
+  await expect(video.locator("source")).toHaveAttribute("src", /^\/media\//);
+  await expect(video.locator("source")).toHaveAttribute("type", "video/mp4");
+  await expect(video).toHaveAttribute("poster", "/media/sample-clip-poster.jpg");
+  await expect(video).toHaveAttribute("controls", "");
+  await expect(video).toHaveAttribute("playsinline", "");
+  await expect(video).toHaveAttribute("preload", "metadata");
+  await expect(video).not.toHaveAttribute("autoplay");
+  await expect(video).toHaveAttribute("aria-label", "示範影片（僅示意）");
+  await expect(page.getByText("示範影片（僅示意）", { exact: true })).toBeVisible();
+  await expect(page.getByText("示範影片尚無字幕", { exact: true })).toBeVisible();
+  const src = (await video.locator("source").getAttribute("src"))!;
+  const response = await request.get(src);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("video/mp4");
+  expect((await request.get("/media/sample-clip-poster.jpg")).status()).toBe(200);
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.readyState)).toBeGreaterThanOrEqual(1);
+  expect(await video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  const before = (await video.boundingBox())!;
+  expect(before.width / before.height).toBeCloseTo(1668 / 1080, 2);
+  await video.focus();
+  await expect(video).toBeFocused();
+  await video.press("Space");
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
+  await video.evaluate((el: HTMLVideoElement) => el.pause());
+  const after = (await video.boundingBox())!;
+  expect(after.width).toBe(before.width);
+  expect(after.height).toBe(before.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
 test("對照課沒有試看區；不存在的 slug 為 404", async ({ page }) => {

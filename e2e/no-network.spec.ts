@@ -24,6 +24,11 @@ test("G-05：殼頁與互動不產生任何對外請求", async ({ page, context
   for (const path of [...SHELL_PAGES, ...COURSE_PAGES]) {
     await page.goto(path, { waitUntil: "networkidle" });
   }
+  await page.goto("/courses/academic-teaching-agent", { waitUntil: "networkidle" });
+  const video = page.locator("video");
+  await video.evaluate((el: HTMLVideoElement) => el.play());
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
+  await video.evaluate((el: HTMLVideoElement) => el.pause());
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByTestId("theme-toggle").click();
   await page.evaluate(() => document.fonts.ready);

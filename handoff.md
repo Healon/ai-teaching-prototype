@@ -40,9 +40,11 @@
 `.github/workflows/ci.yml` 在 2026-10-11 首次推送前從未執行過。
 
 **CI 首次執行結果**：GitHub Actions run 38107148445（commit `b8a8fd9`，push 到 `main`）**全部步驟成功**，`npm run ci`（lint → typecheck → test → guards → build → e2e）在 ubuntu-latest、Node 20 約 3 分 13 秒通過。連結：<https://github.com/Healon/ai-teaching-prototype/actions/runs/38107148445>。注意：該次沒有設定 `PROTO_FORBIDDEN_STRINGS`，G-12 只做結構檢查；GitHub 另有 Node 20 action 棄用與 ubuntu-latest 將於 2026-10-19 遷移到 Ubuntu 26 的警告，尚未處理。
+| 本機示範影片 | `/courses/academic-teaching-agent` 的試看區改為可播放的 HTML5 影片（`public/media/sample-clip.mp4`，約 60 秒、6 MB，業主自有內容，僅私有原型預覽）；標示「示範影片（僅示意）」「示範影片尚無字幕」；無外部嵌入。細節見 `docs/course-page-notes.md` |
 
 ## 已知缺口
 
+- 示範影片畫面內含真人面孔與暱稱（業主自有內容）；與「講師預設匿名」原則不同，影片須只用於私有預覽，分享給受測者前要業主決定是否更換或遮蔽。
 - G-12 真名比對**尚未實跑**：`PROTO_FORBIDDEN_STRINGS` 為空，只做結構檢查。要實跑先在 `.env.local`（本機）與 repo secret（CI）設定。
 - 字型載入（每頁約 1.0～1.2 MB，估）尚未用真機 4G 量測；尚無 iPhone／Android／NVDA 實機測試。
 - `npm audit` 4 個 high，都在開發用 lint 工具鏈（`@next/eslint-plugin-next` → fast-glob → micromatch → braces），不影響執行，未降版。

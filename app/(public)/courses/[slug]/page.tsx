@@ -184,10 +184,10 @@ export default async function CourseIntroPage({ params }: { params: Params }) {
             </div>
           </section>
 
-          {course.trailer ? (
+          {course.previewVideo || course.trailer ? (
             <section aria-labelledby="trailer-title">
               <SectionTitle id="trailer-title">試看</SectionTitle>
-              <MockVideoPreview title={course.trailer.title} />
+              <MockVideoPreview title={course.trailer?.title ?? course.title} previewVideo={course.previewVideo} />
             </section>
           ) : null}
 

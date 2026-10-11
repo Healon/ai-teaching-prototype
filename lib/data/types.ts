@@ -30,6 +30,8 @@ export interface CourseDTO {
   price: number;
   durationDays: DurationDays;
   trailer: { videoUid: string; title: string } | null;
+  /** 本機示範影片；無檔案時保留非影片占位。 */
+  previewVideo: { src: `/media/${string}`; poster: `/media/${string}`; label: string } | null;
   status: "draft" | "published" | "unlisted";
   publishedAt: IsoDateTime | null;
   coverPath: string | null;
