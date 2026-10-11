@@ -39,6 +39,7 @@ Next.js App Router、TypeScript、Tailwind。Node 20。深色預設、可切淺�
 ## 進度
 - PM0 完成：外殼、深淺色、截圖、lint/測試/建置全過
 - 示範課程頁完成：`/courses`、`/courses/academic-teaching-agent`、確認頁、訂單頁；已同步到使用者 Mac
+- 2026-10-11 示範課程頁試看區換成本機可播放影片（業主自有約 60 秒、6 MB）；影片畫面含真人面孔與暱稱，僅限私有預覽
 - 下一步：PM1 基礎元件與示範面板（前置：安裝 Radix primitives）
 
 ## 已知缺口
