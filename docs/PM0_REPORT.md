@@ -2,6 +2,8 @@
 
 日期：2026-10-11（台北時間）　範圍：僅本機，未部署、未建 GitHub remote、未推送。
 
+> 更新（2026-10-11）：本報告撰寫時尚無 remote；之後已依業主指示推送到私有 repo `Healon/ai-teaching-prototype`，見 `handoff.md`。
+
 ## 1. 現有內容
 - Next.js 16.4.0＋TypeScript strict＋Tailwind v4 的獨立原型專案（`/workspace/ai-teaching-prototype`，本機 git，作者 `Prototype Dev <proto@localhost>`，無 remote）。
 - 應用外殼：深色預設／淺色切換（cookie＋本機保存，伺服端直接輸出 `data-theme` 避免閃爍）、固定「原型」色帶與模擬時間標示、頁首頁尾、元件樣式展示頁（按鈕、字級、狀態語彙、講師顯示）。

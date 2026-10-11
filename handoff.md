@@ -1,0 +1,74 @@
+# 交接說明（handoff.md）
+
+狀態：草案，待業主審核<br>
+版本：0.4<br>
+修訂日期：2026-10-11
+
+## 一句話
+
+這是**非產品原型**（mock 資料、無真實付款、無外部服務）。PM0（骨架與守門）與一組示範課程頁已完成並在本機驗證；下一步是 PM1。
+
+## 位置
+
+- GitHub（私有）：<https://github.com/Healon/ai-teaching-prototype>（2026-10-11 首次推送；分支 `main`）
+- 設計與計畫文件：<https://github.com/Healon/ai-teaching-web>（`docs/design/`；PR 合併前在分支 `design-plan-2026-10-10`）
+- 業主 Mac：`~/ai-teaching-prototype`（已複製並裝好依賴，`npm run dev` 預覽）。**注意**：該份是複本，與本 repo 之間沒有自動同步。
+- 部署：**無**（未上 Vercel）。
+
+## 已完成
+
+| 項目 | 說明 |
+| --- | --- |
+| PM0 骨架與守門 | Next.js 16.4.0＋TypeScript strict＋Tailwind v4；深色預設、可切淺色；固定「原型」色帶；token 接入；7 條自訂 ESLint 規則；守門 G-01～G-12 腳本與故意失敗測試；Playwright（390／1280）與 axe |
+| 示範課程頁 | `/courses`、`/courses/academic-teaching-agent`（學術教學 Agent，示意內容）、`/courses/ai-writing-basics`、`/checkout/course/[id]`、`/orders/[code]`；匿名講師；桌機黏性購買卡、手機底部購買列；確認頁不含收款帳號 |
+
+## 驗證數字（出處見文件，均在本機執行）
+
+| 項目 | 結果 | 出處 |
+| --- | --- | --- |
+| PM0：lint／typecheck | 0 錯誤 0 警告／通過 | `docs/PM0_REPORT.md` §3 |
+| PM0：vitest／node:test | 152 項／29 項全過 | 同上 |
+| PM0：build | 通過，12 條路由 | 同上 |
+| PM0：Playwright | 52 通過、2 略過、0 失敗 | 同上 |
+| PM0：對比 | 157 組，非預期不通過 0 | 同上 |
+| 示範課程頁 | 自動檢查（vitest、Playwright、axe 深淺兩主題、G-05／06／08／12 逐頁）當時全過；**總數未另記錄** | `docs/course-page-notes.md` |
+
+要最新數字請在乾淨環境跑 `npm run ci`。
+
+### CI（GitHub Actions）
+
+`.github/workflows/ci.yml` 在這次推送前**從未執行過**。首次執行結果：見下方「CI 首次執行結果」（推送後填寫；若為空，表示尚未確認，不得視為通過）。
+
+**CI 首次執行結果**：（待填）
+
+## 已知缺口
+
+- G-12 真名比對**尚未實跑**：`PROTO_FORBIDDEN_STRINGS` 為空，只做結構檢查。要實跑先在 `.env.local`（本機）與 repo secret（CI）設定。
+- 字型載入（每頁約 1.0～1.2 MB，估）尚未用真機 4G 量測；尚無 iPhone／Android／NVDA 實機測試。
+- `npm audit` 4 個 high，都在開發用 lint 工具鏈（`@next/eslint-plugin-next` → fast-glob → micromatch → braces），不影響執行，未降版。
+- 自訂 lint 攔不到動態組字串、`Reflect.get`、`eval`，需 code review 補。
+- 只有殼頁與示範課程頁：P1～P4 流程頁、完整 mock 資料與示範面板尚未開始；owner 模式目前也只顯示匿名講師（真名顯示留到 PM3）。
+- `.npmrc` 設 `legacy-peer-deps=true`（本機 npm 9.2 的問題）。
+- 業主 Mac 上的複本與本 repo 不同步。
+
+## 下一步
+
+**PM1：基礎元件與示範面板**（計畫 §6.2：2～3 人天）。內容：`components/ui` 全部、`DemoPanel`（主持人模式、身分切換、重設資料、模擬管理員已核准）、`/dev/mailbox` 殼、`lib/format`、`lib/clock`；對比與 Hero 焦點環重跑；字型首屏真機 4G 量測一次。
+
+**前置**：安裝 Radix primitives；確認工時（18～25 人天，單人）。需要業主說「開始 PM1」後再做。
+
+## 待業主決定
+
+1. **DQ-29**：原型完成後封存或續用（PM7b 結束時決定）。
+2. **第一次分享給受測者前**（PC-11）：Vercel 方案（Pro／Hobby）、是否算商業使用、保護方式與費用。Hobby 限非商業，「處理付款」示範可能被視為商業；Pro 密碼保護每專案每月約 USD 20（出自設計審查，**以 Vercel 官方現況為準**）。目前不部署。
+3. **示範課程頁偏離計畫的 4 點是否採用**（`docs/course-page-notes.md`）：
+   - 大綱顯示示意時長（計畫原決定不顯示）；
+   - 「開通影片觀看權限後不退款」文字（正式條款待法律／消保專業審定）；
+   - 逐項標「佔位，待業主提供」（計畫原建議不逐項標）；
+   - 課程代號「03」不顯示在畫面（要顯示一行可加）。
+4. 受測者招募、錄影同意說明、測試用實機（PC-4、PC-5、PC-8）。
+5. 設定 CI secret `PROTO_FORBIDDEN_STRINGS` 與本機 `.env.local` 以實跑 G-12（由業主決定要比對的字串）。
+
+## 專案記憶
+
+[`docs/project-memory.md`](docs/project-memory.md) 是代理人專案記憶的複本（目標、決定、進度、缺口、使用者偏好）。

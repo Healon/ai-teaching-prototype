@@ -1,13 +1,53 @@
-# ai-teaching-web 原型（本機）
+# ai-teaching-prototype：仁品創課（ai-teaching-web）原型
 
 > ## ⚠️ 非產品原型，只使用 mock 資料（示意內容）
 >
 > - 這不是正式產品，畫面與資料全部是**示意內容**。
 > - **不收集真實個資、不連真實服務、不收款**（不連資料庫、影片、寄信、金流等任何外部服務）。
-> - 只在本機（`localhost`／`127.0.0.1`）預覽；尚未部署、尚未建立 GitHub remote。
+> - 只在本機（`localhost`／`127.0.0.1`）預覽；**尚未部署**（未上 Vercel）。程式碼已於 2026-10-11 依業主指示推送到**私有** GitHub repo `Healon/ai-teaching-prototype`。
 > - 本原型的資料只存在這個瀏覽器，換瀏覽器或裝置看不到。
 
-依據：工作計畫 v0.4（`/workspace/design_ref/prototype_work_plan.md`）與設計計畫 v0.4。目前進度：**PM0 骨架與守門**＋**示範課程頁**（`/courses`、`/courses/academic-teaching-agent`，見 [`docs/course-page-notes.md`](docs/course-page-notes.md)）（細節、驗收與偏離見 [`docs/pm0-notes.md`](docs/pm0-notes.md)）。
+依據：[`spec.md`](spec.md)（本原型規格摘要）、工作計畫 v0.4 與設計計畫 v0.4（在 [`Healon/ai-teaching-web`](https://github.com/Healon/ai-teaching-web) 的 `docs/design/`）。
+接手者請先讀 [`agent.md`](agent.md) 與 [`handoff.md`](handoff.md)。
+
+## 目前狀態（誠實版）
+
+- **只是原型**：全部為示意內容（mock 資料），**沒有真實付款、沒有真實會員、沒有任何外部服務**，不是正式產品。
+- 已完成：**PM0 骨架與守門**＋**示範課程頁與最小購買流程**。尚未開始：PM1（基礎元件與示範面板）以後。
+- **GitHub Actions CI**（`.github/workflows/ci.yml`）在首次推送到 `main` 時才第一次在 GitHub 上執行；其結果見 [`handoff.md`](handoff.md) 的「CI」一節，**在那之前不可當作已驗證**。
+- 尚未部署、尚未以真機測過、G-12 真名比對尚未用真名實跑。
+
+## 頁面與網址（`npm run dev` 後，`http://127.0.0.1:3000` 起）
+
+| 網址 | 內容 |
+| --- | --- |
+| `/` | PM0 殼頁：樣式展示、深淺色切換、講師顯示模式 |
+| `/courses` | 課程列表（2 張課程卡） |
+| `/courses/academic-teaching-agent` | 範例課程「學術教學 Agent」介紹頁（主要示範；講師一律匿名） |
+| `/courses/ai-writing-basics` | 對照課；不存在的 slug 回 404 |
+| `/checkout/course/[id]` | 確認購買（模擬）：**不顯示收款帳號**（DQ-27） |
+| `/orders/[code]` | 訂單已建立（模擬）：此時才顯示示範轉帳資訊；範例短碼 `K7Q2M9`；有「您轉出帳號的後五碼」欄（DQ-28）；不保存任何資料 |
+| `/login`、`/me`、`/admin`、`/dev/*`、`/wireframes` | 佔位；`/admin` 對訪客與會員回 404 |
+
+啟動：
+
+```bash
+npm ci
+cp .env.example .env.local
+npm run dev        # http://127.0.0.1:3000
+```
+
+## 驗證數字（出處：[`docs/PM0_REPORT.md`](docs/PM0_REPORT.md)、[`docs/course-page-notes.md`](docs/course-page-notes.md)）
+
+PM0 完成時（2026-10-11，在本機獨立重跑）：lint 0 錯誤 0 警告；typecheck 通過；vitest 152 項＋node:test 29 項全過；`npm run build` 通過（12 條路由）；Playwright 52 通過、2 略過（無禁用字串時 G-12 字串比對不跑）、0 失敗；對比 157 組，非預期不通過 0。
+示範課程頁加入後，`docs/course-page-notes.md` 記錄新增了 vitest 與 Playwright 測試（深淺兩主題 axe、G-05／G-06／G-08／G-12 逐頁檢查），自動檢查當時全過；**該次的總數沒有另行記錄**，要最新數字請重跑 `npm run ci`。
+
+## 隱私規則（務必遵守）
+
+- 講師一律匿名（「講師 A／B」）；真名、真實站名、公司名、個人 email 不進 git。
+- 真名只放不進 git 的 `.env.local`（`PROTO_OWNER_DISPLAY_NAME`、`PROTO_FORBIDDEN_STRINGS`）。repo 只有 `.env.example`。
+- 不連任何外部服務、不放任何金鑰；G-03／G-04 守門會擋相關套件與環境變數。
+- 本 repo 為**私有**；未經業主同意不要改為公開、不要部署、不要分享給受測者。
 
 ## 環境需求
 
@@ -67,7 +107,7 @@ cp .env.example .env.local     # 必要：沒有 PROTOTYPE=1 會拒絕啟動與�
 | `npm run screens` | 以正式建置拍 PM0 殼頁截圖到 `docs/screens/` |
 | `npm run ci` | **一條指令本機串**：lint → typecheck → unit tests → guards → build → e2e |
 
-`.github/workflows/ci.yml` 已建立但**不會執行**（尚無 GitHub remote）；本機以 `npm run ci` 跑同一串。
+`.github/workflows/ci.yml` 在推送到 `main` 與 pull request 時於 GitHub Actions 執行同一串；本機以 `npm run ci` 跑。G-12 的禁用字串在 CI 由 repo secret `PROTO_FORBIDDEN_STRINGS` 提供（目前未設定，只做結構檢查）。
 
 ## 結構
 
@@ -101,7 +141,7 @@ eslint-rules/            # 自訂規則＋__tests__（RuleTester）
 ci/                      # guard-*.mjs、anonymity-grep.mjs、contrast/、__tests__（node:test）
 e2e/                     # Playwright specs
 tests/unit/              # vitest
-docs/                    # pm0-notes.md、screens/
+docs/                    # PM0_REPORT.md、pm0-notes.md、course-page-notes.md、project-memory.md、screens/
 ```
 
 資料層規則：元件只吃 props；容器只經 `getRepos(ctx)`，`ctx = { userId, now }`；時間只來自 `ctx.now`（cookie `proto_now`，預設 `2026-10-10T21:30:00+08:00`）；示範身分在 cookie `proto_identity`。
@@ -128,7 +168,7 @@ docs/                    # pm0-notes.md、screens/
 | --- | --- | --- |
 | Vercel 部署（含首次部署 bootstrap 程序、G-02 原程序） | 延後 | 第一次要分享給受測者（對外分享）前，重新問業主（PC-11） |
 | 保護方式（Password Protection／Vercel Authentication＋Shareable Link）與費用、是否算商業使用 | 延後 | 同上，由業主決定 |
-| GitHub 私有 remote（`.github/workflows/ci.yml` 屆時生效） | 延後 | 需要對外分享或交接時；存取者屆時決定（OD-16、DQ-29） |
+| GitHub 私有 remote | **已建立（2026-10-11，業主指示）**：`Healon/ai-teaching-prototype`，私有 | 取代原 OD-16「之後再建」的時點；存取者目前只有 Healon；DQ-29（封存或續用）仍待 PM7b 結束時決定 |
 | 區網分享（受測者手機連主持人筆電） | 未開啟（dev／start 只綁 127.0.0.1） | 須先問業主，且只在測試當下開啟 |
 
 ## 已知限制
