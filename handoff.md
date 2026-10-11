@@ -37,9 +37,9 @@
 
 ### CI（GitHub Actions）
 
-`.github/workflows/ci.yml` 在這次推送前**從未執行過**。首次執行結果：見下方「CI 首次執行結果」（推送後填寫；若為空，表示尚未確認，不得視為通過）。
+`.github/workflows/ci.yml` 在 2026-10-11 首次推送前從未執行過。
 
-**CI 首次執行結果**：（待填）
+**CI 首次執行結果**：GitHub Actions run 38107148445（commit `b8a8fd9`，push 到 `main`）**全部步驟成功**，`npm run ci`（lint → typecheck → test → guards → build → e2e）在 ubuntu-latest、Node 20 約 3 分 13 秒通過。連結：<https://github.com/Healon/ai-teaching-prototype/actions/runs/38107148445>。注意：該次沒有設定 `PROTO_FORBIDDEN_STRINGS`，G-12 只做結構檢查；GitHub 另有 Node 20 action 棄用與 ubuntu-latest 將於 2026-10-19 遷移到 Ubuntu 26 的警告，尚未處理。
 
 ## 已知缺口
 

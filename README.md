@@ -14,7 +14,7 @@
 
 - **只是原型**：全部為示意內容（mock 資料），**沒有真實付款、沒有真實會員、沒有任何外部服務**，不是正式產品。
 - 已完成：**PM0 骨架與守門**＋**示範課程頁與最小購買流程**。尚未開始：PM1（基礎元件與示範面板）以後。
-- **GitHub Actions CI**（`.github/workflows/ci.yml`）在首次推送到 `main` 時才第一次在 GitHub 上執行；其結果見 [`handoff.md`](handoff.md) 的「CI」一節，**在那之前不可當作已驗證**。
+- **GitHub Actions CI**（`.github/workflows/ci.yml`）已於 2026-10-11 首次推送到 `main` 時在 GitHub 上跑過一次並通過（細節與限制見 [`handoff.md`](handoff.md)「CI」一節）；之後的推送請以 Actions 實際結果為準。
 - 尚未部署、尚未以真機測過、G-12 真名比對尚未用真名實跑。
 
 ## 頁面與網址（`npm run dev` 後，`http://127.0.0.1:3000` 起）
