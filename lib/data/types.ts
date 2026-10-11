@@ -1,0 +1,169 @@
+/**
+ * DTO 型別（工作計畫 §4.4 型別對照表）。時間欄位一律 ISO 字串。
+ * PM0 為骨架：欄位依對照表列出，業務細節於 PM2～PM5 依需要補齊。
+ */
+
+export type IsoDateTime = string;
+
+/** 示範身分（cookie `proto_identity`，工作計畫 §7.1）。 */
+export type ProtoIdentity = "guest" | "m_wang" | "m_chen" | "m_chang" | "m_new" | "admin";
+
+export interface RequestCtx {
+  userId: string | null;
+  now: IsoDateTime;
+}
+
+export type DurationDays = 30 | 60 | 90 | null;
+
+export interface CourseDTO {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  descriptionMd: string;
+  categoryId: string;
+  price: number;
+  durationDays: DurationDays;
+  trailer: { videoUid: string } | null;
+  status: "draft" | "published" | "unlisted";
+  publishedAt: IsoDateTime | null;
+  coverPath: string | null;
+  /** 技計無此欄位；repo 內只有「講師 A／B」佔位，真名由部署設定注入（§4.2）。 */
+  instructors: InstructorSlot[];
+}
+
+/** 講師只以佔位槽位表示，不存任何姓名字串。 */
+export type InstructorSlot = "A" | "B";
+
+export interface LessonDTO {
+  id: string;
+  courseId: string;
+  position: number;
+  title: string;
+  videoUid: string | null;
+}
+
+export interface LessonMaterialDTO {
+  lessonId: string;
+  bodyMd: string;
+  updatedAt: IsoDateTime;
+}
+
+export interface BundleDTO {
+  id: string;
+  slug: string;
+  title: string;
+  price: number;
+  durationDays: DurationDays;
+  courseIds: string[];
+}
+
+export interface MemberDTO {
+  userId: string;
+  displayName: string;
+  email: string;
+  emailConfirmedAt: IsoDateTime | null;
+}
+
+export type OrderStatus =
+  | "pending_payment"
+  | "submitted"
+  | "needs_correction"
+  | "needs_supplement"
+  | "approved"
+  | "expired"
+  | "cancelled"
+  | "refund_revoked";
+
+export interface OrderDTO {
+  id: string;
+  shortCode: string;
+  userId: string;
+  kind: "course" | "bundle";
+  courseId: string | null;
+  bundleId: string | null;
+  amountDueSnapshot: number;
+  durationDaysSnapshot: DurationDays;
+  productTitleSnapshot: string;
+  status: OrderStatus;
+  createdAt: IsoDateTime;
+  paymentDeadlineAt: IsoDateTime;
+  approvedAt: IsoDateTime | null;
+  closedAt: IsoDateTime | null;
+  taxId?: string;
+  invoiceTitle?: string;
+}
+
+export interface OrderItemDTO {
+  orderId: string;
+  courseId: string;
+  courseTitleSnapshot: string;
+  position: number;
+}
+
+export interface PaymentSubmissionDTO {
+  orderId: string;
+  version: number;
+  paidOn: string;
+  amount: number;
+  accountLast5: string;
+  evidenceFileId: string | null;
+  clientRequestId: string;
+  submittedAt: IsoDateTime;
+  supersededAt: IsoDateTime | null;
+}
+
+export interface EvidenceFileDTO {
+  id: string;
+  source: "member_upload" | "email_supplement" | "bank_proof";
+  fileName: string;
+  mime: string;
+  sizeBytes: number;
+  uploadStatus: "pending" | "uploaded" | "failed";
+}
+
+export interface OrderEventDTO {
+  event: string;
+  memberVisibleNote: string | null;
+  adminNote: string | null;
+  reason: string | null;
+  actorId: string | null;
+  at: IsoDateTime;
+}
+
+export interface GrantDTO {
+  userId: string;
+  courseId: string;
+  sourceKind: "order" | "bundle_order" | "gift" | "extension" | "manual";
+  orderId?: string;
+  startsAt: IsoDateTime;
+  /** null＝永久 */
+  endsAt: IsoDateTime | null;
+  reason?: string;
+  revokedAt?: IsoDateTime;
+  revokedReason?: string;
+}
+
+export interface LessonProgressDTO {
+  userId: string;
+  lessonId: string;
+  completed: boolean;
+  updatedAt: IsoDateTime;
+}
+
+export interface MockMailDTO {
+  to: string;
+  subject: string;
+  bodyBlocks: string[];
+  cta: { label: string; href: string } | null;
+  eventType: string;
+  at: IsoDateTime;
+}
+
+export type DenyReason = "expired" | "revoked" | "no_entitlement" | "not_logged_in" | "video_not_ready";
+
+export interface PlaybackDecisionDTO {
+  decision: "allow" | "deny";
+  denyReason: DenyReason | null;
+  tokenExp: IsoDateTime | null;
+}

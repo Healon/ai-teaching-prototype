@@ -1,0 +1,82 @@
+/**
+ * client store：全站唯一可以碰 localStorage 的模組（ESLint `proto/no-direct-storage`）。
+ * 鍵格式：`proto:v1:{identity}:{entity}`；主題偏好不分身分：`proto:v1:prefs:theme`。
+ * PM0 只提供基本讀寫與「登出清草稿」骨架；訂單、進度等實體於 PM2～PM5 擴充。
+ */
+"use client";
+
+import type { ProtoIdentity } from "@/lib/data/types";
+
+const PREFIX = "proto:v1";
+
+export type ThemePreference = "dark" | "light";
+
+function storage(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage;
+  } catch {
+    // Safari 私密瀏覽等情況可能丟錯：當作無 storage
+    return null;
+  }
+}
+
+export function entityKey(identity: ProtoIdentity, entity: string): string {
+  return `${PREFIX}:${identity}:${entity}`;
+}
+
+export function readJSON<T>(key: string): T | null {
+  const raw = storage()?.getItem(key);
+  if (raw == null) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function writeJSON(key: string, value: unknown): void {
+  storage()?.setItem(key, JSON.stringify(value));
+}
+
+export function removeKey(key: string): void {
+  storage()?.removeItem(key);
+}
+
+/** 列出（並可刪除）符合前綴的鍵；［重設示範資料］與「登出清草稿」用。 */
+export function removeKeysWithPrefix(prefix: string): number {
+  const s = storage();
+  if (!s) return 0;
+  const keys: string[] = [];
+  for (let i = 0; i < s.length; i++) {
+    const k = s.key(i);
+    if (k?.startsWith(prefix)) keys.push(k);
+  }
+  for (const k of keys) s.removeItem(k);
+  return keys.length;
+}
+
+/** 登出這台裝置：清除全部草稿鍵（不清訂單與進度；主題偏好不清，設計計畫 §8.11）。 */
+export function clearDraftsOnSignOut(): number {
+  const s = storage();
+  if (!s) return 0;
+  let n = 0;
+  for (let i = s.length - 1; i >= 0; i--) {
+    const k = s.key(i);
+    if (k?.startsWith(`${PREFIX}:`) && k.includes(":draft:")) {
+      s.removeItem(k);
+      n++;
+    }
+  }
+  return n;
+}
+
+const THEME_KEY = `${PREFIX}:prefs:theme`;
+
+export function loadThemePreference(): ThemePreference | null {
+  const v = readJSON<string>(THEME_KEY);
+  return v === "light" || v === "dark" ? v : null;
+}
+
+export function saveThemePreference(theme: ThemePreference): void {
+  writeJSON(THEME_KEY, theme);
+}
