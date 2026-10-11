@@ -1,0 +1,140 @@
+# ai-teaching-web 原型（本機）
+
+> ## ⚠️ 非產品原型，只使用 mock 資料（示意內容）
+>
+> - 這不是正式產品，畫面與資料全部是**示意內容**。
+> - **不收集真實個資、不連真實服務、不收款**（不連資料庫、影片、寄信、金流等任何外部服務）。
+> - 只在本機（`localhost`／`127.0.0.1`）預覽；尚未部署、尚未建立 GitHub remote。
+> - 本原型的資料只存在這個瀏覽器，換瀏覽器或裝置看不到。
+
+依據：工作計畫 v0.4（`/workspace/design_ref/prototype_work_plan.md`）與設計計畫 v0.4。目前進度：**PM0 骨架與守門**（細節、驗收與偏離見 [`docs/pm0-notes.md`](docs/pm0-notes.md)）。
+
+## 環境需求
+
+| 項目 | 版本／說明 |
+| --- | --- |
+| Node.js | 20.19 以上（本機驗證：20.19.2） |
+| npm | 9 以上（本機：9.2.0；見下方 `.npmrc` 說明） |
+| Google Chrome | E2E 與截圖使用系統 Chrome `/usr/bin/google-chrome`，**不下載 Playwright 瀏覽器**；其他路徑以 `CHROME_PATH` 指定 |
+| Python 3 | `npm run contrast` 用（只需標準函式庫） |
+
+### 寫死的主要版本（package.json 皆為精確版本）
+
+| 套件 | 版本 | 備註 |
+| --- | --- | --- |
+| next | **16.4.0** | App Router、Turbopack；技計尚未鎖主版本（PC-7），先用當時穩定版 |
+| react／react-dom | 19.3.0 | |
+| typescript | 6.0.3 | `strict`＋`noUncheckedIndexedAccess`；未用 7.x（typescript-eslint 8.71.1 只支援 <6.1） |
+| tailwindcss／@tailwindcss/postcss | 4.3.3 | v4 `@theme inline` |
+| eslint／typescript-eslint | 10.12.0／8.71.1 | flat config＋自訂規則 |
+| vitest | 4.1.11 | 5.x 需 Node 22，本機 Node 20 |
+| @playwright/test／@axe-core/playwright | 1.64.0／4.13.0 | |
+| @fontsource/noto-sans-tc／poppins | 5.3.0 | 字體自我託管來源（OFL） |
+
+`.npmrc` 設 `legacy-peer-deps=true`：本機 npm 9.2.0 解析 vitest 的選用 peer 依賴時會當掉（`Cannot read properties of null (reading 'edgesOut')`），這是 npm 本身的問題；所有 peer（react、eslint、typescript）都已在 package.json 明列。
+
+## 安裝與環境設定
+
+```bash
+npm ci                         # 或 npm install（package-lock.json 已 commit）
+cp .env.example .env.local     # 必要：沒有 PROTOTYPE=1 會拒絕啟動與建置（G-01）
+```
+
+`.env.local` 已列入 `.gitignore`，**不進 git**。主要變數：
+
+| 變數 | 值 | 說明 |
+| --- | --- | --- |
+| `PROTOTYPE` | `1` | 原型旗標（G-01）；`next.config.ts` 與 `ci/guard-build-env.mjs` 都會檢查 |
+| `PROTO_DEPLOY_TARGET` | `local` | G-02 本機版：不是 `local` 即中止建置 |
+| `NEXT_TELEMETRY_DISABLED` | `1` | 關閉 Next.js 匿名遙測（會對外送請求）；npm scripts 也會設定 |
+| `PROTO_INSTRUCTOR_MODE` | `anonymous`（預設）｜`owner` | 講師顯示模式，見下節 |
+| `PROTO_OWNER_DISPLAY_NAME` | 空 | 只在業主本人自看的 `.env.local` 填 |
+| `PROTO_FORBIDDEN_STRINGS` | 空 | G-12 匿名斷言的禁用字串（逗號分隔），只放 `.env.local` 或 shell |
+
+## 指令
+
+| 指令 | 作用 |
+| --- | --- |
+| `npm run dev` | 開發伺服器 `http://127.0.0.1:3000`（只綁本機，不對區網開放） |
+| `npm run build` | 正式建置；`prebuild` 先跑 `ci/guard-build-env.mjs`（G-01／G-02 本機版），不需對外網路 |
+| `npm run start` | 以正式建置預覽 `http://127.0.0.1:3000` |
+| `npm run lint` | ESLint（含自訂規則，`--max-warnings=0`） |
+| `npm run typecheck` | `next typegen && tsc --noEmit` |
+| `npm test` | 單元測試：vitest（Tailwind token 編譯、ESLint 規則、lib、守門判定）＋ `node --test ci/__tests__/`（守門腳本故意失敗測試、`npm run build` 錯誤環境整合測試） |
+| `npm run guards` | G-03 套件、G-04 環境變數、G-01／G-02 建置環境、G-12 匿名（git grep）、G-10 對比 |
+| `npm run contrast` | 對比檢查（`ci/contrast/contrast.py`，輸出 `ci/contrast/contrast_table.md`） |
+| `npm run e2e` | Playwright（系統 Chrome；390×844 與 1280×800 兩個 project）；沒有正式建置時會先 `npm run build` |
+| `npm run screens` | 以正式建置拍 PM0 殼頁截圖到 `docs/screens/` |
+| `npm run ci` | **一條指令本機串**：lint → typecheck → unit tests → guards → build → e2e |
+
+`.github/workflows/ci.yml` 已建立但**不會執行**（尚無 GitHub remote）；本機以 `npm run ci` 跑同一串。
+
+## 結構
+
+```
+app/                     # App Router
+  layout.tsx             # <html lang="zh-Hant-TW" data-theme>、字體、PrototypeBanner、頁首、主題切換
+  globals.css            # tailwindcss＋styles/tokens.css＋styles/theme.css
+  (public)/page.tsx      # PM0 殼頁（首頁）
+  (auth)/login/          # 佔位（PM2）；requireMember() 的導向目的地
+  (member)/layout.tsx    # 原型版 requireMember()：未登入導 /login?next=
+  (admin)/admin/layout.tsx  # 原型版 requireAdmin()：非管理員 notFound()（G-07）
+  dev/                   # 原型專用工具殼（mailbox、upload-probe、reset）
+  robots.ts              # 全擋；另有全站 X-Robots-Tag 與 meta robots（G-06）
+  fonts/                 # Poppins 600／700 latin（OFL）
+components/
+  ui/                    # 無業務語意、可轉移（Button、Badge、ThemeToggle…）
+  domain/                # 業務展示、只吃 props、可轉移（SiteHeader、PurchaseSteps…）
+  prototype/             # 正式版不存在（PrototypeBanner；PM1 起 DemoPanel）
+lib/
+  data/ types.ts repos.ts get-repos.ts mock/   # DTO、repo 介面、唯一入口 getRepos(ctx)、mock 實作
+  clock.ts               # 時間唯一來源（ctx.now、預設模擬時間）
+  auth-proto.ts identity.ts  # cookie 身分、requireMember／requireAdmin
+  client-store/          # 唯一可碰 localStorage 的模組
+  format/ rules/ copy/   # 格式（台北時間）、規則純函式、文案
+  instructor.ts theme.ts
+fixtures/                # catalog（伺服端）、seed（client store 初始值）、media、entitlement-cases（PM0 為骨架）
+styles/tokens.css        # 自 design_ref/tokens.css 複製（檔頭註明來源與 PM0 變更）
+styles/theme.css         # Tailwind v4 @theme inline
+eslint-rules/            # 自訂規則＋__tests__（RuleTester）
+ci/                      # guard-*.mjs、anonymity-grep.mjs、contrast/、__tests__（node:test）
+e2e/                     # Playwright specs
+tests/unit/              # vitest
+docs/                    # pm0-notes.md、screens/
+```
+
+資料層規則：元件只吃 props；容器只經 `getRepos(ctx)`，`ctx = { userId, now }`；時間只來自 `ctx.now`（cookie `proto_now`，預設 `2026-10-10T21:30:00+08:00`）；示範身分在 cookie `proto_identity`。
+
+## 主題
+
+深色為預設；頁首「淺色模式」按鈕（固定標籤＋`aria-pressed`）切換。偏好存 cookie `proto_theme`（伺服端直接輸出 `data-theme`，避免首屏閃爍）與本機 `proto:v1:prefs:theme`；**登出不清除**。
+
+## 講師顯示：匿名（預設）與 owner 模式
+
+- repo 內所有講師一律是「講師 A」「講師 B」，**任何真名都不進 git**。
+- 預設 `PROTO_INSTRUCTOR_MODE=anonymous`；受測者用的環境固定匿名。瀏覽器無法切換。
+- 業主本人自看時，可在**自己的 `.env.local`**（不進 git）設：
+  ```
+  PROTO_INSTRUCTOR_MODE=owner
+  PROTO_OWNER_DISPLAY_NAME=（業主本人姓名）
+  ```
+  PM0 階段讀取函式在兩種模式都只回傳匿名佔位；以姓名取代「講師 B」於 PM3 課程頁實作。
+- **匿名斷言（G-12）**：在 `.env.local` 設 `PROTO_FORBIDDEN_STRINGS=字串1,字串2`（或建立不進 git 的 `.anonymity-strings`，一行一個）。`npm run guards` 會以 `git grep` 檢查 repo，`npm run e2e` 會檢查各頁 HTML、RSC、title、alt、meta。未提供時只做結構檢查，並印出「未提供禁用字串，只做結構檢查」。匿名模式下若設了 `PROTO_OWNER_DISPLAY_NAME`，該姓名也自動列入禁用字串。違規時只印字串序號，不印字串本身。
+
+## 延後項目與重新開啟條件
+
+| 項目 | 狀態 | 重新開啟條件 |
+| --- | --- | --- |
+| Vercel 部署（含首次部署 bootstrap 程序、G-02 原程序） | 延後 | 第一次要分享給受測者（對外分享）前，重新問業主（PC-11） |
+| 保護方式（Password Protection／Vercel Authentication＋Shareable Link）與費用、是否算商業使用 | 延後 | 同上，由業主決定 |
+| GitHub 私有 remote（`.github/workflows/ci.yml` 屆時生效） | 延後 | 需要對外分享或交接時；存取者屆時決定（OD-16、DQ-29） |
+| 區網分享（受測者手機連主持人筆電） | 未開啟（dev／start 只綁 127.0.0.1） | 須先問業主，且只在測試當下開啟 |
+
+## 已知限制
+
+- 原型的 `requireMember()`／`requireAdmin()` 只讀 cookie，**不證明正式版的權限與安全**。
+- 自訂 lint 是靜態分析：別名（`const w = window; w.localStorage`）與 `w.Date` 已攔，但動態組字串（`w["Da" + "te"]`）、`Reflect.get(window, k)`、經函式參數傳入的物件、`eval` 攔不到，以 code review 補足。`.Date`／`.DateTimeFormat`／`.localStorage` 屬性一律報錯，可能有誤報。
+- 小字級與焦點環 lint 只檢查 TS／TSX 字串，不檢查 `.css` 檔。
+- layout 讀 `cookies()` 使所有頁面為動態渲染（原型無妨；正式版建議改內聯腳本，見設計計畫 §8.11）。
+- 資料只存在單一瀏覽器（localStorage），換瀏覽器或裝置看不到。
+- `npm audit` 回報 4 個 high（皆在開發用 lint 工具鏈 `@next/eslint-plugin-next` → fast-glob → micromatch → braces），不影響執行期；依指示不降版。

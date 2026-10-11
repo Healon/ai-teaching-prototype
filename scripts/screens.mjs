@@ -31,7 +31,7 @@ let server;
 let base = process.env.BASE_URL;
 if (!base) {
   base = "http://127.0.0.1:3200";
-  server = spawn("npx", ["next", "start", "-p", "3200"], {
+  server = spawn("npx", ["next", "start", "-H", "127.0.0.1", "-p", "3200"], {
     env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
     stdio: "ignore",
     detached: true,

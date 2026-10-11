@@ -1,0 +1,33 @@
+# 原型 CI（工作計畫 §4.1、§5）。v0.4：GitHub remote 尚未建立，本檔不會被執行；
+# 同一串流程在本機以 `npm run ci` 執行（lint → typecheck → unit tests → guards → build → e2e）。
+name: prototype-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PROTOTYPE: "1"
+      PROTO_DEPLOY_TARGET: local
+      PROTO_INSTRUCTOR_MODE: anonymous
+      NEXT_TELEMETRY_DISABLED: "1"
+      # G-12：禁用字串只由 CI 秘密變數提供，不寫進 repo
+      PROTO_FORBIDDEN_STRINGS: ${{ secrets.PROTO_FORBIDDEN_STRINGS }}
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: cp .env.example .env.local
+      - run: npm run ci

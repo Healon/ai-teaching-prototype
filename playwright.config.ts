@@ -28,7 +28,7 @@ export default defineConfig({
   ],
   // 正式建置（next start）；`npm run e2e` 會先確認已建置
   webServer: {
-    command: `npx next start -p ${PORT}`,
+    command: `npx next start -H 127.0.0.1 -p ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 60_000,
