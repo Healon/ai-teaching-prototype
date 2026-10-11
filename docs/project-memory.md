@@ -1,14 +1,12 @@
 # 專案記憶：仁品創課 prototype
 
-> 本檔是 `/workspace/project_memory/renpin-prototype.md` 的複本（2026-10-11 推送時；聯絡信箱已遮去）。以 handoff.md 與 spec.md 為準；內容若有出入，以較新者為準。
-
 最後更新：2026-10-11
 
 ## 目標
 為面向一般大眾 AI 學習者的課程販售網站（站名「仁品創課」，公司：仁品創課有限公司）做可預覽的前端原型，驗證 4 條關鍵流程，之後再決定是否正式開發。
 
 ## 位置
-- 原型專案（我的電腦）：`/workspace/ai-teaching-prototype`（2026-10-11 已推送到私有 GitHub repo `Healon/ai-teaching-prototype`；未部署 Vercel）
+- 原型專案（我的電腦）：`/workspace/ai-teaching-prototype`（已推送私有 GitHub repo Healon/ai-teaching-prototype；未部署 Vercel）
 - 原型專案（使用者 Mac）：`~/ai-teaching-prototype`，用 `npm run dev` 預覽 http://127.0.0.1:3000
 - 設計計畫：`/workspace/ai-teaching-web/docs/design/design_plan_v0.4.md`
 - 工作計畫：`/workspace/design_ref/prototype_work_plan.md`
@@ -20,9 +18,9 @@ Next.js App Router、TypeScript、Tailwind。Node 20。深色預設、可切淺�
 
 ## 已拍板的決定
 - 站名「仁品創課」，預設中性示範名由設定帶入；深色預設可切淺色
-- 原型只做 4 條關鍵流程，獨立專案與 repo；原型階段只用本機 git（2026-10-11 業主指示改為推送私有 GitHub repo）
+- 原型只做 4 條關鍵流程，獨立專案與 repo；原型階段只用本機 git
 - 開通時間不寫具體時數，只說核款後寄信通知
-- 聯絡信箱先用 （業主指定的聯絡信箱，見設計計畫 OD-02，不寫入 repo）；客服第一版只用 email
+- 聯絡信箱先用 jpmaker1688@gmail.com；客服第一版只用 email
 - 結帳選填統編與抬頭，由管理員人工開立；註冊必填會員姓名
 - 開通影片觀看權限後不退款
 - DQ-26 講師預設匿名，只顯示使用者自己
@@ -39,7 +37,7 @@ Next.js App Router、TypeScript、Tailwind。Node 20。深色預設、可切淺�
 ## 進度
 - PM0 完成：外殼、深淺色、截圖、lint/測試/建置全過
 - 示範課程頁完成：`/courses`、`/courses/academic-teaching-agent`、確認頁、訂單頁；已同步到使用者 Mac
-- 2026-10-11 示範課程頁試看區換成本機可播放影片（業主自有約 60 秒、6 MB）；影片畫面含真人面孔與暱稱，僅限私有預覽
+- 2026-10-11 示範課程頁試看區換成本機可播放影片（業主自有約 60 秒、6 MB，已 commit）；影片畫面含真人面孔與暱稱，僅限私有預覽；CI 全過（單元 159＋守門 29、E2E 72）
 - 下一步：PM1 基礎元件與示範面板（前置：安裝 Radix primitives）
 
 ## 已知缺口
@@ -49,3 +47,12 @@ Next.js App Router、TypeScript、Tailwind。Node 20。深色預設、可切淺�
 
 ## 使用者偏好
 繁體中文；決定一題一題問，附選項與標示建議，並提供「全部照建議」；評估只給結果，不主動勸退；驅動 Claude Code 時要隨時追蹤進度。
+
+## 2026-10-11 下午對話紀錄（更新）
+- 示範影片：使用者提供自行剪好的約 60 秒檔，已放入 /courses/academic-teaching-agent 的真播放器（本機檔案，不嵌入 YouTube）；影片有真人面孔與暱稱，只限私下預覽，給受測者前要換或遮蔽。已推 GitHub 並同步使用者 Mac（Mac 的 git 紀錄較舊，之後使用者要自己從 GitHub 拉取）。
+- 設計文件 PR #2 已合併進 ai-teaching-web main。原型 repo：Healon/ai-teaching-prototype（私有）。
+- 金流商比較完成（/workspace/payment_research/payment_gateways.md）：建議綠界第 1、藍新第 2、PAYUNi 備選，Stripe 不可用、TapPay 不建議。使用者尚未決定是否開「線上付款」新規格；003 目前排除自動信用卡。
+- Paperclip 已裝在我的電腦（/workspace/project_memory/paperclip.md）；Leader 完成 GOR-2，下一步清單存於 /workspace/project_memory/next_steps_ai_teaching_web_2026-10-11.md。
+- PM1 內容（基礎元件、示範面板、模擬收件匣外殼、時間與格式工具、對比重跑、字型真機量測）已向使用者說明；字型真機量測建議延後；使用者尚未說「開始 PM1」。
+- 使用者想法：頁面每個框框的文字與概念，等他詳細看過各頁面介面後再提供意見；結構已在設計計畫 v0.4 定案，文字可後續再改，會影響規格的文字（退款、付款期限、收款資訊、個資）要先定規則。
+- 下一步：先整理一份「各頁面區塊與文字清單」讓使用者逐頁檢視，再請他回覆。
