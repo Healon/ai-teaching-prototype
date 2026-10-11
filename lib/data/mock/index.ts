@@ -4,11 +4,13 @@ import { courses } from "@/fixtures/catalog/courses";
 import { lessons } from "@/fixtures/catalog/lessons";
 import { demoOrderCodes } from "@/fixtures/seed/orders";
 import { demoPaymentInfo } from "@/fixtures/seed/payment-info";
+import { checkoutCopy, courseCopy, TERMS_VERSION } from "@/lib/copy";
+import { validateCheckoutInput, type CheckoutInput } from "@/lib/rules/checkout";
 import { paymentDeadlineAt } from "@/lib/rules";
 import type { Repos } from "../repos";
 import type { CourseDTO, OrderDTO, RequestCtx } from "../types";
 
-function buildDemoOrder(ctx: RequestCtx, course: CourseDTO, shortCode: string): OrderDTO {
+function buildDemoOrder(ctx: RequestCtx, course: CourseDTO, shortCode: string, consent?: CheckoutInput): OrderDTO {
   return {
     id: `demo-${shortCode}`,
     shortCode,
@@ -24,6 +26,9 @@ function buildDemoOrder(ctx: RequestCtx, course: CourseDTO, shortCode: string): 
     paymentDeadlineAt: paymentDeadlineAt(ctx.now),
     approvedAt: null,
     closedAt: null,
+    paymentMethod: "bank_transfer",
+    termsConsentAt: consent?.termsAccepted === true ? ctx.now : null,
+    termsVersion: consent?.termsAccepted === true ? TERMS_VERSION : null,
   };
 }
 
@@ -48,10 +53,12 @@ export function createMockRepos(): Repos {
       },
     },
     orders: {
-      async createDemoOrder(ctx, courseId) {
+      async createDemoOrder(ctx, courseId, input) {
+        const result = validateCheckoutInput(input);
+        if (!result.ok) throw new Error("Invalid checkout input");
         const course = published().find((c) => c.id === courseId);
         const code = demoOrderCodes[courseId];
-        return course && code ? buildDemoOrder(ctx, course, code) : null;
+        return course && code ? buildDemoOrder(ctx, course, code, result.value) : null;
       },
       async getDemoOrderByCode(ctx, shortCode) {
         const entry = Object.entries(demoOrderCodes).find(([, code]) => code === shortCode.toUpperCase());
@@ -60,6 +67,9 @@ export function createMockRepos(): Repos {
       },
     },
     settings: {
+      async listPaymentMethods() {
+        return [{ id: "bank_transfer", bank: { payeeName: demoPaymentInfo.accountName, bankName: demoPaymentInfo.bankName, bankCode: demoPaymentInfo.bankCode }, label: "銀行轉帳", checkoutSummary: checkoutCopy.paymentNotice, steps: [...courseCopy.steps], ctaLabel: checkoutCopy.submit, afterCreate: "建立訂單後，會在訂單頁顯示。", invoiceMode: "manual_taxid" }];
+      },
       async getPaymentInfo() {
         return demoPaymentInfo;
       },

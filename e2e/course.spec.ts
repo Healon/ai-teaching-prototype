@@ -58,9 +58,9 @@ test("匿名講師、示範影片、FAQ、退款說明", async ({ page }) => {
   await expect(faq.locator("details")).toHaveCount(4);
   const refundQ = faq.getByText("可以退款嗎？");
   await refundQ.click();
-  await expect(faq).toContainText("開通影片觀看權限後不退款");
-  await expect(page.getByTestId("refund-section")).toContainText("開通影片觀看權限後不退款");
-  await expect(page.getByTestId("refund-note")).toContainText("開通影片觀看權限後不退款");
+  await expect(faq).toContainText("原則上不提供自願性退款");
+  await expect(page.getByTestId("refund-section")).toContainText("原則上不提供自願性退款");
+  await expect(page.getByTestId("refund-note")).toHaveCount(0);
 });
 
 test("本機示範影片有原生控制、海報、固定比例且可以播放", async ({ page, request }) => {
@@ -154,8 +154,11 @@ test("購買流程：課程頁 → 確認購買（無帳號）→ 建立訂單 �
   const html = await page.content();
   expect(html).not.toContain(ACCOUNT_RAW);
   expect(html).not.toContain(ACCOUNT_GROUPED);
-  await expect(page.getByTestId("checkout-refund")).toContainText("不退款");
+  await expect(page.getByTestId("checkout-refund")).toContainText("原則上不提供自願性退款");
 
+  await expect(page.getByTestId("checkout-form")).toHaveAttribute("data-ready", "true");
+  await page.getByTestId("buyer-phone").fill("0912-345-678");
+  await page.getByTestId("terms-consent").check();
   await page.getByTestId("create-order").click();
   await expect(page).toHaveURL("/orders/K7Q2M9");
   await expect(page.getByTestId("order-code")).toHaveText("#K7Q2M9");

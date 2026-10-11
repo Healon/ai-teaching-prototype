@@ -50,8 +50,12 @@ describe("catalog fixtures（示範課程）", () => {
 describe("demo orders", () => {
   it("createDemoOrder: fixed short code, snapshot, deadline = day 7 23:59:59", async () => {
     const course = (await repos.catalog.getCourseBySlug(ctx, ATA))!;
-    const order = await repos.orders.createDemoOrder(ctx, course.id);
+    const order = await repos.orders.createDemoOrder(ctx, course.id, { phone: "0912-345-678", termsAccepted: true });
     expect(order?.shortCode).toBe("K7Q2M9");
+    expect(order?.paymentMethod).toBe("bank_transfer");
+    expect(order?.termsConsentAt).toBe(ctx.now);
+    expect(order?.termsVersion).toBe("placeholder");
+    expect(order).not.toHaveProperty("phone");
     expect(order?.amountDueSnapshot).toBe(2400);
     expect(order?.durationDaysSnapshot).toBe(90);
     expect(order?.status).toBe("pending_payment");
@@ -62,7 +66,7 @@ describe("demo orders", () => {
   it("getDemoOrderByCode is case-insensitive; unknown / unknown course → null", async () => {
     expect((await repos.orders.getDemoOrderByCode(ctx, "k7q2m9"))?.shortCode).toBe("K7Q2M9");
     expect(await repos.orders.getDemoOrderByCode(ctx, "ZZZZZZ")).toBeNull();
-    expect(await repos.orders.createDemoOrder(ctx, "nope")).toBeNull();
+    expect(await repos.orders.createDemoOrder(ctx, "nope", { phone: "0912-345-678", termsAccepted: true })).toBeNull();
   });
 
   it("payment info is fake placeholder data", async () => {
@@ -70,4 +74,29 @@ describe("demo orders", () => {
     expect(info.accountNumber).toMatch(/^0000\d{8}$/);
     expect(info.accountName).toBe("示範有限公司");
   });
+});
+
+it("讀取短碼不捏造同意時間或版本", async () => {
+  const order = await repos.orders.getDemoOrderByCode(ctx, "K7Q2M9");
+  expect(order?.termsConsentAt).toBeNull();
+  expect(order?.termsVersion).toBeNull();
+});
+it("付款方式僅一筆 bank_transfer", async () => {
+  const methods = await repos.settings.listPaymentMethods(ctx);
+  expect(methods).toHaveLength(1);
+  expect(methods[0]?.id).toBe("bank_transfer");
+});
+it.each([
+  { phone: "abc", termsAccepted: true },
+  { phone: "0912-345-678", termsAccepted: false },
+  { phone: "0912-345-678", termsAccepted: true, taxId: "123" },
+  { phone: "0912-345-678", termsAccepted: true, taxId: "12345678", invoiceTitle: "" },
+])("repo 拒絕無效輸入 %j", async (input) => {
+  const course = (await repos.catalog.getCourseBySlug(ctx, ATA))!;
+  await expect(repos.orders.createDemoOrder(ctx, course.id, input)).rejects.toThrow("Invalid checkout input");
+});
+it("結帳銀行描述來自 settings，且不含收款帳號", async () => {
+  const [methods, payment] = await Promise.all([repos.settings.listPaymentMethods(ctx), repos.settings.getPaymentInfo(ctx)]);
+  expect(methods[0]?.bank).toEqual({ payeeName: payment.accountName, bankName: payment.bankName, bankCode: payment.bankCode });
+  expect(methods[0]?.bank).not.toHaveProperty("accountNumber");
 });

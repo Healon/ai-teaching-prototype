@@ -3,12 +3,13 @@
 import { redirect } from "next/navigation";
 import { getRequestCtx } from "@/lib/auth-proto";
 import { getRepos } from "@/lib/data/get-repos";
+import { decideCheckoutSubmission, type CheckoutState } from "@/lib/rules/checkout";
 
-/** 建立（示範）訂單：不保存任何資料，只導向固定示範短碼的訂單頁。 */
-export async function createDemoOrderAction(formData: FormData) {
-  const courseId = String(formData.get("courseId") ?? "");
+/** 訪客也可建立示範訂單；無持久化，正式登入閘留到後續階段。 */
+export async function createDemoOrderAction(_previous: CheckoutState, formData: FormData): Promise<CheckoutState> {
   const ctx = await getRequestCtx();
-  const order = await getRepos(ctx).orders.createDemoOrder(ctx, courseId);
-  if (!order) redirect("/courses");
-  redirect(`/orders/${order.shortCode}`);
+  const courseId = String(formData.get("courseId") ?? "");
+  const result = await decideCheckoutSubmission(formData, (input) => getRepos(ctx).orders.createDemoOrder(ctx, courseId, input));
+  if (!result.ok) return { errors: result.errors, formError: result.formError };
+  redirect(result.redirectTo);
 }

@@ -1,5 +1,3 @@
-import { Info } from "lucide-react";
-import { PurchaseSteps } from "@/components/domain/PurchaseSteps";
 import { ButtonLink } from "@/components/ui/Button";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 
@@ -8,12 +6,8 @@ export interface PurchaseCardProps {
   priceAriaLabel: string;
   /** 例：「管理員確認付款並開通後，可觀看 90 天」 */
   durationText: string;
-  payeeName: string;
   buyHref: string;
   buyLabel: string;
-  paymentNotice: string;
-  refundNote: string;
-  steps: Array<{ title: string; detail: string }>;
   /** 價格或期限為「佔位，待業主提供」時顯示標記 */
   placeholder?: boolean;
 }
@@ -38,24 +32,9 @@ export function PurchaseCard(p: PurchaseCardProps) {
         </p>
       ) : null}
       <p className="mt-3">{p.durationText}</p>
-      <p className="mt-2 text-sm text-fg-muted">
-        付款方式：銀行轉帳
-        <br />
-        收款方：{p.payeeName}
-      </p>
-      <p className="mt-3 flex gap-2 rounded-md bg-status-info-bg p-3 text-sm text-status-info-fg">
-        <Info aria-hidden size={18} className="mt-1 flex-none" />
-        <span>{p.paymentNotice}</span>
-      </p>
       <ButtonLink href={p.buyHref} className="mt-4 w-full" data-testid="buy-desktop">
         {p.buyLabel}
       </ButtonLink>
-      <p className="mt-3 text-sm text-fg-muted" data-testid="refund-note">
-        {p.refundNote}
-      </p>
-      <div className="mt-5">
-        <PurchaseSteps stacked label="購買 4 步驟（示意）" steps={p.steps.map((s, i) => ({ ...s, state: i === 0 ? "current" : "upcoming" }))} />
-      </div>
     </section>
   );
 }

@@ -131,7 +131,7 @@ lib/
   data/ types.ts repos.ts get-repos.ts mock/   # DTO、repo 介面、唯一入口 getRepos(ctx)、mock 實作
   clock.ts               # 時間唯一來源（ctx.now、預設模擬時間）
   auth-proto.ts identity.ts  # cookie 身分、requireMember／requireAdmin
-  client-store/          # 唯一可碰 localStorage 的模組
+  client-store/          # 唯一可碰 localStorage／sessionStorage 的模組
   format/ rules/ copy/   # 格式（台北時間）、規則純函式、文案
   instructor.ts theme.ts
 fixtures/                # catalog（伺服端）、seed（client store 初始值）、media、entitlement-cases（PM0 為骨架）
@@ -179,3 +179,11 @@ docs/                    # PM0_REPORT.md、pm0-notes.md、course-page-notes.md�
 - layout 讀 `cookies()` 使所有頁面為動態渲染（原型無妨；正式版建議改內聯腳本，見設計計畫 §8.11）。
 - 資料只存在單一瀏覽器（localStorage），換瀏覽器或裝置看不到。
 - `npm audit` 回報 4 個 high（皆在開發用 lint 工具鏈 `@next/eslint-plugin-next` → fast-glob → micromatch → braces），不影響執行期；依指示不降版。
+
+## 結帳階段 A（checkout-phase-a）
+
+前端原型已重整購買流程：一單一商品，沒有購物車頁，結帳就是商品確認入口。購買卡只留價格、期限句、立即購買及佔位。結帳含 4 步、購買人唯讀提示、必填台灣手機、商品／計時、銀行轉帳一句說明與 FAQ、收合發票、BR-32 退款、必勾同意與訂單明細；送出按鈕永不停用，驗證失敗保留值並聚焦錯誤摘要。
+
+沒有登入閘或訂單持久化；只以 sessionStorage 暫存手機字串供「登入」交接，成功建立或一般離開清除。同意與發票不暫存。條款 `termsBody=null`／`TERMS_VERSION="placeholder"`，顯示固定佔位，空白條款不得上線。完整行為、新增測試及計數見 `docs/course-page-notes.md`。此機 3100 為其他服務；請用 `E2E_PORT=3190 npm run ci`，結帳三張截圖用 `E2E_PORT=3190 SCREEN_SCOPE=checkout npm run screens`。
+
+階段 A 本機完整 CI：`E2E_PORT=3190 npm run ci` 全綠，Vitest 214、守門測試 29、E2E 106 通過／4 略過（基準 159／29／72＋4 略過）；對比 157 組，非預期不通過 0。G-12 目前只做結構檢查，真名禁用字串未提供。

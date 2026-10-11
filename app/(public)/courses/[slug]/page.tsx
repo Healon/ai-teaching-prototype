@@ -12,7 +12,7 @@ import { Container } from "@/components/ui/Container";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { getRequestCtx } from "@/lib/auth-proto";
-import { COMPANY_NAME_DEMO, courseCopy } from "@/lib/copy";
+import { courseCopy } from "@/lib/copy";
 import { getRepos } from "@/lib/data/get-repos";
 import { formatNtd } from "@/lib/format";
 import { instructorLabel } from "@/lib/instructor";
@@ -130,12 +130,8 @@ export default async function CourseIntroPage({ params }: { params: Params }) {
             priceText={priceText}
             priceAriaLabel={priceAriaLabel}
             durationText={durationText}
-            payeeName={COMPANY_NAME_DEMO}
             buyHref={buyHref}
             buyLabel={courseCopy.buy}
-            paymentNotice={courseCopy.paymentNotice}
-            refundNote={courseCopy.refundNote}
-            steps={[...courseCopy.steps]}
             placeholder={has("price") || has("durationDays")}
           />
         </aside>

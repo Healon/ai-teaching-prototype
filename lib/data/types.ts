@@ -91,6 +91,7 @@ export interface MemberDTO {
   displayName: string;
   email: string;
   emailConfirmedAt: IsoDateTime | null;
+  phone: string | null;
 }
 
 export type OrderStatus =
@@ -118,6 +119,9 @@ export interface OrderDTO {
   paymentDeadlineAt: IsoDateTime;
   approvedAt: IsoDateTime | null;
   closedAt: IsoDateTime | null;
+  paymentMethod: "bank_transfer";
+  termsConsentAt: IsoDateTime | null;
+  termsVersion: string | null;
   taxId?: string;
   invoiceTitle?: string;
 }
@@ -202,4 +206,17 @@ export interface PaymentInfoDTO {
   bankCode: string;
   accountNumber: string;
   accountName: string;
+}
+
+/** 可抽換的付款描述；階段 A 設定僅提供銀行轉帳。 */
+export interface PaymentMethodDTO {
+  /** 結帳可用的銀行展示資訊；不得包含完整帳號。 */
+  bank?: { payeeName: string; bankName: string; bankCode: string };
+  id: string;
+  label: string;
+  checkoutSummary: string;
+  steps: Array<{ title: string; detail: string }>;
+  ctaLabel: string;
+  afterCreate: string;
+  invoiceMode: "manual_taxid";
 }

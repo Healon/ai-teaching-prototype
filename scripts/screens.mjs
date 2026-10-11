@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PM0 殼頁截圖：系統 Chrome（不下載 Playwright 瀏覽器）、正式建置（next start）。
 // 用法：npm run build && npm run screens
-//   BASE_URL 已提供時直接使用該伺服器；否則自行以 `next start -p 3200` 啟動並在結束時關閉。
+//   BASE_URL 已提供時直接使用該伺服器；否則以 E2E_PORT（預設 3200）啟動並在結束時關閉。
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -14,6 +14,7 @@ const viewports = [
   { name: "mobile", width: 390, height: 844 },
 ];
 const themes = ["dark", "light"];
+const checkoutOnly = process.env.SCREEN_SCOPE === "checkout";
 // 課程頁截圖：1280／390 × 深／淺 → docs/screens/course-{1280|390}-{dark|light}.png
 const COURSE_PATH = "/courses/academic-teaching-agent";
 const courseViewports = [
@@ -38,10 +39,11 @@ async function waitFor(url, ms = 30_000) {
 let server;
 let base = process.env.BASE_URL;
 if (!base) {
-  base = "http://127.0.0.1:3200";
-  server = spawn("npx", ["next", "start", "-H", "127.0.0.1", "-p", "3200"], {
+  const port = process.env.E2E_PORT ?? "3200";
+  base = `http://127.0.0.1:${port}`;
+  server = spawn("npx", ["next", "start", "-H", "127.0.0.1", "-p", port], {
     env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "inherit"],
     detached: true,
   });
 }
@@ -50,7 +52,7 @@ try {
   await waitFor(base);
   mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: CHROME });
-  for (const vp of viewports) {
+  for (const vp of checkoutOnly ? [] : viewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -69,7 +71,7 @@ try {
       await context.close();
     }
   }
-  for (const vp of courseViewports) {
+  for (const vp of checkoutOnly ? [] : courseViewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -97,20 +99,44 @@ try {
       await context.close();
     }
   }
-  // 最小購買流程（確認頁、訂單頁；1280 深色）
+  // 階段 A 結帳三種狀態；SCREEN_SCOPE=checkout 只產生這三張。
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     const page = await context.newPage();
-    for (const [name, p] of [["checkout", "/checkout/course/6f1c2a90-3b7e-4d1a-9c55-0a7e2b4d8e01"], ["order", "/orders/K7Q2M9"]]) {
-      await page.goto(base + p, { waitUntil: "networkidle" });
-      await page.evaluate(() => document.fonts.ready);
-      const file = path.join(outDir, `course-flow-${name}-1280-dark.png`);
+    await page.goto(base + "/checkout/course/6f1c2a90-3b7e-4d1a-9c55-0a7e2b4d8e01", { waitUntil: "networkidle" });
+    await page.locator('[data-testid="checkout-form"][data-ready="true"]').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    for (const state of ["collapsed", "invoice", "errors"]) {
+      if (state === "invoice") await page.getByTestId("invoice-toggle").click();
+      if (state === "errors") {
+        await page.getByTestId("tax-id").fill("123");
+        await page.getByTestId("create-order").click();
+        await page.getByTestId("checkout-errors").waitFor();
+      }
+      // 展開與聚焦會捲動頁面；全頁圖先回頂部，避免 sticky 元素漂在中間。
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+      const file = path.join(outDir, `checkout-${state}-1280-dark.png`);
       await page.screenshot({ path: file, fullPage: true });
       console.log("saved", path.relative(process.cwd(), file));
     }
     await context.close();
   }
+  if (!checkoutOnly) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto(base + "/orders/K7Q2M9", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const file = path.join(outDir, "course-flow-order-1280-dark.png");
+    await page.screenshot({ path: file, fullPage: true });
+    console.log("saved", path.relative(process.cwd(), file));
+    await context.close();
+  }
   await browser.close();
 } finally {
-  if (server?.pid) process.kill(-server.pid);
+  if (server?.pid) {
+    try { process.kill(-server.pid); } catch (error) {
+      if (error.code !== "ESRCH") throw error;
+    }
+  }
 }
