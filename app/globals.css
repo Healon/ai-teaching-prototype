@@ -7,8 +7,10 @@
     color: var(--text-strong);
     letter-spacing: 0;
   }
+  /* 內文連結預設有底線（不只靠顏色辨識，WCAG 1.4.1）；按鈕型連結以 no-underline 取消 */
   a {
     color: var(--color-accent-text);
+    text-decoration-line: underline;
     text-underline-offset: 3px;
   }
 }

@@ -1,0 +1,16 @@
+import type { BrowserContext } from "@playwright/test";
+import type { ProtoIdentity } from "../../lib/data/types";
+
+export async function setCookies(context: BrowserContext, baseURL: string, cookies: Record<string, string>) {
+  await context.addCookies(Object.entries(cookies).map(([name, value]) => ({ name, value, url: baseURL })));
+}
+
+export async function setIdentity(context: BrowserContext, baseURL: string, identity: ProtoIdentity) {
+  await setCookies(context, baseURL, { proto_identity: identity });
+}
+
+export const ALL_IDENTITIES: ProtoIdentity[] = ["guest", "m_wang", "m_chen", "m_chang", "m_new", "admin"];
+export const NON_ADMIN: ProtoIdentity[] = ["guest", "m_wang", "m_chen", "m_chang", "m_new"];
+
+/** PM0 存在的殼頁（G-05／G-06／G-08／G-11／G-12 逐頁檢查） */
+export const SHELL_PAGES = ["/", "/dev", "/dev/mailbox", "/dev/upload-probe", "/login", "/wireframes", "/this-page-does-not-exist"];

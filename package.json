@@ -17,8 +17,8 @@
     "test": "vitest run && node --test ci/__tests__/*.test.mjs",
     "guards": "node ci/guard-deps.mjs && node ci/guard-env.mjs && node ci/guard-build-env.mjs && node ci/anonymity-grep.mjs && npm run contrast",
     "contrast": "node ci/contrast/run.mjs",
-    "e2e": "playwright test",
-    "screens": "playwright test --config=playwright.screens.config.ts",
+    "e2e": "node scripts/ensure-build.mjs && playwright test",
+    "screens": "node scripts/ensure-build.mjs && node scripts/screens.mjs",
     "ci": "npm run lint && npm run typecheck && npm test && npm run guards && npm run build && npm run e2e"
   },
   "dependencies": {
