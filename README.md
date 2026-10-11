@@ -7,7 +7,7 @@
 > - 只在本機（`localhost`／`127.0.0.1`）預覽；尚未部署、尚未建立 GitHub remote。
 > - 本原型的資料只存在這個瀏覽器，換瀏覽器或裝置看不到。
 
-依據：工作計畫 v0.4（`/workspace/design_ref/prototype_work_plan.md`）與設計計畫 v0.4。目前進度：**PM0 骨架與守門**（細節、驗收與偏離見 [`docs/pm0-notes.md`](docs/pm0-notes.md)）。
+依據：工作計畫 v0.4（`/workspace/design_ref/prototype_work_plan.md`）與設計計畫 v0.4。目前進度：**PM0 骨架與守門**＋**示範課程頁**（`/courses`、`/courses/academic-teaching-agent`，見 [`docs/course-page-notes.md`](docs/course-page-notes.md)）（細節、驗收與偏離見 [`docs/pm0-notes.md`](docs/pm0-notes.md)）。
 
 ## 環境需求
 
@@ -76,6 +76,7 @@ app/                     # App Router
   layout.tsx             # <html lang="zh-Hant-TW" data-theme>、字體、PrototypeBanner、頁首、主題切換
   globals.css            # tailwindcss＋styles/tokens.css＋styles/theme.css
   (public)/page.tsx      # PM0 殼頁（首頁）
+  (public)/courses/      # 示範課程列表與課程介紹（[slug]）；checkout/、orders/ 為最小購買流程（見 docs/course-page-notes.md）
   (auth)/login/          # 佔位（PM2）；requireMember() 的導向目的地
   (member)/layout.tsx    # 原型版 requireMember()：未登入導 /login?next=
   (admin)/admin/layout.tsx  # 原型版 requireAdmin()：非管理員 notFound()（G-07）

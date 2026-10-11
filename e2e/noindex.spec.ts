@@ -1,10 +1,10 @@
 // G-06：所有回應 X-Robots-Tag: noindex, nofollow；<meta name="robots">；robots.txt 全擋。
 import { expect, test } from "@playwright/test";
 import { hasNoindexHeader } from "./helpers/guards";
-import { SHELL_PAGES } from "./helpers/session";
+import { COURSE_PAGES, SHELL_PAGES } from "./helpers/session";
 
 test("G-06：每個回應都有 noindex 標頭（含 404、robots.txt、/admin 404）", async ({ request }) => {
-  for (const path of [...SHELL_PAGES, "/robots.txt", "/admin"]) {
+  for (const path of [...SHELL_PAGES, ...COURSE_PAGES, "/robots.txt", "/admin"]) {
     const res = await request.get(path, { maxRedirects: 0 });
     expect(hasNoindexHeader(res.headers()), path).toBe(true);
   }

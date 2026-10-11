@@ -14,3 +14,10 @@
     text-underline-offset: 3px;
   }
 }
+
+/* 手機底部固定購買列（76px）存在時，整頁底部預留同高度，頁尾不被遮住。 */
+@media (max-width: 767px) {
+  body:has([data-mobile-purchase-bar]) {
+    padding-bottom: 76px;
+  }
+}

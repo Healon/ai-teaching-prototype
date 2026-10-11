@@ -63,6 +63,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           siteTag="（原型）"
           nav={[
             { href: "/", label: "首頁" },
+            { href: "/courses", label: "課程" },
             { href: "/me", label: "我的學習" },
             { href: "/dev", label: "示範工具" },
           ]}

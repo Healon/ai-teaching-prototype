@@ -14,6 +14,14 @@ const viewports = [
   { name: "mobile", width: 390, height: 844 },
 ];
 const themes = ["dark", "light"];
+// 課程頁截圖：1280／390 × 深／淺 → docs/screens/course-{1280|390}-{dark|light}.png
+const COURSE_PATH = "/courses/academic-teaching-agent";
+const courseViewports = [
+  { name: "1280", width: 1280, height: 800, mobile: false },
+  { name: "390", width: 390, height: 844, mobile: true },
+];
+// fullPage 截圖時 fixed 元素會漂在版面中間：截圖前把手機購買列改為頁面底部（只影響全頁圖；另拍一張真實 viewport 底部列）
+const FULLPAGE_FIX = "html{position:relative}[data-testid=mobile-purchase-bar]{position:absolute!important;bottom:0!important}";
 
 async function waitFor(url, ms = 30_000) {
   const start = performance.now();
@@ -60,6 +68,47 @@ try {
       console.log("saved", path.relative(process.cwd(), file));
       await context.close();
     }
+  }
+  for (const vp of courseViewports) {
+    for (const theme of themes) {
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        deviceScaleFactor: vp.mobile ? 2 : 1,
+        isMobile: vp.mobile,
+        hasTouch: vp.mobile,
+        reducedMotion: "reduce",
+      });
+      await context.addCookies([{ name: "proto_theme", value: theme, url: base }]);
+      const page = await context.newPage();
+      await page.goto(base + COURSE_PATH, { waitUntil: "networkidle" });
+      await page.evaluate(() => document.fonts.ready);
+      if (vp.mobile) {
+        // 真實 viewport：捲到大綱附近，底部固定購買列貼齊視窗底部
+        await page.evaluate(() => document.getElementById("outline")?.scrollIntoView());
+        const bar = path.join(outDir, `course-390-bar-${theme}.png`);
+        await page.screenshot({ path: bar });
+        console.log("saved", path.relative(process.cwd(), bar));
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.addStyleTag({ content: FULLPAGE_FIX });
+      }
+      const file = path.join(outDir, `course-${vp.name}-${theme}.png`);
+      await page.screenshot({ path: file, fullPage: true });
+      console.log("saved", path.relative(process.cwd(), file));
+      await context.close();
+    }
+  }
+  // 最小購買流程（確認頁、訂單頁；1280 深色）
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    for (const [name, p] of [["checkout", "/checkout/course/6f1c2a90-3b7e-4d1a-9c55-0a7e2b4d8e01"], ["order", "/orders/K7Q2M9"]]) {
+      await page.goto(base + p, { waitUntil: "networkidle" });
+      await page.evaluate(() => document.fonts.ready);
+      const file = path.join(outDir, `course-flow-${name}-1280-dark.png`);
+      await page.screenshot({ path: file, fullPage: true });
+      console.log("saved", path.relative(process.cwd(), file));
+    }
+    await context.close();
   }
   await browser.close();
 } finally {

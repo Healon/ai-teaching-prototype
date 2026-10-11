@@ -43,8 +43,14 @@ export default function HomeShellPage() {
             這一頁只展示 PM0 的骨架：深色預設、淺色切換、原型色帶與基本元件。內容全部為示意，不是正式產品。
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href="#components">看元件樣式</ButtonLink>
-            <ButtonLink href="/dev" variant="secondary">
+            <ButtonLink href="/courses/academic-teaching-agent">看示範課程頁</ButtonLink>
+            <ButtonLink href="#components" variant="secondary">
+              看元件樣式
+            </ButtonLink>
+            <ButtonLink href="/courses" variant="ghost">
+              所有課程
+            </ButtonLink>
+            <ButtonLink href="/dev" variant="ghost">
               示範工具
             </ButtonLink>
           </div>

@@ -46,3 +46,20 @@ export const instructorModeLabels = {
   anonymous: "匿名（預設，anonymous）",
   owner: "業主本人署名（owner）",
 } as const;
+
+/** 缺少業主內容的欄位統一標記（工作計畫 §7.2） */
+export const PLACEHOLDER_TEXT = "佔位，待業主提供";
+
+export const courseCopy = {
+  demoBannerTitle: "示範課程頁",
+  demoBannerBody: "這是原型的示範頁面：課程名稱、單元、價格與講師全部是示意內容，不是正式開課資訊，也不會真的收款。",
+  buy: "立即購買",
+  refundNote: "開通影片觀看權限後不退款。",
+  paymentNotice: "付款後需等管理員核對，確認無誤才會開通。逾期未付款，訂單會自動失效，不會收費。",
+  steps: [
+    { title: "建立訂單", detail: "確認課程與金額" },
+    { title: "7 天內轉帳", detail: "收款帳號在訂單頁" },
+    { title: "回報轉帳", detail: "填寫轉出帳號後五碼" },
+    { title: "核款後開通", detail: "管理員確認後開始計時" },
+  ],
+} as const;

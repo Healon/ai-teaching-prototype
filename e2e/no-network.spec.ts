@@ -1,7 +1,7 @@
 // G-05：攔截所有請求，非本機來源即失敗（字體已自我託管）。另含一個自我檢查：故意發出對外請求，必須被偵測到。
 import { expect, test, type Page } from "@playwright/test";
 import { isExternalRequest } from "./helpers/guards";
-import { setIdentity, SHELL_PAGES } from "./helpers/session";
+import { COURSE_PAGES, setIdentity, SHELL_PAGES } from "./helpers/session";
 
 async function recordExternal(page: Page): Promise<string[]> {
   const external: string[] = [];
@@ -21,7 +21,7 @@ async function recordExternal(page: Page): Promise<string[]> {
 
 test("G-05：殼頁與互動不產生任何對外請求", async ({ page, context, baseURL }) => {
   const external = await recordExternal(page);
-  for (const path of SHELL_PAGES) {
+  for (const path of [...SHELL_PAGES, ...COURSE_PAGES]) {
     await page.goto(path, { waitUntil: "networkidle" });
   }
   await page.goto("/", { waitUntil: "networkidle" });

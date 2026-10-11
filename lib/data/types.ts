@@ -15,19 +15,33 @@ export interface RequestCtx {
 
 export type DurationDays = 30 | 60 | 90 | null;
 
+/** 範例課程上「佔位，待業主提供」的欄位（工作計畫 §7.2；畫面逐項標示）。 */
+export type PlaceholderField = "category" | "price" | "durationDays" | "cover" | "audience" | "instructorBio";
+
 export interface CourseDTO {
   id: string;
   slug: string;
   title: string;
+  /** 技計無此欄位（展示用）；與 title 合稱完整課名。 */
+  subtitle: string;
   summary: string;
   descriptionMd: string;
   categoryId: string;
   price: number;
   durationDays: DurationDays;
-  trailer: { videoUid: string } | null;
+  trailer: { videoUid: string; title: string } | null;
   status: "draft" | "published" | "unlisted";
   publishedAt: IsoDateTime | null;
   coverPath: string | null;
+  /** 分類名稱（技計只有 categoryId；展示用）。 */
+  categoryName: string;
+  /** 學習重點、適合對象、單元分章、常見問題、示意警語：技計無結構化欄位（設計計畫 §14 I-40），原型以獨立展示欄位示意。 */
+  highlights: string[];
+  audience: string;
+  chapters: CourseChapter[];
+  faq: FaqItem[];
+  demoNote: string;
+  placeholderFields: PlaceholderField[];
   /** 技計無此欄位；repo 內只有「講師 A／B」佔位，真名由部署設定注入（§4.2）。 */
   instructors: InstructorSlot[];
 }
@@ -35,12 +49,24 @@ export interface CourseDTO {
 /** 講師只以佔位槽位表示，不存任何姓名字串。 */
 export type InstructorSlot = "A" | "B";
 
+export interface CourseChapter {
+  title: string;
+  lessonIds: string[];
+}
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
 export interface LessonDTO {
   id: string;
   courseId: string;
   position: number;
   title: string;
   videoUid: string | null;
+  /** 示意時長（分鐘）。技計 `lessons` 無時長欄位（設計計畫 §14 I-37）；僅供原型示意。 */
+  plannedMinutes: number | null;
 }
 
 export interface LessonMaterialDTO {
@@ -166,4 +192,12 @@ export interface PlaybackDecisionDTO {
   decision: "allow" | "deny";
   denyReason: DenyReason | null;
   tokenExp: IsoDateTime | null;
+}
+
+/** 收款資訊（示範值，全部為假資料；帳號只在訂單建立後才顯示，OD-14）。 */
+export interface PaymentInfoDTO {
+  bankName: string;
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
 }

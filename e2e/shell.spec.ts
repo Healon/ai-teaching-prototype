@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { prototypeBanner } from "../lib/copy";
 import { bannerProblems } from "./helpers/guards";
-import { setCookies, SHELL_PAGES } from "./helpers/session";
+import { COURSE_PAGES, setCookies, SHELL_PAGES } from "./helpers/session";
 
 test("首頁殼頁可載入（200、lang、標題）", async ({ page }) => {
   const res = await page.goto("/");
@@ -61,7 +61,7 @@ test("cookie 遺失但本機有偏好時，以本機偏好補回", async ({ page
 });
 
 test("G-08：每頁都有原型色帶與模擬時間標示（預設時間）", async ({ page }) => {
-  for (const path of SHELL_PAGES) {
+  for (const path of [...SHELL_PAGES, ...COURSE_PAGES]) {
     await page.goto(path);
     const banner = page.getByTestId("prototype-banner");
     await expect(banner, path).toBeVisible();

@@ -11,15 +11,16 @@ export interface PurchaseStep {
 const stateText: Record<StepState, string> = { done: "已完成", current: "目前步驟", upcoming: "未到" };
 
 /** 招牌元素「購買 4 步驟」（設計計畫 §8.1）：真正的順序，才使用編號。純展示、只吃 props。 */
-export function PurchaseSteps({ steps, label }: { steps: PurchaseStep[]; label: string }) {
+export function PurchaseSteps({ steps, label, stacked = false }: { steps: PurchaseStep[]; label: string; stacked?: boolean }) {
   return (
-    <ol aria-label={label} className="grid gap-3 md:grid-cols-4">
+    <ol aria-label={label} className={cx("grid gap-3", !stacked && "md:grid-cols-4")}>
       {steps.map((step, i) => (
         <li
           key={step.title}
           aria-current={step.state === "current" ? "step" : undefined}
           className={cx(
             "flex gap-3 rounded-lg border bg-surface p-4",
+            stacked && "p-3",
             step.state === "current" ? "border-bar" : "border-line-subtle",
           )}
         >
@@ -27,7 +28,7 @@ export function PurchaseSteps({ steps, label }: { steps: PurchaseStep[]; label: 
             aria-hidden
             className={cx(
               "grid size-9 flex-none place-items-center rounded-full font-bold",
-              step.state === "upcoming" ? "bg-input text-fg-strong" : "bg-cta text-on-cta",
+              step.state === "upcoming" ? "border border-line-input bg-input text-fg-strong" : "bg-cta text-on-cta",
             )}
           >
             {i + 1}
