@@ -62,6 +62,6 @@ Next.js App Router、TypeScript、Tailwind。Node 20。深色預設、可切淺�
 - 購買卡瘦身為價格／期限／立即購買與佔位；結帳含 4 步列、唯讀購買人提示、必填台灣手機、商品／計時、銀行轉帳一句說明、收合發票、BR-32 退款與 FAQ、必勾同意、訂單明細。按鈕永不停用，錯誤摘要聚焦且保留值。
 - 手機 `^09\d{8}$`，NFKC 與空白／連字號含 U+2212；099 接受。sessionStorage 只存手機字串供登入交接，回來消耗，成功建立或一般離開清除；同意／發票不暫存，OrderDTO 無手機。
 - `termsBody=null`、`TERMS_VERSION="placeholder"`；條款只顯示固定佔位與 PlaceholderTag，不得空白條款上線。建立訂單才寫 ctx.now 同意時間與版本，讀取短碼兩者 null。
-- 新增單元、390／1280 E2E、深淺 axe、三張結帳截圖與驗證計數見 `docs/course-page-notes.md`；此機 CI 用 3190，不干擾 3100，未提交或推送。
+- 新增單元、390／1280 E2E、深淺 axe、三張結帳截圖與驗證計數見 `docs/course-page-notes.md`；此機 CI 用 3190，不干擾 3100；已提交 `87a1f40`，2026-10-12 推送至 GitHub 並合併進 `main`（GitHub CI 通過）。
 
 階段 A 本機完整 CI：`E2E_PORT=3190 npm run ci` 全綠，Vitest 214、守門測試 29、E2E 106 通過／4 略過（基準 159／29／72＋4 略過）；對比 157 組，非預期不通過 0。G-12 目前只做結構檢查，真名禁用字串未提供。
