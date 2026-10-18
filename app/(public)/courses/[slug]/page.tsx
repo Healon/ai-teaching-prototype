@@ -209,10 +209,6 @@ export default async function CourseIntroPage({ params }: { params: Params }) {
           <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24">
             <SectionTitle id="faq-title">常見問題</SectionTitle>
             <Faq items={course.faq} />
-            <p className="mt-4 rounded-md border border-line bg-surface p-4" data-testid="refund-section">
-              <strong className="text-fg-strong">退款說明：</strong>
-              {courseCopy.refundNote}
-            </p>
           </section>
         </div>
       </Container>

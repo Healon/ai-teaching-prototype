@@ -85,7 +85,7 @@ export default async function OrderPage({ params }: { params: Promise<{ code: st
         <p data-testid="order-product">
           {order.productTitleSnapshot}｜{order.durationDaysSnapshot ? `${order.durationDaysSnapshot} 天` : "永久觀看"}｜{formatNtd(order.amountDueSnapshot)}
         </p>
-        {course ? <p className="mt-4"><Link data-testid="order-faq-link" href={`/courses/${course.slug}#faq`}>付款與退款常見問題</Link></p> : null}
+        {course ? <p className="mt-4"><Link data-testid="order-faq-link" href={`/courses/${course.slug}#faq`}>付款常見問題</Link></p> : null}
       </section>
     </Container>
   );

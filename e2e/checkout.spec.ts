@@ -34,7 +34,9 @@ test("E-P1-24、28 結帳區塊與訪客購買人", async ({ page }) => {
   await expect(payment.locator("p").last()).toHaveText("建立訂單後請在 7 天內轉帳並回報；管理員核對無誤才會開通，逾期未回報，訂單會自動失效，不會收費。");
   expect(await page.content()).not.toMatch(/000012345678|0000 1234 5678/);
   await expect(page.getByTestId("checkout-refund")).toContainText("原則上不提供自願性退款");
+  await expect(page.getByTestId("checkout-refund")).not.toContainText("詳見常見問題");
   await expect(page.getByTestId("checkout-faq-link")).toHaveAttribute("href", `${COURSE}#faq`);
+  await expect(page.getByTestId("checkout-faq-link")).toHaveText("付款常見問題");
   const buyer = page.getByTestId("checkout-buyer");
   await expect(buyer).toContainText("建立訂單時需要先登入");
   await expect(buyer.locator("input")).toHaveCount(1);
@@ -81,6 +83,7 @@ test("E-P1-26 空發票可建立；訂單連 FAQ、保留後五碼回報", async
   await expect(page.getByTestId("order-code")).toHaveText("#K7Q2M9");
   await expect(page.getByTestId("account-number")).toHaveText("0000 1234 5678");
   await expect(page.getByTestId("order-faq-link")).toHaveAttribute("href", `${COURSE}#faq`);
+  await expect(page.getByTestId("order-faq-link")).toHaveText("付款常見問題");
   expect(await page.locator("main").innerText()).not.toMatch(/原則上不提供自願性退款|手機號碼|統一編號|同意條款/);
   await page.getByLabel("您轉出帳號的後五碼").fill("12345");
   await page.getByTestId("report-submit").click();

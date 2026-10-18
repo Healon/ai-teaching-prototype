@@ -54,7 +54,6 @@ export const courseCopy = {
   demoBannerTitle: "示範課程頁",
   demoBannerBody: "這是原型的示範頁面：課程名稱、單元、價格與講師全部是示意內容，不是正式開課資訊，也不會真的收款。",
   buy: "立即購買",
-  refundNote: "開通影片觀看權限後，原則上不提供自願性退款。尚未開通的訂單、系統錯誤或重複轉帳等情形，請與我們聯絡，我們會依實際情況處理。詳見常見問題。（此為示意文字，正式條款待專業審定。）",
   paymentNotice: "建立訂單後請在 7 天內轉帳並回報；管理員核對無誤才會開通，逾期未回報，訂單會自動失效，不會收費。",
   steps: [
     { title: "建立訂單", detail: "確認課程與金額" },
@@ -98,7 +97,7 @@ export const checkoutCopy = {
   submit: "建立訂單",
   pending: "處理中…",
   back: "先不購買，回到課程",
-  faq: "付款與退款常見問題",
+  faq: "付款常見問題",
   paymentNotice: courseCopy.paymentNotice,
-  refundNote: courseCopy.refundNote,
+  refundNote: "開通影片觀看權限後，原則上不提供自願性退款。尚未開通的訂單、系統錯誤或重複轉帳等情形，請與我們聯絡，我們會依實際情況處理。（此為示意文字，正式條款待專業審定。）",
 } as const;

@@ -43,7 +43,7 @@ test("課程頁內容：hero、示範 banner、價格、學習重點、適合對
   await expect(page.getByText("佔位，待業主提供").first()).toBeVisible();
 });
 
-test("匿名講師、示範影片、FAQ、退款說明", async ({ page }) => {
+test("匿名講師、示範影片與 FAQ；課程頁不顯示退款說明或問答", async ({ page }) => {
   await page.goto(COURSE);
   const cards = page.getByTestId("instructor-card");
   await expect(cards).toHaveCount(2);
@@ -55,11 +55,11 @@ test("匿名講師、示範影片、FAQ、退款說明", async ({ page }) => {
   await expect(preview.locator("video")).toHaveCount(1);
   await expect(preview.locator("iframe")).toHaveCount(0);
   const faq = page.getByTestId("faq");
-  await expect(faq.locator("details")).toHaveCount(4);
-  const refundQ = faq.getByText("可以退款嗎？");
-  await refundQ.click();
-  await expect(faq).toContainText("原則上不提供自願性退款");
-  await expect(page.getByTestId("refund-section")).toContainText("原則上不提供自願性退款");
+  await expect(faq.locator("details")).toHaveCount(3);
+  await expect(page.locator("#faq")).toBeVisible();
+  await expect(page.getByText("可以退款嗎？")).toHaveCount(0);
+  await expect(page.getByTestId("refund-section")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("原則上不提供自願性退款");
   await expect(page.getByTestId("refund-note")).toHaveCount(0);
 });
 
@@ -155,6 +155,7 @@ test("購買流程：課程頁 → 確認購買（無帳號）→ 建立訂單 �
   expect(html).not.toContain(ACCOUNT_RAW);
   expect(html).not.toContain(ACCOUNT_GROUPED);
   await expect(page.getByTestId("checkout-refund")).toContainText("原則上不提供自願性退款");
+  await expect(page.getByTestId("checkout-refund")).not.toContainText("詳見常見問題");
 
   await expect(page.getByTestId("checkout-form")).toHaveAttribute("data-ready", "true");
   await page.getByTestId("buyer-phone").fill("0912-345-678");

@@ -55,10 +55,6 @@ export const academicTeachingAgent: CourseDTO = {
       q: "需要會寫程式嗎？",
       a: "不需要。會基本電腦操作、有 Google 帳號即可。",
     },
-    {
-      q: "可以退款嗎？",
-      a: "開通影片觀看權限後，原則上不提供自願性退款。尚未開通的訂單、系統錯誤、重複轉帳等情形，請與我們聯絡。（此為示意文字，正式條款待專業審定。）",
-    },
   ],
   demoNote: DEMO_NOTE,
   placeholderFields: ["category", "price", "durationDays", "cover", "audience", "instructorBio"],
