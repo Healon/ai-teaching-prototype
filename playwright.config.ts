@@ -32,6 +32,6 @@ export default defineConfig({
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 60_000,
-    env: { NEXT_TELEMETRY_DISABLED: "1" },
+    env: { NEXT_TELEMETRY_DISABLED: "1", PROTO_HOST_PANEL: "locked", PROTO_HOST_CODE: "e2e-demo-code" },
   },
 });

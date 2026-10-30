@@ -119,3 +119,13 @@ export const demoApprovalCopy = {
  body: '管理員已核准這筆示範訂單。',
  cta: '開始學習',
 };
+
+export const demoPanelCopy = {
+ title:'示範面板', state:'目前狀態', identity:'示範身分', time:'目前模擬時間', instructor:'講師顯示模式',
+ switchIdentity:'切換身分', apply:'套用', data:'示範資料', reset:'重設示範資料', confirmReset:'確認重設示範資料',
+ resetDescription:'將清除本瀏覽器的示範資料、身分、模擬時間與主持人解鎖，並保留主題偏好。',
+ resetConfirm:'確認重設', resetDone:'已重設示範資料', home:'回首頁',
+ approve:'模擬管理員已核准', approved:'已模擬核准，課程已開通。', noPending:'沒有待核准的訂單', mailbox:'到模擬收件匣查看',
+ host:'主持人解鎖', code:'主持人代碼', unlock:'解鎖', warning:'原型專用，不是安全機制',
+ incorrect:'主持人代碼不正確。', unconfigured:'本環境未設定主持人代碼', unavailable:'本環境未開放主持人解鎖。',
+};

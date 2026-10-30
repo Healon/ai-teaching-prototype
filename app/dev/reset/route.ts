@@ -1,4 +1,7 @@
-// TODO(PM1)：重設示範資料。實際清除在 client（lib/client-store）；此 Route Handler 只清 cookie 並導回。
-export function GET() {
-  return Response.json({ status: "todo", milestone: "PM1" }, { status: 501 });
+import { NextResponse } from 'next/server';
+function reset() {
+ const response=new NextResponse(null,{status:303,headers:{Location:'/dev/reset/done'}});
+ for(const name of ['proto_identity','proto_now','proto_host']) response.cookies.set(name,'',{path:'/',maxAge:0,sameSite:'lax'});
+ return response;
 }
+export const POST=reset;
