@@ -129,3 +129,9 @@ export const demoPanelCopy = {
  host:'主持人解鎖', code:'主持人代碼', unlock:'解鎖', warning:'原型專用，不是安全機制',
  incorrect:'主持人代碼不正確。', unconfigured:'本環境未設定主持人代碼', unavailable:'本環境未開放主持人解鎖。',
 };
+
+export const mailboxCopy = {
+ title:'模擬收件匣', notice:'模擬收件匣：原型專用，不會寄出任何真實信件。',
+ empty:'目前沒有模擬信件', emptyHint:'模擬管理員核准訂單後，開通信會出現在這裡。',
+ recipient:'收件人', sender:'寄件人', loading:'載入模擬信件中。',
+};

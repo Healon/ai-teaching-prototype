@@ -3,6 +3,7 @@
  * 來源：/workspace/design_ref/tokens.css（design tokens v0.1）
  * 複製日期：2026-10-11（PM0）
  * 單一來源：design_ref/tokens.css；本檔只套用設計計畫 v0.4 §8.12 指定在 PM0 一併處理的待辦：
+ *   - PM1：新增固定淺色信件作用域 .fixed-light。
  *   - TD-1：新增「固定深色區」覆寫（.fixed-dark），含 --focus-ring-color: #FFC857（琥珀）
  *   - TD-3：--font-num 改為 var(--font-sans)（Poppins 無 tnum，數字一律用 Noto Sans TC）；
  *           --font-display 改引用字體載入後的 CSS 變數 --font-poppins（字族名稱不寫死）
@@ -228,4 +229,46 @@ body {
 /* 手機底部購買列出現時，避免焦點元素被遮住（WCAG 2.4.11） */
 @media (max-width: 1023.98px) {
   html.has-mobile-cta { scroll-padding-bottom: calc(var(--mobile-cta-h) + env(safe-area-inset-bottom, 0px) + 8px); }
+}
+
+/* PM1：信件固定淺色，不受頁面主題影響。 */
+.fixed-light {
+  color-scheme: light;
+  --bg-page: #F5F5F7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-2: #F0F1F4;
+  --bg-input: #FFFFFF;
+  --bg-overlay: rgba(22, 24, 26, 0.6);
+  --bg-sticky: rgba(255, 255, 255, 0.97);
+
+  --text-strong: #16181A;
+  --text-body: #2A2D31;
+  --text-muted: #5A5E6B;
+  --text-placeholder: #666A75;
+  --text-disabled: #646873;
+
+  --color-primary: #C71F48;
+  --color-primary-hover: #B4193C;
+  --color-primary-active: #9E1535;
+  --color-accent-text: #B4193C;
+  --color-primary-tint: #FCE8ED;
+  --color-indicator: #C71F48;
+
+  --border-subtle: #E2E4E8;
+  --border-default: #D3D6DC;
+  --border-input: #7A808A;
+
+  --color-info-text: #0B4F8A;    --color-info-bg: #E6F0FA;
+  --color-neutral-text: #2A2D31; --color-neutral-bg: #E8E9ED;
+  --color-warning-text: #7A4B00; --color-warning-bg: #FFF2D6;
+  --color-success-text: #1B6B3F; --color-success-bg: #E3F4EA;
+  --color-muted-text: #5A5E6B;   --color-muted-bg: #EEEFF2;
+  --color-danger-text: #A3122F;  --color-danger-bg: #FCE8ED;
+
+  --focus-ring-color: #1A4DB3;
+
+  --shadow-sm: 0 1px 2px rgba(22, 24, 26, 0.08);
+  --shadow-md: 0 2px 6px rgba(22, 24, 26, 0.10);
+  --shadow-lg: 0 8px 24px rgba(22, 24, 26, 0.16);
+  color: var(--text-body);
 }

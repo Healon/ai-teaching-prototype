@@ -1,11 +1,11 @@
-import { Container } from "@/components/ui/Container";
+import { Container } from '@/components/ui/Container';
+import { MockMailbox } from '@/components/prototype/MockMailbox';
+import { getRequestCtx } from '@/lib/auth-proto';
+import { getRepos } from '@/lib/data/get-repos';
+import { mailboxCopy as c } from '@/lib/copy';
 
-// TODO(PM1)：模擬收件匣殼（信件固定淺色版型）。
-export default function DevMailboxPlaceholder() {
-  return (
-    <Container className="py-12">
-      <h1 className="mb-3 text-2xl font-bold">模擬收件匣（佔位）</h1>
-      <p>PM1 實作。</p>
-    </Container>
-  );
+export default async function DevMailbox() {
+ const ctx=await getRequestCtx();
+ const seed=await getRepos(ctx).seed.get(ctx);
+ return <Container className="space-y-6 py-12"><h1 className="text-2xl font-bold">{c.title}</h1><p>{c.notice}</p><MockMailbox identity={ctx.identity} seed={seed}/></Container>;
 }

@@ -37,6 +37,7 @@ export function readJSON<T>(key: string, injected?: Storage): T | null {
 
 export function writeJSON(key: string, value: unknown, injected?: Storage): void {
   storage(injected)?.setItem(key, JSON.stringify(value));
+  if (!injected && typeof window !== "undefined") window.dispatchEvent(new Event("proto-store-change"));
 }
 
 export function removeKey(key: string, injected?: Storage): void {
