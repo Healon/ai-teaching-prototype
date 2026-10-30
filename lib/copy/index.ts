@@ -113,3 +113,9 @@ export const uiCopy = { retry:'重試', contact:'聯絡信箱：［聯絡信箱�
 export const showcaseCopy = {
  title:'基礎元件展示',intro:'原型專用：以鍵盤或頁首主題切換檢視各元件狀態。',navigation:'元件分類',forms:'表單元件',interactive:'互動元件',buttons:'按鈕與連結',disabled:'停用',loading:'處理中',fullWidth:'全寬按鈕',back:'回示範工具',external:'外部連結範例',sample:'示意內容',field:'文字欄位',area:'多行文字',hint:'這是元件示範說明。',error:'請檢查輸入內容。',select:'選擇欄位',date:'日期欄位',checkbox:'勾選範例',radio:'單選範例',first:'第一項',second:'第二項',third:'第三項',segmented:'分段選擇',dialog:'示範對話框',drawer:'示範抽屜',openDialog:'開啟對話框',openDrawer:'開啟抽屜',tabs:'頁內分頁',toast:'已完成示範操作',showToast:'顯示通知',feedback:'狀態與回饋',accordion:'展開詳細說明',expanded:'已展開',empty:'目前沒有資料',retry:'已重試',progress:'完成進度',subheading:'第三層標題',
 } as const;
+
+export const demoApprovalCopy = {
+ subject: (title:string) => `【已開通】${SITE_NAME_DEMO}｜${title} 可以開始觀看了`,
+ body: '管理員已核准這筆示範訂單。',
+ cta: '開始學習',
+};

@@ -11,7 +11,8 @@ const PREFIX = "proto:v1";
 
 export type ThemePreference = "dark" | "light";
 
-function storage(): Storage | null {
+export function storage(injected?: Storage): Storage | null {
+  if (injected) return injected;
   try {
     return typeof window === "undefined" ? null : window.localStorage;
   } catch {
@@ -24,8 +25,8 @@ export function entityKey(identity: ProtoIdentity, entity: string): string {
   return `${PREFIX}:${identity}:${entity}`;
 }
 
-export function readJSON<T>(key: string): T | null {
-  const raw = storage()?.getItem(key);
+export function readJSON<T>(key: string, injected?: Storage): T | null {
+  const raw = storage(injected)?.getItem(key);
   if (raw == null) return null;
   try {
     return JSON.parse(raw) as T;
@@ -34,17 +35,17 @@ export function readJSON<T>(key: string): T | null {
   }
 }
 
-export function writeJSON(key: string, value: unknown): void {
-  storage()?.setItem(key, JSON.stringify(value));
+export function writeJSON(key: string, value: unknown, injected?: Storage): void {
+  storage(injected)?.setItem(key, JSON.stringify(value));
 }
 
-export function removeKey(key: string): void {
-  storage()?.removeItem(key);
+export function removeKey(key: string, injected?: Storage): void {
+  storage(injected)?.removeItem(key);
 }
 
 /** 列出（並可刪除）符合前綴的鍵；［重設示範資料］與「登出清草稿」用。 */
-export function removeKeysWithPrefix(prefix: string): number {
-  const s = storage();
+export function removeKeysWithPrefix(prefix: string, injected?: Storage): number {
+  const s = storage(injected);
   if (!s) return 0;
   const keys: string[] = [];
   for (let i = 0; i < s.length; i++) {
@@ -56,8 +57,8 @@ export function removeKeysWithPrefix(prefix: string): number {
 }
 
 /** 登出這台裝置：清除全部草稿鍵（不清訂單與進度；主題偏好不清，設計計畫 §8.11）。 */
-export function clearDraftsOnSignOut(): number {
-  const s = storage();
+export function clearDraftsOnSignOut(injected?: Storage): number {
+  const s = storage(injected);
   if (!s) return 0;
   let n = 0;
   for (let i = s.length - 1; i >= 0; i--) {

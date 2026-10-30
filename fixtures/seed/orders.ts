@@ -8,4 +8,10 @@ export const demoOrderCodes: Record<string, string> = {
   [AWB_COURSE_ID]: "W4N8HC",
 };
 
-export const seedOrders: OrderDTO[] = [];
+export const seedOrders: OrderDTO[] = [{
+ id: "seed-P4W8RT", shortCode: "P4W8RT", userId: "u_m_chang", kind: "course",
+ courseId: ATA_COURSE_ID, bundleId: null, amountDueSnapshot: 2400,
+ durationDaysSnapshot: 90, productTitleSnapshot: "範例課程", status: "submitted",
+ createdAt: "2026-10-10T20:00:00+08:00", paymentDeadlineAt: "2026-10-16T23:59:59+08:00",
+ approvedAt: null, closedAt: null, paymentMethod: "bank_transfer", termsConsentAt: "2026-10-10T20:00:00+08:00", termsVersion: "demo-v1",
+}];
