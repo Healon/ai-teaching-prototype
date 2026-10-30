@@ -101,3 +101,9 @@ export const checkoutCopy = {
   paymentNotice: courseCopy.paymentNotice,
   refundNote: "開通影片觀看權限後，原則上不提供自願性退款。尚未開通的訂單、系統錯誤或重複轉帳等情形，請與我們聯絡，我們會依實際情況處理。（此為示意文字，正式條款待專業審定。）",
 } as const;
+
+export const formatCopy = {
+  permanent: '永久', expired: '已到期',
+  viewUntil: (date: string) => `可觀看至 ${date}（台北時間）`,
+  days: (days: number) => `${days} 天`,
+} as const;

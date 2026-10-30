@@ -54,3 +54,14 @@ export function taipeiEndOfDayAfter(iso: string, days: number): string {
   const base = new Date(Date.UTC(y, m - 1, d + days));
   return `${base.toISOString().slice(0, 10)}T23:59:59${TAIPEI_OFFSET}`;
 }
+
+/** 固定天數，不讀取系統時間。 */
+export function addDaysIso(iso: string, days: number): string {
+  return new Date(new Date(iso).getTime() + days * 86400000).toISOString();
+}
+export function isBefore(a: string, b: string): boolean { return diffMs(a, b) < 0; }
+export function isAfter(a: string, b: string): boolean { return diffMs(a, b) > 0; }
+export function isWithinLastHours(now: string, deadline: string, hours: number): boolean {
+  const remaining = diffMs(deadline, now);
+  return remaining > 0 && remaining <= hours * 3600000;
+}
