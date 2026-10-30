@@ -107,3 +107,5 @@ export const formatCopy = {
   viewUntil: (date: string) => `可觀看至 ${date}（台北時間）`,
   days: (days: number) => `${days} 天`,
 } as const;
+
+export const uiCopy = { retry:'重試', contact:'聯絡信箱：［聯絡信箱佔位］', newWindow:'（另開視窗）', close:'關閉', more:'更多' } as const;

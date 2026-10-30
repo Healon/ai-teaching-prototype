@@ -31,13 +31,14 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: ButtonSize;
   /** loading 時保留寬度並顯示「處理中…」（設計計畫 §8.7） */
   loading?: boolean;
+  fullWidth?: boolean;
 };
 
-export function Button({ variant, size, loading, className, children, disabled, type = "button", ...rest }: ButtonProps) {
+export function Button({ variant, size, loading, fullWidth, className, children, disabled, type = "button", ...rest }: ButtonProps) {
   return (
     <button
       type={type}
-      className={buttonClasses(variant, size, className)}
+      className={buttonClasses(variant, size, cx(fullWidth && "w-full", className))}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}

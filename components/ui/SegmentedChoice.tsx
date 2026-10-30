@@ -1,0 +1,4 @@
+import type { ReactNode } from 'react';
+export function SegmentedChoice({legend,name,options,value,onChange}: {legend:ReactNode;name:string;options:{value:string;label:string}[];value:string;onChange:(value:string)=>void}) {
+ return <fieldset><legend className="mb-2 font-bold">{legend}</legend><div className="flex flex-wrap gap-2">{options.map(option=><label key={option.value} className="has-focus-visible:outline-3 has-focus-visible:outline-focus has-focus-visible:outline-offset-2 relative flex min-h-tap items-center rounded-md border border-line-input bg-surface px-4 py-2 has-checked:border-bar has-checked:bg-cta-tint has-checked:font-bold has-checked:text-on-cta"><input className="absolute inset-0 h-full w-full cursor-pointer opacity-0" type="radio" name={name} value={option.value} checked={value===option.value} onChange={()=>onChange(option.value)}/><span>{option.label}</span></label>)}</div></fieldset>;
+}
