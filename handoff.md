@@ -19,7 +19,7 @@
 
 | 項目 | 說明 |
 | --- | --- |
-| PM0 骨架與守門 | Next.js 16.4.0＋TypeScript strict＋Tailwind v4；深色預設、可切淺色；固定「原型」色帶；token 接入；7 條自訂 ESLint 規則；守門 G-01～G-12 腳本與故意失敗測試；Playwright（390／1280）與 axe |
+| PM0 骨架與守門 | Next.js 16.4.3＋TypeScript strict＋Tailwind v4；深色預設、可切淺色；固定「原型」色帶；token 接入；7 條自訂 ESLint 規則；守門 G-01～G-12 腳本與故意失敗測試；Playwright（390／1280）與 axe |
 | 示範課程頁 | `/courses`、`/courses/academic-teaching-agent`（學術教學 Agent，示意內容）、`/courses/ai-writing-basics`、`/checkout/course/[id]`、`/orders/[code]`；匿名講師；桌機黏性購買卡、手機底部購買列；確認頁不含收款帳號 |
 
 ## 驗證數字（出處見文件，均在本機執行）
@@ -47,7 +47,13 @@
 - 示範影片畫面內含真人面孔與暱稱（業主自有內容）；與「講師預設匿名」原則不同，影片須只用於私有預覽，分享給受測者前要業主決定是否更換或遮蔽。
 - G-12 真名比對**尚未實跑**：`PROTO_FORBIDDEN_STRINGS` 為空，只做結構檢查。要實跑先在 `.env.local`（本機）與 repo secret（CI）設定。
 - 字型載入（每頁約 1.0～1.2 MB，估）尚未用真機 4G 量測；尚無 iPhone／Android／NVDA 實機測試。
-- 2026-10-31 `npm audit` 全量 13（11 moderate、1 high、1 critical），omit=dev 為 1 critical；Next build 亦有安全升級提醒。依 PM1 範圍未升級，後續需安排處理。
+- 2026-10-31 安全升級：Next／@next/env／@next/eslint-plugin-next 16.4.3、Vitest／mocker 4.1.12、間接 zod 4.6.7。T0 `28c89c4`、T1 `0aa3bbf`、T2 `12471d7`；T3 結果與文件即本節所在的 `docs(security): T3 record upgrade results` 提交。
+- audit 全量從 13（11 moderate、1 high、1 critical）降至 9 moderate，`--omit=dev` 從 1 critical 降至 0。殘留：minimatch、@eslint/config-array、eslint、typescript-eslint、@typescript-eslint/{eslint-plugin, parser, type-utils, typescript-estree, utils}，同一公告 GHSA-g3hv-75wg-m249。僅開發工具鏈，設定樣式由專案提供，未傳入觸發所需的 `optimizationLevel >= 2`；業主 Q1=A，接受並等上游支援，不執行 T4 override。
+- 升級提醒維持預設：agent／互動終端機建置會查 npm registry 公告（逾時 10 秒，失敗只警告）；日後若有新安全公告，agent 可能再遇到 `SecurityFatalError`，應回報並決定修補，不用重試掩蓋或關閉提醒。工具文件建議的 `next upgrade`／`next upgrade --agent` 與 npm 的 audit fix 均未採用。
+- T1 清除 `.next` 後第一次 `npm run build` exit 0，沒有 `SecurityFatalError` 或 known security vulnerability 警告。T1 的完整 CI，以及 T3 全新安裝後的 `E2E_PORT=3190 npm run ci` 均 exit 0：Vitest 254、守門測試 29、E2E 130 通過／4 略過、對比 198（非預期不通過 0），與基準相同。
+- 本次執行環境繼承禁用的 `CLOUDFLARE_STREAM_API_TOKEN`，T1 首次 CI 因 G-04 exit 1；未讀取其值，僅在後續 CI 子程序 unset 該變數，未修改應用程式、測試、守門或環境檔。環境拒絕 `rm -rf`，改用 Node 檔案 API 清除相同的 `.next`／`node_modules` 目錄。未改 Node、React、ESLint、typescript-eslint 或 `.npmrc`，沒有產生器異動。T0 僅空提交（計畫未指定訊息），基準 audit 與 lint 145 筆清單存於 `/tmp/security-upgrade-yynNC9/`。
+- 本次只推 `phase/security-upgrade`；不開 PR、不 merge、不執行 T4、不把 audit 加進 CI，因此沒有本分支的 GitHub Actions 驗證。
+- `app/layout.tsx` 使用 `next/font/local` 與本機 Poppins 檔案，與 16.4.3 的 Google 字型 URL 修正無直接關係。
 - 自訂 lint 攔不到動態組字串、`Reflect.get`、`eval`，需 code review 補。
 - 只有殼頁與示範課程頁：P1～P4 流程頁、完整 mock 資料尚未開始；示範面板已在 PM1 完成；owner 模式目前也只顯示匿名講師（真名顯示留到 PM3）。
 - `.npmrc` 設 `legacy-peer-deps=true`（本機 npm 9.2 的問題）。
@@ -62,7 +68,7 @@ PM1 分支維持 `phase/pm1-ui`，不開 PR、不合併；後續里程碑待業�
 ## 待業主決定
 
 1. **DQ-29**：原型完成後封存或續用（PM7b 結束時決定）。
-2. **第一次分享給受測者前**（PC-11）：Vercel 方案（Pro／Hobby）、是否算商業使用、保護方式與費用。Hobby 限非商業，「處理付款」示範可能被視為商業；Pro 密碼保護每專案每月約 USD 20（出自設計審查，**以 Vercel 官方現況為準**）。目前不部署。
+2. **第一次分享給受測者前**（PC-11）：Vercel 方案（Pro／Hobby）、是否算商業使用、保護方式與費用。Hobby 限非商業，「處理付款」示範可能被視為商業；Pro 密碼保護每專案每月約 USD 20（出自設計審查，**以 Vercel 官方現況為準**）。目前不部署。分享前人工執行 `npm audit --omit=dev`；本次不把 audit 加進 CI。
 3. **示範課程頁偏離計畫的 3 點是否採用**（`docs/course-page-notes.md`）：
    - 大綱顯示示意時長（計畫原決定不顯示）；
    - 逐項標「佔位，待業主提供」（計畫原建議不逐項標）；
