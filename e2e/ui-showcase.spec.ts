@@ -29,3 +29,17 @@ test('展示頁鍵盤：焦點鎖定、回復、分頁與選單',async({page})=>
  const menu=page.getByRole('button',{name:'更多',exact:true});await menu.focus();await page.keyboard.press('Enter');await expect(page.getByRole('menu')).toBeVisible();await expect(page.getByRole('menuitem',{name:'第一項',exact:true})).toBeFocused();await page.keyboard.press('ArrowDown');await expect(page.getByRole('menuitem',{name:'第二項',exact:true})).toBeFocused();await page.keyboard.press('Enter');await expect(page.getByRole('menu')).toHaveCount(0);await expect(menu).toBeFocused();await expect(page.getByTestId('showcase-result')).toHaveText('第二項');
  await page.keyboard.press('ArrowDown');await expect(page.getByRole('menu')).toBeVisible();await page.keyboard.press('Escape');await expect(menu).toBeFocused();
 });
+
+test('淺色面板與 Dialog 使用藍焦點環及 2px offset',async({page,context,baseURL})=>{
+ await setCookies(context,baseURL!,{proto_theme:'light',proto_host:'unlocked'});
+ await page.goto('/dev/components');
+ for(const name of ['開啟對話框','示範面板']) {
+  await page.getByRole('button',{name,exact:true}).click();
+  const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
+  const button=dialog.getByRole('button').first();await button.focus();await page.keyboard.press('Tab');await button.focus();
+  await expect.poll(()=>button.evaluate(el=>getComputedStyle(el).outlineColor)).toBe('rgb(26, 77, 179)');
+  await expect(button).toHaveCSS('outline-width','3px');await expect(button).toHaveCSS('outline-offset','2px');
+  await expect(page.locator('[data-state="open"].bg-overlay')).toHaveCSS('background-color','rgba(0, 0, 0, 0.78)');
+  await page.keyboard.press('Escape');
+ }
+});

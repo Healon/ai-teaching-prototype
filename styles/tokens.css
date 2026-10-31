@@ -3,7 +3,7 @@
  * 來源：/workspace/design_ref/tokens.css（design tokens v0.1）
  * 複製日期：2026-10-11（PM0）
  * 單一來源：design_ref/tokens.css；本檔只套用設計計畫 v0.4 §8.12 指定在 PM0 一併處理的待辦：
- *   - PM1：新增固定淺色信件作用域 .fixed-light。
+ *   - PM1：新增固定淺色信件作用域 .fixed-light；固定深色遮罩維持 .78 黑。
  *   - TD-1：新增「固定深色區」覆寫（.fixed-dark），含 --focus-ring-color: #FFC857（琥珀）
  *   - TD-3：--font-num 改為 var(--font-sans)（Poppins 無 tnum，數字一律用 Noto Sans TC）；
  *           --font-display 改引用字體載入後的 CSS 變數 --font-poppins（字族名稱不寫死）
@@ -192,6 +192,7 @@
  * 以及 --focus-ring-color: #FFC857（淺色主題的藍環 #1A4DB3 在深色底只有 1.71～2.76:1）。 */
 .fixed-dark {
   color-scheme: dark;
+  --bg-overlay: rgba(0, 0, 0, 0.78);
   --text-strong: #FFFFFF;
   --text-body: #E8E9ED;
   --text-muted: #A3A6B4;
