@@ -14,12 +14,32 @@ function protectionHeaders(): Record<string, string> {
 }
 async function request(baseURL: string, path: string, init: RequestInit = {}) {
   try {
-    return await fetch(new URL(path, baseURL), {
+    const url = new URL(path, baseURL);
+    const headers = new Headers(init.headers);
+    for (const [name, value] of Object.entries(protectionHeaders())) headers.set(name, value);
+    const options = {
       ...init,
-      headers: { ...protectionHeaders(), ...init.headers },
-      redirect: "manual",
+      headers,
+      redirect: "manual" as const,
       signal: AbortSignal.timeout(30_000),
-    });
+    };
+    const response = await fetch(url, options);
+    // 只跟隨 Vercel 設定 bypass cookie 的 307；保留應用程式的 303 等原始狀態。
+    const cookies = response.headers.getSetCookie()
+      .map((cookie) => cookie.split(";", 1)[0])
+      .filter((cookie) => cookie.startsWith("_vercel_jwt="));
+    if (process.env.PROTO_SMOKE_BYPASS && response.status === 307 && cookies.length) {
+      const location = response.headers.get("location");
+      if (!location) throw new Error();
+      const target = new URL(location, url);
+      if (target.origin !== url.origin) throw new Error();
+      headers.delete("x-vercel-set-bypass-cookie");
+      headers.set("cookie", [headers.get("cookie"), ...cookies].filter(Boolean).join("; "));
+      await response.body?.cancel();
+      // 307 保留 method 與 body；憑證與 cookie 僅送往同來源。
+      return await fetch(target, { ...options, headers });
+    }
+    return response;
   } catch {
     throw new Error("冒煙 API 請求失敗（細節省略以保護憑證）");
   }

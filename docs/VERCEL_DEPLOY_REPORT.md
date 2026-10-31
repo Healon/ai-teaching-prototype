@@ -133,3 +133,14 @@ T0～T6 已完成並推送指定分支；本機 CI 與遠端 Actions 均通過�
 - 本輪沒有執行 vercel link、env pull，未讀寫禁止檔案或讀取／輸出登入權杖，所有平台操作均為 CLI 的 REST API。未改應用程式、測試或守門，未動 main、未開 PR、未合併。
 - 未完成：經另行授權修正冒煙 HTTP helper 並重新驗證全部 14 項；其後建立分享連結、驗證可用與撤銷並只保存最終連結於指定檔案。真機行動網路、4G 字型量測、函式區域、G-12 真實字串、對外分享前影片處理，以及跨新部署的分享連結行為仍未完成。
 - 本段與上一輪本機停止補記一併以業主指定的 `git -c` 身分提交；本次報告提交留在本機，沒有額外推送觸發另一個部署。
+
+### 第三次續做（2026-11-01 02:19 業主核准）
+
+- 只修正 `e2e-deploy/deploy.spec.ts` 的 HTTP helper：遇到帶有 Vercel bypass cookie 的 307，帶 cookie 跟隨同來源轉址，保留 method／body；不跟隨應用端點的 303，不放寬任何斷言。網站程式、守門及其他測試均未修改。
+- 對既有 READY Preview `https://ai-teaching-prototype-k86dz17ph-healons-projects.vercel.app` 重跑 `npm run smoke:deploy`：exit 0、14 全過、0 略過（53 秒）。原本失敗的兩個視窗 robots／identity／unlock／admin 現分別確認 200／403／303／404。G-12 仍只做結構檢查，未提供真實禁用字串。
+- 暫用 automation bypass 僅置於 shell 變數 `PROTO_SMOKE_BYPASS`，測試結束立即撤銷並 unset；API 再讀回 automation bypass 數量為 0。未將密鑰寫入檔案、log 或報告。
+- 已建立此 Preview 的 Shareable Link；僅保存於 `/workspace/ai-teaching-prototype/.vercel-share-link.txt`，檔案權限 0600、gitignore 確認忽略。HTTP 實測跟隨同來源 307 並帶 cookie 後為 200。最初本機組合的分享參數未通過驗證，修正為 Shareable Link 專用參數後通過；連結未印出、未提交。最終連結保留供業主使用，本輪未撤銷最終分享連結。
+- 未登入、不帶 bypass 的既有 Preview HTTP 仍為 302；production 指定網址仍為 DEPLOYMENT_NOT_FOUND，沒有原型內容。保護讀回 All Deployments＋Vercel Authentication、Preview Toolbar Off。既有 Preview 守門與 CI 通過證據見上一段。
+- 修改檔 ESLint 與 `git diff --check` 通過。本次將用指定 Healon noreply 身分提交，連同本機 `25b3423` 一般推送至 `phase/vercel-deploy`；新 Git 整合 Preview 與 CI 狀態待推送後確認。
+- 未執行 vercel link、vercel env pull，未讀取或輸出任何登入 token、未讀寫禁止檔案。未開 PR、未合併、未動 main 或 production，未付費或升級。其他既有未追蹤檔案不納入提交。
+- 仍待業主／後續授權：真機行動網路、4G 字型、函式區域、G-12 真實字串、對外分享前影片處理，以及跨新部署分享連結行為。最終分享連結綁定上述已通過冒煙的部署。
