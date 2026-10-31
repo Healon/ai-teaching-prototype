@@ -144,3 +144,11 @@ T0～T6 已完成並推送指定分支；本機 CI 與遠端 Actions 均通過�
 - 修改檔 ESLint 與 `git diff --check` 通過。本次將用指定 Healon noreply 身分提交，連同本機 `25b3423` 一般推送至 `phase/vercel-deploy`；新 Git 整合 Preview 與 CI 狀態待推送後確認。
 - 未執行 vercel link、vercel env pull，未讀取或輸出任何登入 token、未讀寫禁止檔案。未開 PR、未合併、未動 main 或 production，未付費或升級。其他既有未追蹤檔案不納入提交。
 - 仍待業主／後續授權：真機行動網路、4G 字型、函式區域、G-12 真實字串、對外分享前影片處理，以及跨新部署分享連結行為。最終分享連結綁定上述已通過冒煙的部署。
+
+#### 第三次續做推送後停止結果
+
+- 提交 `3d6a4bc7f04d2f618560ec2d1872d34f7658da09` 使用指定 Healon 作者與提交者，已連同 `25b3423` 一般推送；遠端分支讀回一致，未 force push。
+- Git 整合建立新 Preview `dpl_J8CuXpeVUGQ2vgpr2wTctoenFpyb`，網址 `https://ai-teaching-prototype-mnaog32tr-healons-projects.vercel.app`，target 為 null（非 production）。查詢時 BUILDING，尚未確認 READY 或雲端守門通過。
+- [GitHub Actions run 41229079467](https://github.com/Healon/ai-teaching-prototype/actions/runs/41229079467) 已 completed／failure：lint 通過，typecheck 在 `e2e-deploy/deploy.spec.ts(30,27)` 回報 `TS18048: 'cookie' is possibly 'undefined'`。這是本次 helper 修正引入的型別問題；不能宣稱新 CI 通過，也未執行到完整測試。
+- 依「修正後仍有非轉址原因的失敗，停下回報」停止；未再修改測試、網站或守門，也未再推送。此停止補記僅存本機，尚未提交推送。
+- 既有 Preview 的冒煙 14 全過與 automation bypass 撤銷讀回 0 仍有效；最終 Shareable Link 檔案已建立、驗證 200，指向既有 k86dz17ph 部署。新 Preview／CI 尚未全通過，整體任務未完成。

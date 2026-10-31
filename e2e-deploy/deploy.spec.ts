@@ -27,7 +27,10 @@ async function request(baseURL: string, path: string, init: RequestInit = {}) {
     // 只跟隨 Vercel 設定 bypass cookie 的 307；保留應用程式的 303 等原始狀態。
     const cookies = response.headers.getSetCookie()
       .map((cookie) => cookie.split(";", 1)[0])
-      .filter((cookie) => cookie.startsWith("_vercel_jwt="));
+      .filter((cookie) => {
+        if (cookie === undefined) throw new Error("冒煙回應缺少 cookie");
+        return cookie.startsWith("_vercel_jwt=");
+      });
     if (process.env.PROTO_SMOKE_BYPASS && response.status === 307 && cookies.length) {
       const location = response.headers.get("location");
       if (!location) throw new Error();
