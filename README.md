@@ -66,12 +66,12 @@ PM0 完成時（2026-10-11，在本機獨立重跑）：lint 0 錯誤 0 警告�
 
 | 套件 | 版本 | 備註 |
 | --- | --- | --- |
-| next | **16.4.0** | App Router、Turbopack；技計尚未鎖主版本（PC-7），先用當時穩定版 |
+| next | **16.4.3** | App Router、Turbopack；技計尚未鎖主版本（PC-7），先用當時穩定版 |
 | react／react-dom | 19.3.0 | |
 | typescript | 6.0.3 | `strict`＋`noUncheckedIndexedAccess`；未用 7.x（typescript-eslint 8.71.1 只支援 <6.1） |
 | tailwindcss／@tailwindcss/postcss | 4.3.3 | v4 `@theme inline` |
 | eslint／typescript-eslint | 10.12.0／8.71.1 | flat config＋自訂規則 |
-| vitest | 4.1.11 | 5.x 需 Node 22，本機 Node 20 |
+| vitest | 4.1.12 | 5.x 需 Node 22，本機 Node 20 |
 | @playwright/test／@axe-core/playwright | 1.64.0／4.13.0 | |
 | @fontsource/noto-sans-tc／poppins | 5.3.0 | 字體自我託管來源（OFL） |
 
@@ -102,7 +102,7 @@ cp .env.example .env.local     # 必要：沒有 PROTOTYPE=1 會拒絕啟動與�
 | 指令 | 作用 |
 | --- | --- |
 | `npm run dev` | 開發伺服器 `http://127.0.0.1:3000`（只綁本機，不對區網開放） |
-| `npm run build` | 正式建置；`prebuild` 先跑 `ci/guard-build-env.mjs`（G-01／G-02 本機版），不需對外網路 |
+| `npm run build` | 正式建置；`prebuild` 先跑 `ci/guard-build-env.mjs`（G-01／G-02 本機版）；agent／互動終端機會查 npm registry 安全公告（逾時 10 秒，查詢失敗只警告後繼續），字型使用本機檔案 |
 | `npm run start` | 以正式建置預覽 `http://127.0.0.1:3000` |
 | `npm run lint` | ESLint（含自訂規則，`--max-warnings=0`） |
 | `npm run typecheck` | `next typegen && tsc --noEmit` |
@@ -184,7 +184,7 @@ docs/                    # PM0_REPORT.md、pm0-notes.md、course-page-notes.md�
 - 小字級與焦點環 lint 只檢查 TS／TSX 字串，不檢查 `.css` 檔。
 - layout 讀 `cookies()` 使所有頁面為動態渲染（原型無妨；正式版建議改內聯腳本，見設計計畫 §8.11）。
 - 資料只存在單一瀏覽器（localStorage），換瀏覽器或裝置看不到。
-- `npm audit` 回報 4 個 high（皆在開發用 lint 工具鏈 `@next/eslint-plugin-next` → fast-glob → micromatch → braces），不影響執行期；依指示不降版。
+- 2026-10-31 安全升級後，`npm audit --omit=dev` 為 0；全量為 9 moderate，全數來自開發用 ESLint 工具鏈的 minimatch 10.2.6（GHSA-g3hv-75wg-m249）。目前未使用觸發漏洞所需的 `optimizationLevel >= 2`，業主選 A 接受殘留並等上游支援修補主版本；不加 override、不降版、不把 audit 加進 CI。
 
 ## 結帳階段 A（checkout-phase-a）
 
