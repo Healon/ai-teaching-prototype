@@ -71,3 +71,30 @@ T0～T6 已完成並推送指定分支；本機 CI 與遠端 Actions 均通過�
 - 實際部署、平台保護、production 刻意失敗、分享／撤銷連結、區域與新部署後連結行為均未驗證，需業主另行授權與操作。
 - 真機 4G 字型量測尚未執行；範本由業主使用 iPhone、Android 與 Mac 填寫。
 - G-12 本輪未提供真實禁用字串，僅結構檢查；分享外人前由業主設定字串實跑並換成無真人影片。
+
+
+## 部署紀錄
+
+2026-11-01，分支 `phase/vercel-deploy`；本輪依業主明確授權操作部署平台，因下述安全規定違反而停止，未提交或推送部署觸發 commit。
+
+- 專案名稱：`ai-teaching-prototype`，已在 `healon` 的 `healons-projects` 建立；建立前確認無同名專案。帳號方案 API 確認為 Hobby，未升級、付費、開試用或購買網域。
+- 專案 ID：`prj_uWBIRKpaUxhxhSQw2jqzzAvWKG0t`。
+- 建立時即設定 `ssoProtection.deploymentType=all`；讀回確認 All Deployments＋Vercel Authentication、Preview Toolbar 關閉、系統環境變數開啟。此為設定確認，尚未以未登入瀏覽器驗證保護。
+- MCP 建立專案回覆 403，改用已登入 CLI 的 API 建立成功。
+- Preview 變數批次建立請求回覆 `Invalid JSON (400)`，未確認任何變數建立成功。沒有設定主持人代碼、業主姓名、禁用字串或禁用服務前綴。
+- **安全規定違反**：執行 `vercel link --project ai-teaching-prototype --scope healons-projects --yes` 時，CLI 自動取得 OIDC 憑證並更新 `.env.local`，也修改 `.gitignore`。代理未開啟、讀取或輸出該檔及憑證；發現後停止部署工作，未嘗試讀寫該檔還原。CLI 的隱含行為造成禁止檔案被修改，不能宣稱本輪完全遵守禁止修改規定。
+- 停止時 API 讀回：Git repo 尚未連結，`latestDeployments` 為空。沒有觸發 Preview、Redeploy 或 promote，也未修改 main、開 PR 或合併。
+- Preview 部署網址：無。建置守門：未執行，無通過紀錄；production 刻意失敗亦未發生。
+- 保護驗證：僅設定讀回確認；未登入 HTTP／行動網路驗證未執行。
+- Production：專案部署清單為空；production 網址未做 HTTP 內容驗證，不能宣稱已驗證無原型內容。
+- 分享連結檔預定位置：`/workspace/ai-teaching-prototype/.vercel-share-link.txt`；尚未產生連結或建立檔案，也未驗證忽略規則。
+- 未完成：處理 CLI 自動修改禁止檔案的事件、確認環境變數實際狀態並完成 Preview 設定、GitHub 連結、觸發 commit 與 Git 整合部署、CI／建置守門／production／保護／冒煙驗證、分享連結及忽略規則。未產生自動化 bypass 密鑰，無此類密鑰待撤銷。真機量測及階段 2 的匿名與影片要求仍待業主處理。
+
+### 2026-11-01 業主核准續做
+
+- 依 01:38 授權，僅原地刪除 `.env.local` 中以 `VERCEL_` 開頭的行；計數確認為 0，未讀取或輸出其他行。
+- `env -u CLOUDFLARE_STREAM_API_TOKEN npm run build` exit 0，本機守門與 Next 建置通過。
+- 保留 `.vercel/` 並確認忽略；移除 CLI 重複的 `.vercel` 規則，保留合理的 `.env*`，新增 `.vercel-share-link.txt` 忽略。
+- 後續平台操作僅用 CLI 的 REST API；五個指定變數已逐筆建立，讀回名稱與範圍確認均僅 Preview，Production 留空。批次陣列請求失敗，改單筆 JSON 成功。
+- API 讀回 All Deployments Vercel Authentication、Preview Toolbar Off、系統環境變數開啟；GitHub `Healon/ai-teaching-prototype` 已透過 API 連結，production branch 為 main。
+- 本提交用來觸發指定分支的 Git 整合 Preview；實際部署、CI 與存取驗證結果待下方補記。

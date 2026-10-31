@@ -26,3 +26,6 @@ coverage/
 npm-debug.log*
 
 .vercel/
+.env*
+
+.vercel-share-link.txt
