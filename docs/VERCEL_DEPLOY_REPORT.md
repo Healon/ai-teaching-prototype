@@ -15,3 +15,12 @@
 ## 進度
 
 T0 完成；T1～T6 尚未完成。各卡提交於後續補記。
+
+## T1 嚴格 Preview 守門
+
+- T0：`8e236b4`。
+- 既有測試逐字保留，只在檔尾新增 23 項。
+- 實作前 `node --test ci/__tests__/guard-build-env.test.mjs`：37 通過、1 失敗；合法 Preview 預期放行但收到 false（缺少新目標）。
+- 實作後同指令：38 全過；`npm test`：Vitest 254、守門 52 全過。
+- production 整合案例實際執行 `npm run build`，確認在 next build 前被 prebuild 中止。
+- Preview 拒絕平台不符、開放面板變形、非匿名、任何已設定的業主姓名；訊息不輸出輸入值。
