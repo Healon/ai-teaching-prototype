@@ -2,11 +2,11 @@
 
 狀態：草案，待業主審核<br>
 版本：0.4<br>
-修訂日期：2026-10-11
+修訂日期：2026-10-31
 
 ## 一句話
 
-這是**非產品原型**（mock 資料、無真實付款、無外部服務）。PM0（骨架與守門）與一組示範課程頁已完成並在本機驗證；結帳階段 A 已實作（`checkout-phase-a`）；PM1 仍待業主指示。
+這是**非產品原型**（mock 資料、無真實付款、無外部服務）。PM0（骨架與守門）與一組示範課程頁已完成並在本機驗證；結帳階段 A 已實作（`checkout-phase-a`）；PM1 已實作，逐卡提交與最新驗收見 [PM1_REPORT](docs/PM1_REPORT.md)。
 
 ## 位置
 
@@ -47,17 +47,17 @@
 - 示範影片畫面內含真人面孔與暱稱（業主自有內容）；與「講師預設匿名」原則不同，影片須只用於私有預覽，分享給受測者前要業主決定是否更換或遮蔽。
 - G-12 真名比對**尚未實跑**：`PROTO_FORBIDDEN_STRINGS` 為空，只做結構檢查。要實跑先在 `.env.local`（本機）與 repo secret（CI）設定。
 - 字型載入（每頁約 1.0～1.2 MB，估）尚未用真機 4G 量測；尚無 iPhone／Android／NVDA 實機測試。
-- `npm audit` 4 個 high，都在開發用 lint 工具鏈（`@next/eslint-plugin-next` → fast-glob → micromatch → braces），不影響執行，未降版。
+- 2026-10-31 `npm audit` 全量 13（11 moderate、1 high、1 critical），omit=dev 為 1 critical；Next build 亦有安全升級提醒。依 PM1 範圍未升級，後續需安排處理。
 - 自訂 lint 攔不到動態組字串、`Reflect.get`、`eval`，需 code review 補。
-- 只有殼頁與示範課程頁：P1～P4 流程頁、完整 mock 資料與示範面板尚未開始；owner 模式目前也只顯示匿名講師（真名顯示留到 PM3）。
+- 只有殼頁與示範課程頁：P1～P4 流程頁、完整 mock 資料尚未開始；示範面板已在 PM1 完成；owner 模式目前也只顯示匿名講師（真名顯示留到 PM3）。
 - `.npmrc` 設 `legacy-peer-deps=true`（本機 npm 9.2 的問題）。
 - 業主 Mac 上的複本與本 repo 不同步。
 
 ## 下一步
 
-**PM1：基礎元件與示範面板**（計畫 §6.2：2～3 人天）。內容：`components/ui` 全部、`DemoPanel`（主持人模式、身分切換、重設資料、模擬管理員已核准）、`/dev/mailbox` 殼、`lib/format`、`lib/clock`；對比與 Hero 焦點環重跑；字型首屏真機 4G 量測一次。
+**PM2：會員與驗證流程**。PM1 元件、示範面板、收件匣、時間與格式工具已實作；請先讀 PM1_REPORT 的驗收結果與限制。字型首屏真機 4G 量測依 Q8 B 延後至 PC-11 決定後，在受保護預覽網址量測。
 
-**前置**：安裝 Radix primitives；確認工時（18～25 人天，單人）。需要業主說「開始 PM1」後再做。
+PM1 分支維持 `phase/pm1-ui`，不開 PR、不合併；後續里程碑待業主指示。
 
 ## 待業主決定
 

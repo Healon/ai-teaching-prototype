@@ -36,3 +36,12 @@ test('二次確認重設清示範 cookie、兩種 storage，保留主題與其�
  expect(await page.evaluate(()=>({keys:Object.keys(localStorage).filter(k=>k.startsWith('proto:v1:')),theme:localStorage.getItem('proto:v1:prefs:theme'),other:localStorage.getItem('outside'),session:sessionStorage.getItem('proto:v1:checkout-phone:test')}))).toMatchObject({theme:'"light"',other:'keep',session:null});
  expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('proto:v1:')&&!k.startsWith('proto:v1:guest:')&&k!=='proto:v1:prefs:theme'))).toEqual([]);
 });
+
+test('直接開啟重設完成頁不清資料',async({page,context,baseURL})=>{
+ await setCookies(context,baseURL!,{proto_host:'unlocked',proto_identity:'m_chang'});
+ await page.goto('/dev');await expect(page.getByTestId('demo-panel')).toHaveAttribute('data-ready','true');
+ await page.evaluate(()=>localStorage.setItem('proto:v1:m_chang:reset-sentinel','keep'));
+ await page.goto('/dev/reset/done');await page.waitForLoadState('networkidle');
+ expect(await page.evaluate(()=>localStorage.getItem('proto:v1:m_chang:reset-sentinel'))).toBe('keep');
+ await expect(page.getByTestId('banner-identity')).toHaveText('張雅婷（示範）');
+});

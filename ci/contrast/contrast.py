@@ -270,7 +270,7 @@ def pm1_rows(tokens, css_text):
             ('color-indicator', 'bg-surface', 'SegmentedChoice 紅框／surface', 'ui'),
             ('text-disabled', 'bg-input', '表單 disabled 文字', 'text'),
             ('color-danger-text', 'bg-input', '表單錯誤紅框／input', 'ui'),
-            ('text-strong', 'bg-surface', '色帶示範面板 secondary 按鈕', 'text'),
+            ('text-strong', 'color-neutral-bg', '色帶示範面板透明 secondary 按鈕', 'text'),
             ('text-strong', 'bg-input', '色帶示範面板 secondary hover', 'text'),
         ]:
             add(theme, t, fg, bg, use, kind)

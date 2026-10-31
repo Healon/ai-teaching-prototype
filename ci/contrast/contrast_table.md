@@ -218,7 +218,7 @@
 | dark | `#E32652` | `#16181A` | SegmentedChoice 紅框／surface | 3.95:1 | 3.0（非文字） | 通過 |
 | dark | `#8A8E99` | `#252729` | 表單 disabled 文字 | 4.58:1 | 4.5（一般文字） | 通過 |
 | dark | `#FF8AA3` | `#252729` | 表單錯誤紅框／input | 6.72:1 | 3.0（非文字） | 通過 |
-| dark | `#FFFFFF` | `#16181A` | 色帶示範面板 secondary 按鈕 | 17.80:1 | 4.5（一般文字） | 通過 |
+| dark | `#FFFFFF` | `#2A2D31` | 色帶示範面板透明 secondary 按鈕 | 13.83:1 | 4.5（一般文字） | 通過 |
 | dark | `#FFFFFF` | `#252729` | 色帶示範面板 secondary hover | 14.99:1 | 4.5（一般文字） | 通過 |
 | dark | `#8CC8FF` | `#10263A` | Toast info | 8.69:1 | 4.5（一般文字） | 通過 |
 | dark | `#D6D8DE` | `#2A2D31` | Toast neutral | 9.71:1 | 4.5（一般文字） | 通過 |
@@ -236,7 +236,7 @@
 | light | `#C71F48` | `#FFFFFF` | SegmentedChoice 紅框／surface | 5.65:1 | 3.0（非文字） | 通過 |
 | light | `#646873` | `#FFFFFF` | 表單 disabled 文字 | 5.57:1 | 4.5（一般文字） | 通過 |
 | light | `#A3122F` | `#FFFFFF` | 表單錯誤紅框／input | 7.82:1 | 3.0（非文字） | 通過 |
-| light | `#16181A` | `#FFFFFF` | 色帶示範面板 secondary 按鈕 | 17.80:1 | 4.5（一般文字） | 通過 |
+| light | `#16181A` | `#E8E9ED` | 色帶示範面板透明 secondary 按鈕 | 14.67:1 | 4.5（一般文字） | 通過 |
 | light | `#16181A` | `#FFFFFF` | 色帶示範面板 secondary hover | 17.80:1 | 4.5（一般文字） | 通過 |
 | light | `#0B4F8A` | `#E6F0FA` | Toast info | 7.28:1 | 4.5（一般文字） | 通過 |
 | light | `#2A2D31` | `#E8E9ED` | Toast neutral | 11.40:1 | 4.5（一般文字） | 通過 |

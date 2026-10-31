@@ -14,6 +14,7 @@ const viewports = [
   { name: "mobile", width: 390, height: 844 },
 ];
 const themes = ["dark", "light"];
+const pm1Only = process.env.SCREEN_SCOPE === "pm1";
 const checkoutOnly = process.env.SCREEN_SCOPE === "checkout";
 // 課程頁截圖：1280／390 × 深／淺 → docs/screens/course-{1280|390}-{dark|light}.png
 const COURSE_PATH = "/courses/academic-teaching-agent";
@@ -52,7 +53,7 @@ try {
   await waitFor(base);
   mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: CHROME });
-  for (const vp of checkoutOnly ? [] : viewports) {
+  for (const vp of (checkoutOnly || pm1Only) ? [] : viewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -71,7 +72,7 @@ try {
       await context.close();
     }
   }
-  for (const vp of checkoutOnly ? [] : courseViewports) {
+  for (const vp of (checkoutOnly || pm1Only) ? [] : courseViewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -99,8 +100,33 @@ try {
       await context.close();
     }
   }
+  if (pm1Only) {
+    for (const vp of courseViewports) {
+      for (const theme of themes) {
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          isMobile: vp.mobile, hasTouch: vp.mobile, reducedMotion: "reduce",
+        });
+        await context.addCookies([
+          { name: "proto_theme", value: theme, url: base },
+          { name: "proto_host", value: "unlocked", url: base },
+        ]);
+        const page = await context.newPage();
+        await page.goto(base + "/dev/components", { waitUntil: "networkidle" });
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator('[data-testid="demo-panel"][data-ready="true"]').waitFor();
+        for (const state of ["components", "panel"]) {
+          if (state === "panel") await page.getByRole("button", { name: "示範面板", exact: true }).click();
+          const file = path.join(outDir, `pm1-${state}-${vp.name}-${theme}.png`);
+          await page.screenshot({ path: file, fullPage: state === "components" });
+          console.log("saved", path.relative(process.cwd(), file));
+        }
+        await context.close();
+      }
+    }
+  }
   // 階段 A 結帳三種狀態；SCREEN_SCOPE=checkout 只產生這三張。
-  {
+  if (!pm1Only) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(base + "/checkout/course/6f1c2a90-3b7e-4d1a-9c55-0a7e2b4d8e01", { waitUntil: "networkidle" });
@@ -122,7 +148,7 @@ try {
     }
     await context.close();
   }
-  if (!checkoutOnly) {
+  if (!checkoutOnly && !pm1Only) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(base + "/orders/K7Q2M9", { waitUntil: "networkidle" });

@@ -13,7 +13,7 @@
 ## 目前狀態（誠實版）
 
 - **只是原型**：全部為示意內容（mock 資料），**沒有真實付款、沒有真實會員、沒有任何外部服務**，不是正式產品。
-- 已完成：**PM0 骨架與守門**＋**示範課程頁與最小購買流程**。尚未開始：PM1（基礎元件與示範面板）以後。
+- 已完成：**PM0 骨架與守門**＋**示範課程頁與最小購買流程**。PM1 基礎元件與示範面板已實作，驗收與限制見 [`docs/PM1_REPORT.md`](docs/PM1_REPORT.md)；PM2 以後尚未開始。
 - **GitHub Actions CI**（`.github/workflows/ci.yml`）已於 2026-10-11 首次推送到 `main` 時在 GitHub 上跑過一次並通過（細節與限制見 [`handoff.md`](handoff.md)「CI」一節）；之後的推送請以 Actions 實際結果為準。
 - 尚未部署、尚未以真機測過、G-12 真名比對尚未用真名實跑。
 
@@ -27,7 +27,11 @@
 | `/courses/ai-writing-basics` | 對照課；不存在的 slug 回 404 |
 | `/checkout/course/[id]` | 確認購買（模擬）：**不顯示收款帳號**（DQ-27） |
 | `/orders/[code]` | 訂單已建立（模擬）：此時才顯示示範轉帳資訊；範例短碼 `K7Q2M9`；有「您轉出帳號的後五碼」欄（DQ-28）；不保存任何資料 |
-| `/login`、`/me`、`/admin`、`/dev/*`、`/wireframes` | 佔位；`/admin` 對訪客與會員回 404 |
+| `/dev/components` | 基礎元件展示與互動狀態 |
+| `/dev/host` | 主持人解鎖（原型旗標，不是安全機制） |
+| `/dev/mailbox` | 目前身分的模擬信件；不寄送真實信件 |
+| `/dev/reset/done` | 重設完成頁；重設需從示範面板確認 |
+| `/login`、`/me`、`/admin`、其餘 `/dev/*`、`/wireframes` | 佔位；`/admin` 對訪客與會員回 404 |
 
 啟動：
 
@@ -87,6 +91,8 @@ cp .env.example .env.local     # 必要：沒有 PROTOTYPE=1 會拒絕啟動與�
 | `PROTOTYPE` | `1` | 原型旗標（G-01）；`next.config.ts` 與 `ci/guard-build-env.mjs` 都會檢查 |
 | `PROTO_DEPLOY_TARGET` | `local` | G-02 本機版：不是 `local` 即中止建置 |
 | `NEXT_TELEMETRY_DISABLED` | `1` | 關閉 Next.js 匿名遙測（會對外送請求）；npm scripts 也會設定 |
+| `PROTO_HOST_PANEL` | `open`／`locked`／`off` | 未設定或非法值為 locked；open 直接顯示面板 |
+| `PROTO_HOST_CODE` | 空 | 伺服端主持人代碼；空值不能解鎖，不使用 NEXT_PUBLIC 前綴 |
 | `PROTO_INSTRUCTOR_MODE` | `anonymous`（預設）｜`owner` | 講師顯示模式，見下節 |
 | `PROTO_OWNER_DISPLAY_NAME` | 空 | 只在業主本人自看的 `.env.local` 填 |
 | `PROTO_FORBIDDEN_STRINGS` | 空 | G-12 匿名斷言的禁用字串（逗號分隔），只放 `.env.local` 或 shell |
@@ -187,3 +193,5 @@ docs/                    # PM0_REPORT.md、pm0-notes.md、course-page-notes.md�
 沒有登入閘或訂單持久化；只以 sessionStorage 暫存手機字串供「登入」交接，成功建立或一般離開清除。同意與發票不暫存。條款 `termsBody=null`／`TERMS_VERSION="placeholder"`，顯示固定佔位，空白條款不得上線。完整行為、新增測試及計數見 `docs/course-page-notes.md`。此機 3100 為其他服務；請用 `E2E_PORT=3190 npm run ci`，結帳三張截圖用 `E2E_PORT=3190 SCREEN_SCOPE=checkout npm run screens`。
 
 階段 A 本機完整 CI：`E2E_PORT=3190 npm run ci` 全綠，Vitest 214、守門測試 29、E2E 106 通過／4 略過（基準 159／29／72＋4 略過）；對比 157 組，非預期不通過 0。G-12 目前只做結構檢查，真名禁用字串未提供。
+
+PM1：`SCREEN_SCOPE=pm1 E2E_PORT=3190 npm run screens` 產生元件展示頁與面板的深淺色、390／1280 截圖，既有截圖範圍不變。
