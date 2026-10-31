@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FlaskConical } from "lucide-react";
 import { prototypeBanner } from "@/lib/copy";
 
@@ -10,7 +11,9 @@ export function PrototypeBanner({
   identityName,
   simTimeText,
   simTimeIsDefault,
+  panel,
 }: {
+  panel?: ReactNode;
   identityName: string;
   simTimeText: string;
   simTimeIsDefault: boolean;
@@ -55,6 +58,7 @@ export function PrototypeBanner({
             )}
           </div>
         </dl>
+        {panel}
       </div>
     </div>
   );

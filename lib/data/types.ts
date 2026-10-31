@@ -220,3 +220,13 @@ export interface PaymentMethodDTO {
   afterCreate: string;
   invoiceMode: "manual_taxid";
 }
+
+/** PM1 最少 seed；只由 repo 傳給 client island。 */
+export interface SeedBundle {
+  version: string;
+  members: MemberDTO[];
+  orders: OrderDTO[];
+  grants: GrantDTO[];
+  progress: LessonProgressDTO[];
+  mails: MockMailDTO[];
+}

@@ -13,7 +13,7 @@ export const ALL_IDENTITIES: ProtoIdentity[] = ["guest", "m_wang", "m_chen", "m_
 export const NON_ADMIN: ProtoIdentity[] = ["guest", "m_wang", "m_chen", "m_chang", "m_new"];
 
 /** PM0 存在的殼頁（G-05／G-06／G-08／G-11／G-12 逐頁檢查） */
-export const SHELL_PAGES = ["/", "/dev", "/dev/mailbox", "/dev/upload-probe", "/login", "/wireframes", "/this-page-does-not-exist"];
+export const SHELL_PAGES = ["/", "/dev", "/dev/components", "/dev/host", "/dev/reset/done", "/dev/mailbox", "/dev/upload-probe", "/login", "/wireframes", "/this-page-does-not-exist"];
 
 /** 示範課程頁與最小購買流程（courses／checkout／orders） */
 export const ATA_COURSE_ID = "6f1c2a90-3b7e-4d1a-9c55-0a7e2b4d8e01";

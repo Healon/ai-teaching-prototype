@@ -2,7 +2,11 @@
 import { bundles } from "@/fixtures/catalog/bundles";
 import { courses } from "@/fixtures/catalog/courses";
 import { lessons } from "@/fixtures/catalog/lessons";
-import { demoOrderCodes } from "@/fixtures/seed/orders";
+import { seedMembers } from "@/fixtures/seed/members";
+import { seedMails } from "@/fixtures/seed/mails";
+import { seedGrants } from "@/fixtures/seed/grants";
+import { seedProgress } from "@/fixtures/seed/progress";
+import { demoOrderCodes, seedOrders } from "@/fixtures/seed/orders";
 import { demoPaymentInfo } from "@/fixtures/seed/payment-info";
 import { checkoutCopy, courseCopy, TERMS_VERSION } from "@/lib/copy";
 import { validateCheckoutInput, type CheckoutInput } from "@/lib/rules/checkout";
@@ -35,6 +39,7 @@ function buildDemoOrder(ctx: RequestCtx, course: CourseDTO, shortCode: string, c
 export function createMockRepos(): Repos {
   const published = () => courses.filter((c) => c.status === "published");
   return {
+    seed: { async get() { return {version:"pm1-v1", members:seedMembers, orders:seedOrders, grants:seedGrants, progress:seedProgress, mails:seedMails}; } },
     catalog: {
       async listCourses() {
         return published();

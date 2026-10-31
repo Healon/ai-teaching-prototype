@@ -101,3 +101,37 @@ export const checkoutCopy = {
   paymentNotice: courseCopy.paymentNotice,
   refundNote: "開通影片觀看權限後，原則上不提供自願性退款。尚未開通的訂單、系統錯誤或重複轉帳等情形，請與我們聯絡，我們會依實際情況處理。（此為示意文字，正式條款待專業審定。）",
 } as const;
+
+export const formatCopy = {
+  permanent: '永久', expired: '已到期',
+  viewUntil: (date: string) => `可觀看至 ${date}（台北時間）`,
+  days: (days: number) => `${days} 天`,
+} as const;
+
+export const uiCopy = { retry:'重試', contact:'聯絡信箱：［聯絡信箱佔位］', newWindow:'（另開視窗）', close:'關閉', more:'更多' } as const;
+
+export const showcaseCopy = {
+ title:'基礎元件展示',intro:'原型專用：以鍵盤或頁首主題切換檢視各元件狀態。',navigation:'元件分類',forms:'表單元件',interactive:'互動元件',buttons:'按鈕與連結',disabled:'停用',loading:'處理中',fullWidth:'全寬按鈕',back:'回示範工具',external:'外部連結範例',sample:'示意內容',field:'文字欄位',area:'多行文字',hint:'這是元件示範說明。',error:'請檢查輸入內容。',select:'選擇欄位',date:'日期欄位',checkbox:'勾選範例',radio:'單選範例',first:'第一項',second:'第二項',third:'第三項',segmented:'分段選擇',dialog:'示範對話框',drawer:'示範抽屜',openDialog:'開啟對話框',openDrawer:'開啟抽屜',tabs:'頁內分頁',toast:'已完成示範操作',showToast:'顯示通知',feedback:'狀態與回饋',accordion:'展開詳細說明',expanded:'已展開',empty:'目前沒有資料',retry:'已重試',progress:'完成進度',subheading:'第三層標題',
+} as const;
+
+export const demoApprovalCopy = {
+ subject: (title:string) => `【已開通】${SITE_NAME_DEMO}｜${title} 可以開始觀看了`,
+ body: '管理員已核准這筆示範訂單。',
+ cta: '開始學習',
+};
+
+export const demoPanelCopy = {
+ title:'示範面板', state:'目前狀態', identity:'示範身分', time:'目前模擬時間', instructor:'講師顯示模式',
+ switchIdentity:'切換身分', apply:'套用', data:'示範資料', reset:'重設示範資料', confirmReset:'確認重設示範資料',
+ resetDescription:'將清除本瀏覽器的示範資料、身分、模擬時間與主持人解鎖，並保留主題偏好。',
+ resetConfirm:'確認重設', resetDone:'已重設示範資料', home:'回首頁',
+ approve:'模擬管理員已核准', approved:'已模擬核准，課程已開通。', noPending:'沒有待核准的訂單', mailbox:'到模擬收件匣查看',
+ host:'主持人解鎖', code:'主持人代碼', unlock:'解鎖', warning:'原型專用，不是安全機制',
+ incorrect:'主持人代碼不正確。', unconfigured:'本環境未設定主持人代碼', unavailable:'本環境未開放主持人解鎖。',
+};
+
+export const mailboxCopy = {
+ title:'模擬收件匣', notice:'模擬收件匣：原型專用，不會寄出任何真實信件。',
+ empty:'目前沒有模擬信件', emptyHint:'模擬管理員核准訂單後，開通信會出現在這裡。',
+ recipient:'收件人', sender:'寄件人', loading:'載入模擬信件中。',
+};

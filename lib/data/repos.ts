@@ -3,7 +3,7 @@
  * 讓正式版改寫限縮在容器層。PM0 只定義公開目錄；會員狀態類 repo 於 PM2～PM5 擴充。
  */
 import type { CheckoutInput } from "@/lib/rules/checkout";
-import type { BundleDTO, CourseDTO, LessonDTO, OrderDTO, PaymentInfoDTO, PaymentMethodDTO, RequestCtx } from "./types";
+import type { BundleDTO, CourseDTO, LessonDTO, OrderDTO, PaymentInfoDTO, PaymentMethodDTO, RequestCtx, SeedBundle } from "./types";
 
 export interface CatalogRepo {
   listCourses(ctx: RequestCtx): Promise<CourseDTO[]>;
@@ -29,6 +29,7 @@ export interface SettingsRepo {
 }
 
 export interface Repos {
+  seed: { get(ctx: RequestCtx): Promise<SeedBundle> };
   catalog: CatalogRepo;
   orders: OrdersRepo;
   settings: SettingsRepo;

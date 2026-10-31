@@ -205,4 +205,50 @@
 | light（token） | `#16181A` | `#FCE8ED` | `--text-strong`／`--color-primary-tint`：主題切換 pressed（字／tint；dark 以 surface 疊色計） | 15.18:1 | 4.5（一般文字） | 通過 |
 | light（token） | `#FFFFFF` | `#1A4DB3` | `--on-primary`／`--focus-ring-color`：跳到主要內容（light：白字／藍底） | 7.62:1 | 4.5（一般文字） | 通過 |
 
-<!-- checked 157 pairs; unexpected fails 0; expected fails 3; token mismatches 0 -->
+### PM1 新增色組（依元件與固定信件作用域）
+
+| 主題 | 前景 | 背景 | 用途 | 對比 | AA 門檻 | 結果 |
+| --- | --- | --- | --- | ---: | --- | --- |
+| dark | `#E8E9ED` | `#16181A` | Dialog／Drawer／DemoPanel 內文 | 14.67:1 | 4.5（一般文字） | 通過 |
+| dark | `#A3A6B4` | `#16181A` | Dialog／Drawer 說明 | 7.35:1 | 4.5（一般文字） | 通過 |
+| dark | `#FFC857` | `#16181A` | Dialog／Drawer 焦點環（CTA 保留 2px offset） | 11.57:1 | 3.0（非文字） | 通過 |
+| dark | `#E32652` | `#000000` | Tabs active／page | 4.67:1 | 3.0（非文字） | 通過 |
+| dark | `#E32652` | `#16181A` | Tabs active／surface | 3.95:1 | 3.0（非文字） | 通過 |
+| dark | `#FFFFFF` | `#37262B` | SegmentedChoice 選中文字（業主確認淺色深紅字） | 14.24:1 | 4.5（一般文字） | 通過 |
+| dark | `#E32652` | `#16181A` | SegmentedChoice 紅框／surface | 3.95:1 | 3.0（非文字） | 通過 |
+| dark | `#8A8E99` | `#252729` | 表單 disabled 文字 | 4.58:1 | 4.5（一般文字） | 通過 |
+| dark | `#FF8AA3` | `#252729` | 表單錯誤紅框／input | 6.72:1 | 3.0（非文字） | 通過 |
+| dark | `#FFFFFF` | `#2A2D31` | 色帶示範面板透明 secondary 按鈕 | 13.83:1 | 4.5（一般文字） | 通過 |
+| dark | `#FFFFFF` | `#252729` | 色帶示範面板 secondary hover | 14.99:1 | 4.5（一般文字） | 通過 |
+| dark | `#8CC8FF` | `#10263A` | Toast info | 8.69:1 | 4.5（一般文字） | 通過 |
+| dark | `#D6D8DE` | `#2A2D31` | Toast neutral | 9.71:1 | 4.5（一般文字） | 通過 |
+| dark | `#FFC857` | `#3A2C0F` | Toast warning | 8.82:1 | 4.5（一般文字） | 通過 |
+| dark | `#6EE7A0` | `#0F2E1E` | Toast success | 9.51:1 | 4.5（一般文字） | 通過 |
+| dark | `#A3A6B4` | `#1E2124` | Toast muted | 6.68:1 | 4.5（一般文字） | 通過 |
+| dark | `#FF8AA3` | `#3A121C` | Toast danger | 7.34:1 | 4.5（一般文字） | 通過 |
+| dark | `#E8E9ED` | `#16181A` | Dialog 遮罩合成背景上不透明表面的內文 | 14.67:1 | 4.5（一般文字） | 通過 |
+| light | `#2A2D31` | `#FFFFFF` | Dialog／Drawer／DemoPanel 內文 | 13.83:1 | 4.5（一般文字） | 通過 |
+| light | `#5A5E6B` | `#FFFFFF` | Dialog／Drawer 說明 | 6.47:1 | 4.5（一般文字） | 通過 |
+| light | `#1A4DB3` | `#FFFFFF` | Dialog／Drawer 焦點環（CTA 保留 2px offset） | 7.62:1 | 3.0（非文字） | 通過 |
+| light | `#C71F48` | `#F5F5F7` | Tabs active／page | 5.19:1 | 3.0（非文字） | 通過 |
+| light | `#C71F48` | `#FFFFFF` | Tabs active／surface | 5.65:1 | 3.0（非文字） | 通過 |
+| light | `#B4193C` | `#FCE8ED` | SegmentedChoice 選中文字（業主確認淺色深紅字） | 5.69:1 | 4.5（一般文字） | 通過 |
+| light | `#C71F48` | `#FFFFFF` | SegmentedChoice 紅框／surface | 5.65:1 | 3.0（非文字） | 通過 |
+| light | `#646873` | `#FFFFFF` | 表單 disabled 文字 | 5.57:1 | 4.5（一般文字） | 通過 |
+| light | `#A3122F` | `#FFFFFF` | 表單錯誤紅框／input | 7.82:1 | 3.0（非文字） | 通過 |
+| light | `#16181A` | `#E8E9ED` | 色帶示範面板透明 secondary 按鈕 | 14.67:1 | 4.5（一般文字） | 通過 |
+| light | `#16181A` | `#FFFFFF` | 色帶示範面板 secondary hover | 17.80:1 | 4.5（一般文字） | 通過 |
+| light | `#0B4F8A` | `#E6F0FA` | Toast info | 7.28:1 | 4.5（一般文字） | 通過 |
+| light | `#2A2D31` | `#E8E9ED` | Toast neutral | 11.40:1 | 4.5（一般文字） | 通過 |
+| light | `#7A4B00` | `#FFF2D6` | Toast warning | 6.68:1 | 4.5（一般文字） | 通過 |
+| light | `#1B6B3F` | `#E3F4EA` | Toast success | 5.71:1 | 4.5（一般文字） | 通過 |
+| light | `#5A5E6B` | `#EEEFF2` | Toast muted | 5.62:1 | 4.5（一般文字） | 通過 |
+| light | `#A3122F` | `#FCE8ED` | Toast danger | 6.67:1 | 4.5（一般文字） | 通過 |
+| light | `#2A2D31` | `#FFFFFF` | Dialog 遮罩合成背景上不透明表面的內文 | 13.83:1 | 4.5（一般文字） | 通過 |
+| fixed-light | `#2A2D31` | `#FFFFFF` | 信件內文 | 13.83:1 | 4.5（一般文字） | 通過 |
+| fixed-light | `#5A5E6B` | `#FFFFFF` | 信件次要文字 | 6.47:1 | 4.5（一般文字） | 通過 |
+| fixed-light | `#B4193C` | `#FFFFFF` | 信件連結 | 6.68:1 | 4.5（一般文字） | 通過 |
+| fixed-light | `#FFFFFF` | `#C71F48` | 信件 CTA | 5.65:1 | 4.5（一般文字） | 通過 |
+| fixed-light | `#1A4DB3` | `#FFFFFF` | 信件焦點環 | 7.62:1 | 3.0（非文字） | 通過 |
+
+<!-- checked 198 pairs; unexpected fails 0; expected fails 3; token mismatches 0 -->

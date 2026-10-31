@@ -1,3 +1,5 @@
+import { diffMs } from "@/lib/clock";
+import { formatCopy } from "@/lib/copy";
 /**
  * 顯示格式（設計計畫 §8.4、004 AC-20）：Asia/Taipei、24 小時制（h23，午夜為 00:xx）、星期、NT$。
  * PM0 只放骨架與最常用的兩個函式；完整格式（期限、截止到秒、短碼）於 PM1 補齊並加單元測試。
@@ -34,3 +36,21 @@ export function formatTaipeiDateTime(iso: string, opts: { withSeconds?: boolean 
 export function formatNtd(amount: number): string {
   return `NT$ ${Math.round(amount).toLocaleString("en-US")}`;
 }
+
+export function formatTaipeiDate(iso: string): string {
+  const p = parts(iso);
+  return `${p.year}/${p.month}/${p.day}（${p.weekday}）`;
+}
+export function formatDeadline(iso: string): string {
+  return formatTaipeiDateTime(iso, { withSeconds: true });
+}
+export function formatExpiry({ endsAt, now }: { endsAt: string | null; now: string }): string {
+  if (endsAt === null) return formatCopy.permanent;
+  if (diffMs(endsAt, now) <= 0) return formatCopy.expired;
+  return formatCopy.viewUntil(formatTaipeiDateTime(endsAt));
+}
+export function formatDurationDays(days: 30 | 60 | 90 | null): string {
+  return days === null ? formatCopy.permanent : formatCopy.days(days);
+}
+export function formatShortCode(code: string): string { return `#${code.toUpperCase()}`; }
+export function isValidShortCode(code: string): boolean { return /^[2-9A-HJKMNP-TV-Z]{6}$/i.test(code); }
