@@ -14,7 +14,7 @@
 
 ## 進度
 
-T0～T5 已完成；T6 本機驗證完成，遠端 Actions 待推送後確認。
+T0～T6 已完成並推送指定分支；本機 CI 與遠端 Actions 均通過。
 
 ## T1 嚴格 Preview 守門
 
@@ -63,7 +63,8 @@ T0～T5 已完成；T6 本機驗證完成，遠端 Actions 待推送後確認。
 - `npm audit --omit=dev`：exit 0，0 漏洞；`npm audit`：exit 1，既有 9 moderate、同一 minimatch 公告與開發工具鏈，無新增項目。未做 audit fix、override 或新增套件。
 - 本次接續執行的 CI 記錄在本機暫存目錄，未納入 git。T1 與 T4 失敗證據已核對上一輪原始記錄，結果與前述一致；本輪未重跑這兩張卡。
 - 推送前檢查 `git diff --stat origin/main...HEAD`，僅 15 個任務範圍檔案；既有守門測試只追加案例，workflow 僅兩處指定變更。未追蹤雜項未加入提交。
-- Actions：待推送後補記；不開 PR、不合併、不修改 main，不操作部署平台或 secret。
+- T6 驗證提交：`1aa0635`。GitHub Actions run `41220754767` 對此提交為 success：[完整 CI](https://github.com/Healon/ai-teaching-prototype/actions/runs/41220754767)。本報告結果補記另以 T6 提交推送，其 Actions 另行確認。
+- 只推送 `phase/vercel-deploy`；不開 PR、不合併、不修改 main，不操作部署平台或 secret。
 
 ## 未完成事項與限制
 
