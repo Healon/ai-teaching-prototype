@@ -1,0 +1,9 @@
+{
+  "framework": "nextjs",
+  "installCommand": "npm ci",
+  "buildCommand": "node ci/guard-deps.mjs && node ci/guard-env.mjs && npm run build",
+  "regions": ["hnd1"],
+  "git": {
+    "deploymentEnabled": { "main": false }
+  }
+}
