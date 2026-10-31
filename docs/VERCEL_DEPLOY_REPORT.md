@@ -152,3 +152,25 @@ T0～T6 已完成並推送指定分支；本機 CI 與遠端 Actions 均通過�
 - [GitHub Actions run 41229079467](https://github.com/Healon/ai-teaching-prototype/actions/runs/41229079467) 已 completed／failure：lint 通過，typecheck 在 `e2e-deploy/deploy.spec.ts(30,27)` 回報 `TS18048: 'cookie' is possibly 'undefined'`。這是本次 helper 修正引入的型別問題；不能宣稱新 CI 通過，也未執行到完整測試。
 - 依「修正後仍有非轉址原因的失敗，停下回報」停止；未再修改測試、網站或守門，也未再推送。此停止補記僅存本機，尚未提交推送。
 - 既有 Preview 的冒煙 14 全過與 automation bypass 撤銷讀回 0 仍有效；最終 Shareable Link 檔案已建立、驗證 200，指向既有 k86dz17ph 部署。新 Preview／CI 尚未全通過，整體任務未完成。
+
+### 第四次續做（2026-11-01 02:28 業主核准）—停止紀錄
+
+- 僅修正 `e2e-deploy/deploy.spec.ts` 的 cookie 型別錯誤：呼叫 startsWith 前檢查 undefined，缺值即明確拋錯；未改其他程式、守門或測試。修改前本機 typecheck 重現 TS18048，修改後 `npm run lint`、`npm run typecheck` 與 `git diff --check` 均 exit 0。
+- 以指定 Healon noreply 身分提交 `69c5dfd9677f154380e904c2742a070e89570c56`，一併提交上一輪本機停止紀錄，已一般推送 `phase/vercel-deploy`，未 force push。
+- 專案 `ai-teaching-prototype`；新 Preview `dpl_APkxNUmzN3yEoocfV9T1meKDW2BL`，網址 `https://ai-teaching-prototype-mdwarnh4m-healons-projects.vercel.app`，API 確認 READY、target null。CLI 建置日誌確認 guard-deps、guard-env 通過及 `guard-build-env：通過（目標 vercel-preview、面板 locked）`。連接工具日誌端點回 404，改用既有登入 CLI 成功取得建置日誌。
+- [GitHub Actions run 41229618960](https://github.com/Healon/ai-teaching-prototype/actions/runs/41229618960) completed／success；該提交 Vercel commit status 亦為 success。
+- 保護設定讀回 All Deployments＋Vercel Authentication、Preview Toolbar Off、系統環境變數開啟。未登入 Preview HTTP 302，導向 vercel.com；production 指定網址 HTTP 404／DEPLOYMENT_NOT_FOUND，沒有原型內容。
+- 新 Preview `npm run smoke:deploy` exit 0，14 全過、0 略過（57 秒）。G-12 仍只有結構檢查，未提供真實禁用字串。
+- 暫用 bypass 僅經 shell 變數 PROTO_SMOKE_BYPASS 傳入，完成後執行撤銷並 unset。然而第一次讀回 automation bypass 數為 1，未達清理要求；安全收尾再撤銷讀回的殘留 automation bypass，第二次 API 讀回確認 automation-bypass 數為 0。未輸出密鑰或寫入檔案。殘留原因未確認，不能宣稱首次清理驗證通過。
+- 依任一項未過即停止的要求，清理後不再執行分享連結替換或額外推送。既有 `/workspace/ai-teaching-prototype/.vercel-share-link.txt` 保持原內容，仍指向舊 k86dz17ph 部署；本輪未讀取或印出連結，未撤銷舊 Shareable Link、未建立新連結。gitignore 確認忽略該檔案。
+- 本停止紀錄僅存本機，尚未提交推送；最後報告提交與其 CI 驗證未完成。沒有執行 vercel link、vercel env pull，未讀取登入 token 或 .env*，未開 PR、合併或變動 production，未付費、升級或試用。其餘真機、4G、真實禁用字串與影片等既有待辦仍未完成。
+
+### 第五次續做（2026-11-01 03:05 業主核准）
+
+- 開始先以專案 API 重新讀回 automation bypass 數量為 0；本輪沒有建立 bypass，也沒有重跑冒煙測試。
+- 上輪撤銷後第一次讀回仍為 1，再次撤銷殘留項目後第二次讀回才為 0；原因未確認。日後每次撤銷後均須讀回確認數量為 0，不能只憑撤銷請求成功判定清理完成；若非 0，撤銷殘留並再讀回，仍非 0 即停止回報。
+- 已撤銷舊 k86dz17ph 部署的 Shareable Link，為已 READY 且上一輪冒煙 14 全過的 mdwarnh4m 部署建立新 Shareable Link，只覆寫 `/workspace/ai-teaching-prototype/.vercel-share-link.txt`。檔案權限 0600，gitignore 已確認忽略，連結未印出或提交。
+- 新連結使用獨立 cookie jar、同來源轉址後 HTTP 200；舊連結使用全新無 cookie 請求為 HTTP 302，導向 vercel.com 登入，確認舊連結已失效。
+- 專案 `ai-teaching-prototype`；分享綁定 Preview：`https://ai-teaching-prototype-mdwarnh4m-healons-projects.vercel.app`。既有雲端守門、保護與 production 無內容驗證證據見第四次續做；本輪未重跑上述驗證。
+- 本次僅提交本報告（包含第四次續做的本機停止補記），使用指定 Healon noreply 身分一般推送 `phase/vercel-deploy`。推送將產生另一個 Preview，分享連結仍固定綁定 mdwarnh4m；本次提交的遠端 CI 與新 Preview 結果於推送後核對，不預先宣稱通過。
+- 未修改程式、測試或守門；未執行 vercel link、vercel env pull，未讀取或印出 token、.env*。未開 PR、合併、操作 production、升級或付費。既有真機行動網路、4G 字型、函式區域、G-12 真實字串及對外分享前影片處理仍待業主完成。
