@@ -87,3 +87,13 @@ PM1 分支維持 `phase/pm1-ui`，不開 PR、不合併；後續里程碑待業�
 手機登入交接僅在 sessionStorage 暫存手機字串（lib/client-store）；回來消耗交接，成功建立或其他離開清除。統編、抬頭、同意不保留。同意本文仍空白，`termsBody=null`／`TERMS_VERSION="placeholder"`；不得帶空白條款正式上線。訂單建立才寫 ctx.now 同意時間，讀取短碼不捏造同意紀錄。新增單元、390／1280 E2E、深淺 axe 與三張結帳狀態截圖，行為與驗證數字見 `docs/course-page-notes.md`。已提交 `87a1f40`，2026-10-12 推送至 GitHub 並合併進 `main`（GitHub CI 通過）。
 
 階段 A 本機完整 CI：`E2E_PORT=3190 npm run ci` 全綠，Vitest 214、守門測試 29、E2E 106 通過／4 略過（基準 159／29／72＋4 略過）；對比 157 組，非預期不通過 0。G-12 目前只做結構檢查，真名禁用字串未提供。
+
+## 部署支援交接（2026-11-01）
+
+部署支援已實作、尚未部署；結果與驗證見 `docs/VERCEL_DEPLOY_REPORT.md`。本次只在 `phase/vercel-deploy` 逐卡提交並推送，不開 PR、不合併、不動 main、不碰部署平台或 secret。Node 使用 24，CI 納入階段分支，既有本機守門與 E2E 保留。
+
+PC-11 的方案與保護選項已有業主 2026-10-31 決定，覆蓋前文較早的待決描述：目前僅本人自測、Hobby 免費、不付費、不先問 Support；受保護 Preview、All Deployments＋Vercel Authentication＋Shareable Link，連結只給主持人與業主。實際帳號與部署操作仍待業主決定時點及另行授權，`agent.md` 的不部署限制不變。
+
+G-02 新增嚴格 Preview 目標，要求 `VERCEL`、`VERCEL_ENV`、`VERCEL_TARGET_ENV` 完整符合 Preview；原型及遙測守門仍適用，其他平台變數、owner 模式、業主姓名與開放面板一律拒絕，production 不放行、不做 bootstrap。`PROTO_DEPLOY_TARGET` 本機規則維持原樣。
+
+新冒煙變數 `BASE_URL`、`PROTO_SMOKE_BYPASS` 僅在業主本機使用，值不進記錄；`npm run smoke:deploy` 不會啟動或部署網站。業主自行設定所有環境與匿名比對字串；本次未讀寫任何環境檔。影片先維持，分享外人前換成無真人片段並實跑 G-12。面板鎖定，需要時才設主持人解鎖資料。每輪撤銷分享連結，測試結束刪除部署。iPhone、Android、Mac 的 4G 字型量測由業主完成，使用 `docs/measurements/4g-fonts-template.md`；目前未量測。

@@ -4,7 +4,7 @@
 >
 > - 這不是正式產品，畫面與資料全部是**示意內容**。
 > - **不收集真實個資、不連真實服務、不收款**（不連資料庫、影片、寄信、金流等任何外部服務）。
-> - 只在本機（`localhost`／`127.0.0.1`）預覽；**尚未部署**（未上 Vercel）。程式碼已於 2026-10-11 依業主指示推送到**私有** GitHub repo `Healon/ai-teaching-prototype`。
+> - 目前在本機預覽；部署支援已實作，**尚未部署**（未上 Vercel）。程式碼已於 2026-10-11 依業主指示推送到**私有** GitHub repo `Healon/ai-teaching-prototype`。
 > - 本原型的資料只存在這個瀏覽器，換瀏覽器或裝置看不到。
 
 依據：[`spec.md`](spec.md)（本原型規格摘要）、工作計畫 v0.4 與設計計畫 v0.4（在 [`Healon/ai-teaching-web`](https://github.com/Healon/ai-teaching-web) 的 `docs/design/`）。
@@ -57,7 +57,7 @@ PM0 完成時（2026-10-11，在本機獨立重跑）：lint 0 錯誤 0 警告�
 
 | 項目 | 版本／說明 |
 | --- | --- |
-| Node.js | 20.19 以上（本機驗證：20.19.2） |
+| Node.js | 24.x（本次驗證：24.22.2；原基準：20.19.2） |
 | npm | 9 以上（本機：9.2.0；見下方 `.npmrc` 說明） |
 | Google Chrome | E2E 與截圖使用系統 Chrome `/usr/bin/google-chrome`，**不下載 Playwright 瀏覽器**；其他路徑以 `CHROME_PATH` 指定 |
 | Python 3 | `npm run contrast` 用（只需標準函式庫） |
@@ -71,7 +71,7 @@ PM0 完成時（2026-10-11，在本機獨立重跑）：lint 0 錯誤 0 警告�
 | typescript | 6.0.3 | `strict`＋`noUncheckedIndexedAccess`；未用 7.x（typescript-eslint 8.71.1 只支援 <6.1） |
 | tailwindcss／@tailwindcss/postcss | 4.3.3 | v4 `@theme inline` |
 | eslint／typescript-eslint | 10.12.0／8.71.1 | flat config＋自訂規則 |
-| vitest | 4.1.12 | 5.x 需 Node 22，本機 Node 20 |
+| vitest | 4.1.12 | 維持既有固定版本 |
 | @playwright/test／@axe-core/playwright | 1.64.0／4.13.0 | |
 | @fontsource/noto-sans-tc／poppins | 5.3.0 | 字體自我託管來源（OFL） |
 
@@ -89,7 +89,7 @@ cp .env.example .env.local     # 必要：沒有 PROTOTYPE=1 會拒絕啟動與�
 | 變數 | 值 | 說明 |
 | --- | --- | --- |
 | `PROTOTYPE` | `1` | 原型旗標（G-01）；`next.config.ts` 與 `ci/guard-build-env.mjs` 都會檢查 |
-| `PROTO_DEPLOY_TARGET` | `local` | G-02 本機版：不是 `local` 即中止建置 |
+| `PROTO_DEPLOY_TARGET` | `local` | G-02：本機目標維持原規則；另有嚴格 Preview 目標（見下節） |
 | `NEXT_TELEMETRY_DISABLED` | `1` | 關閉 Next.js 匿名遙測（會對外送請求）；npm scripts 也會設定 |
 | `PROTO_HOST_PANEL` | `open`／`locked`／`off` | 未設定或非法值為 locked；open 直接顯示面板 |
 | `PROTO_HOST_CODE` | 空 | 伺服端主持人代碼；空值不能解鎖，不使用 NEXT_PUBLIC 前綴 |
@@ -102,7 +102,7 @@ cp .env.example .env.local     # 必要：沒有 PROTOTYPE=1 會拒絕啟動與�
 | 指令 | 作用 |
 | --- | --- |
 | `npm run dev` | 開發伺服器 `http://127.0.0.1:3000`（只綁本機，不對區網開放） |
-| `npm run build` | 正式建置；`prebuild` 先跑 `ci/guard-build-env.mjs`（G-01／G-02 本機版）；agent／互動終端機會查 npm registry 安全公告（逾時 10 秒，查詢失敗只警告後繼續），字型使用本機檔案 |
+| `npm run build` | 正式建置；`prebuild` 先跑 `ci/guard-build-env.mjs`（G-01／G-02）；agent／互動終端機會查 npm registry 安全公告（逾時 10 秒，查詢失敗只警告後繼續），字型使用本機檔案 |
 | `npm run start` | 以正式建置預覽 `http://127.0.0.1:3000` |
 | `npm run lint` | ESLint（含自訂規則，`--max-warnings=0`） |
 | `npm run typecheck` | `next typegen && tsc --noEmit` |
@@ -113,7 +113,7 @@ cp .env.example .env.local     # 必要：沒有 PROTOTYPE=1 會拒絕啟動與�
 | `npm run screens` | 以正式建置拍 PM0 殼頁截圖到 `docs/screens/` |
 | `npm run ci` | **一條指令本機串**：lint → typecheck → unit tests → guards → build → e2e |
 
-`.github/workflows/ci.yml` 在推送到 `main` 與 pull request 時於 GitHub Actions 執行同一串；本機以 `npm run ci` 跑。G-12 的禁用字串在 CI 由 repo secret `PROTO_FORBIDDEN_STRINGS` 提供（目前未設定，只做結構檢查）。
+`.github/workflows/ci.yml` 在推送到 `main`、`phase/**` 與 pull request 時於 GitHub Actions 執行同一串；本機以 `npm run ci` 跑。G-12 的禁用字串在 CI 由 repo secret `PROTO_FORBIDDEN_STRINGS` 提供（目前未設定，只做結構檢查）。
 
 ## 結構
 
@@ -172,8 +172,8 @@ docs/                    # PM0_REPORT.md、pm0-notes.md、course-page-notes.md�
 
 | 項目 | 狀態 | 重新開啟條件 |
 | --- | --- | --- |
-| Vercel 部署（含首次部署 bootstrap 程序、G-02 原程序） | 延後 | 第一次要分享給受測者（對外分享）前，重新問業主（PC-11） |
-| 保護方式（Password Protection／Vercel Authentication＋Shareable Link）與費用、是否算商業使用 | 延後 | 同上，由業主決定 |
+| Vercel 部署 | 支援已實作、尚未部署；不做 bootstrap | PC-11 的實際帳號與部署操作待業主另行授權 |
+| 方案與保護方式 | 業主已決定自測用 Hobby、受保護 Preview；連結只給主持人與業主 | 分享外人前須先換片與實跑匿名比對 |
 | GitHub 私有 remote | **已建立（2026-10-11，業主指示）**：`Healon/ai-teaching-prototype`，私有 | 取代原 OD-16「之後再建」的時點；存取者目前只有 Healon；DQ-29（封存或續用）仍待 PM7b 結束時決定 |
 | 區網分享（受測者手機連主持人筆電） | 未開啟（dev／start 只綁 127.0.0.1） | 須先問業主，且只在測試當下開啟 |
 
@@ -195,3 +195,25 @@ docs/                    # PM0_REPORT.md、pm0-notes.md、course-page-notes.md�
 階段 A 本機完整 CI：`E2E_PORT=3190 npm run ci` 全綠，Vitest 214、守門測試 29、E2E 106 通過／4 略過（基準 159／29／72＋4 略過）；對比 157 組，非預期不通過 0。G-12 目前只做結構檢查，真名禁用字串未提供。
 
 PM1：`SCREEN_SCOPE=pm1 E2E_PORT=3190 npm run screens` 產生元件展示頁與面板的深淺色、390／1280 截圖，既有截圖範圍不變。
+
+## 部署支援（尚未部署）
+
+部署支援已實作，PC-11 的實際部署操作仍待業主決定時點並另行授權；本次只推分支，不建立或連結平台專案。業主已於 2026-10-31 決定：目前只做本人自測、使用 Hobby 免費方案、不付費、不先問 Support；只用受保護 Preview，採 All Deployments＋Vercel Authentication＋Shareable Link，連結只給主持人與業主。每輪測完撤銷連結，結束後刪除部署。
+
+G-02 保留既有本機規則；新增雲端 Preview 目標，要求平台旗標及兩個環境分類均符合 Preview、沒有其他平台變數、原型與遙測守門通過、講師匿名、未設定業主姓名、面板不開放。production 一律拒絕，不做 bootstrap。設定停用 main 自動部署，建置經原有 npm prebuild 守門；Node 固定 24。
+
+新增或需留意的變數只列名稱與用途，實際設定由業主自行處理：
+
+| 名稱 | 用途 |
+| --- | --- |
+| `PROTO_DEPLOY_TARGET` | 選擇本機或嚴格 Preview 目標 |
+| `VERCEL`、`VERCEL_ENV`、`VERCEL_TARGET_ENV` | 平台自動提供；缺少或環境不符即拒絕 |
+| `PROTO_HOST_PANEL` | 分享用面板鎖定，不開放 |
+| `PROTO_INSTRUCTOR_MODE` | Preview 必須匿名 |
+| `PROTO_OWNER_DISPLAY_NAME` | Preview 不得設定 |
+| `PROTO_HOST_CODE` | 選用；主持人需要面板時由業主設定，不能當作安全機制 |
+| `BASE_URL` | 本機冒煙測試指定來源，必填；不接受分享連結參數 |
+| `PROTO_SMOKE_BYPASS` | 本機冒煙測試的暫用保護通行值，用完撤銷，不寫入記錄 |
+| `PROTO_FORBIDDEN_STRINGS` | 由業主在本機與 GitHub secret 自行設定；不放部署平台 |
+
+`npm run smoke:deploy` 只連指定來源，不啟動伺服器、不觸發部署；包含鎖定、頁面、對外請求、深淺 axe 與匿名檢查。未提供禁用字串時只做結構檢查。不得以通過本機測試宣稱平台保護或真機量測已驗證。分享外人前要換成無真人片段，並實跑 G-12。4G 量測使用 `docs/measurements/4g-fonts-template.md`，屬參考量測。
