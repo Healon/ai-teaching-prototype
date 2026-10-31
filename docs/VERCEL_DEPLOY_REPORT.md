@@ -98,3 +98,38 @@ T0～T6 已完成並推送指定分支；本機 CI 與遠端 Actions 均通過�
 - 後續平台操作僅用 CLI 的 REST API；五個指定變數已逐筆建立，讀回名稱與範圍確認均僅 Preview，Production 留空。批次陣列請求失敗，改單筆 JSON 成功。
 - API 讀回 All Deployments Vercel Authentication、Preview Toolbar Off、系統環境變數開啟；GitHub `Healon/ai-teaching-prototype` 已透過 API 連結，production branch 為 main。
 - 本提交用來觸發指定分支的 Git 整合 Preview；實際部署、CI 與存取驗證結果待下方補記。
+
+### 續做停止結果
+
+- 觸發提交：`59584d3d9ac7893e0aeae6f102dd16bd3d1bfaa0`，已推送 `phase/vercel-deploy`，未更動 main、未開 PR。
+- Git 整合建立部署 `dpl_9vBgC2b3363U5ZS3MxWfhJHShU2a`，target 為 production，狀態 BLOCKED。網址 `https://ai-teaching-prototype-bmnp92y94-healons-projects.vercel.app` 是被擋的首次 production 部署，**不是 Preview**。
+- API `readyStateReason`：`The deployment was blocked because Vercel couldn’t find a Git account for the commit author.` 建置事件為空，守門尚未執行，不能記為預期 production 守門失敗。依停止規定不繞過、不更改作者、不 Redeploy 或 promote。
+- Preview 部署網址：尚無。Preview 雲端建置守門：未執行。
+- 保護設定讀回正確；可用 Preview 尚未產生，因此未登入 Preview 的保護驗證與部署冒煙均未完成。
+- `https://ai-teaching-prototype.vercel.app` 未帶憑證 HTTP 檢查為 404；部署清單只有上述 BLOCKED，沒有 Ready production。
+- 分享連結檔位置：`/workspace/ai-teaching-prototype/.vercel-share-link.txt`；忽略規則已確認並提交，但沒有可用 Preview，尚未產生連結或檔案。未產生自動化 bypass，無密鑰待撤銷。
+- GitHub Actions run `41225735005` 對應觸發提交，查詢時仍 in_progress，尚不能宣稱 CI 通過。
+- 未完成：由業主處理 Git commit 作者與 Vercel Git 帳號關聯（計畫 §7.2 O6），再由業主帳號推送；本輪不自行代填作者身分。其後仍需 Preview Ready、雲端守門、完整部署冒煙／audit、未登入保護與分享連結測試。真機行動網路、4G 量測、匿名字串與影片要求仍待完成。
+- 本段為停止後本機補記，未另提交推送，以遵守本輪僅一次部署觸發 commit 的範圍。
+- 補充未登入 HTTP 實測：被擋的部署網址與分支 alias 均導向 `vercel.com` 登入站；這確認現有網址的 Vercel Authentication 攔截，並非可用 Preview 驗證。專案 production alias `ai-teaching-prototype-healons-projects.vercel.app` 也為 404、`DEPLOYMENT_NOT_FOUND`；指定 production 網址同樣確認此錯誤，沒有原型內容。未做手機行動網路實測。
+
+
+### 第二次續做（2026-11-01 01:51 業主核准）
+
+- 在 `phase/vercel-deploy` 建立空提交 `ee9df1a870f4341ca9818a75b464442d52db5dbb`，作者與提交者均使用業主指定的 GitHub noreply 身分；僅以 `git -c` 指定該次提交身分，未修改 repo Git config、未改寫舊提交，已一般 push，未 force push。
+- 專案：`ai-teaching-prototype`（`prj_uWBIRKpaUxhxhSQw2jqzzAvWKG0t`），沿用既有 Hobby 專案，沒有重建、升級、付費或試用。
+- Git 整合為上述提交建立 Preview `dpl_9maciazyn8KjnqcncFUGwbvHyp7u`，API 確認 READY、target 為 null（非 production），沒有 BLOCKED；作者關聯問題已解除。
+- Preview 部署網址：`https://ai-teaching-prototype-k86dz17ph-healons-projects.vercel.app`。
+- 雲端建置事件確認：`guard-deps`、`guard-env` 均通過，並有 `guard-build-env：通過（目標 vercel-preview、面板 locked）`；Next 建置成功。建置機器日誌為 iad1，不代表函式執行區域，後者本輪未量測。
+- 保護設定再次讀回：All Deployments＋Vercel Authentication、Preview Toolbar Off、系統環境變數開啟。環境變數僅核對名稱與 target：五個指定變數均只有 preview，沒有 Production 變數、主持人代碼、業主姓名、禁用字串或禁用前綴變數。
+- 未登入、不帶 bypass 的 HTTP 請求：部署網址與分支 alias 均回 302，導向 vercel.com。這是 HTTP 保護驗證，尚未做真機行動網路驗證。
+- Production：`https://ai-teaching-prototype.vercel.app` 與專案 production alias 均回 404／DEPLOYMENT_NOT_FOUND，沒有原型內容；部署清單只有本次 READY Preview 與上輪 BLOCKED production，沒有 READY production。未 Redeploy 或 promote；上輪 production 仍是作者問題被擋，不能記為 production 守門執行失敗。
+- [GitHub Actions run 41226643192](https://github.com/Healon/ai-teaching-prototype/actions/runs/41226643192) 對應觸發提交，已確認 completed／success：Vitest 254、守門 53、E2E 130 通過／4 略過、對比 198 組非預期不通過 0，未減少測試或新增略過。
+- `npm audit --omit=dev`：exit 0、0 漏洞；`npm audit`：exit 1、既有 9 moderate，仍是 minimatch 與開發工具鏈，未新增漏洞、未做自動修復。
+- 部署冒煙 `npm run smoke:deploy`：exit 1，14 項中 6 通過／8 失敗。兩個視窗的深淺主題頁面（含 G-05、G-06、G-08、axe、匿名結構與影片）及面板入口隱藏均通過；G-12 未提供真實禁用字串，只有結構檢查。
+- 失敗項目為兩個視窗各自的 robots、身分切換、錯誤解鎖、admin；預期狀態分別為 200／403／303／404，實際皆 307。現有 HTTP helper 同時送出 `x-vercel-set-bypass-cookie: true` 且 `redirect: manual`，因而在 Vercel 設定 bypass cookie 的轉址先返回，尚未驗證應用端點的預期狀態。[官方文件](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation)確認該 cookie 透過轉址設定。此為失敗原因判讀，未改測試驗證修正；不能宣稱端點或整套冒煙通過。
+- 暫用 automation bypass 僅置於 shell 的 `PROTO_SMOKE_BYPASS`；最初請求因長度格式回 400，讀回確認當時未建立。依 API 格式建立後執行冒煙，結束立即撤銷，並再次讀回確認 automation bypass 數為 0。密鑰沒有寫入檔案、log 或報告。
+- **依停止條件收尾**：修正上述冒煙流程需要改測試程式，本輪未獲授權修改程式，故沒有自行修正、重跑或放寬驗證。分享前驗證尚未全過，未建立 Shareable Link，也沒有分享連結或撤銷測試。預定檔案 `/workspace/ai-teaching-prototype/.vercel-share-link.txt` 尚未建立；`git check-ignore` 已確認該路徑被忽略。
+- 本輪沒有執行 vercel link、env pull，未讀寫禁止檔案或讀取／輸出登入權杖，所有平台操作均為 CLI 的 REST API。未改應用程式、測試或守門，未動 main、未開 PR、未合併。
+- 未完成：經另行授權修正冒煙 HTTP helper 並重新驗證全部 14 項；其後建立分享連結、驗證可用與撤銷並只保存最終連結於指定檔案。真機行動網路、4G 字型量測、函式區域、G-12 真實字串、對外分享前影片處理，以及跨新部署的分享連結行為仍未完成。
+- 本段與上一輪本機停止補記一併以業主指定的 `git -c` 身分提交；本次報告提交留在本機，沒有額外推送觸發另一個部署。
