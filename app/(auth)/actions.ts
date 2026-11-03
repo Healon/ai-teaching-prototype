@@ -1,10 +1,11 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getRequestCtx, getSignupAccount } from '@/lib/auth-proto';
-import { FIXED_AUTH_ACCOUNTS } from '@/lib/auth-demo';
+import { getRequestCtx, getSignupAccount, getVerifyBranch } from '@/lib/auth-proto';
+import { DEMO_PASSWORD, FIXED_AUTH_ACCOUNTS } from '@/lib/auth-demo';
 import { authCopy } from '@/lib/copy';
-import { appendSend, canResend, normalizeEmail, sanitizeNext, validateResendEmail, validateSignup, type AuthFormState, type SignupAccount } from '@/lib/rules/auth';
+import { appendSend, canResend, decideLogin, isSendUsable, normalizeEmail, sanitizeNext, validateLoginInput, validateResendEmail, validateSignup, type AuthFormState, type SignupAccount } from '@/lib/rules/auth';
 import { hashDemoPassword, writeSignup } from '@/lib/signup-cookie';
 
 export async function signupAction(_previous: AuthFormState, data: FormData): Promise<AuthFormState> {
@@ -38,4 +39,28 @@ export async function resendAction(_previous: AuthFormState, data: FormData): Pr
     await writeSignup(appendSend(account, crypto.randomUUID(), ctx.now));
   }
   return { errors: [], notice: 'resent' };
+}
+
+export async function confirmAction(data: FormData): Promise<void> {
+  const account = await getSignupAccount();
+  const ctx = await getRequestCtx();
+  const token = String(data.get('token') ?? '');
+  if (!account || !isSendUsable(account, token, ctx.now)) redirect('/auth/link-expired');
+  await writeSignup({ ...account, verifiedAt: ctx.now, sends: account.sends.map(send => send.token === token ? { ...send, usedAt: ctx.now } : send) });
+  if (await getVerifyBranch() === 'b') {
+    (await cookies()).set('proto_identity', 'm_new', { path: '/', sameSite: 'lax' });
+    redirect('/auth/confirm?status=signed-in');
+  }
+  redirect('/auth/confirm?status=verified');
+}
+
+export async function loginAction(_previous: AuthFormState, data: FormData): Promise<AuthFormState> {
+  const email = String(data.get('email') ?? '');
+  const result = validateLoginInput({ email, password: String(data.get('password') ?? '') });
+  if (!result.ok) return { errors: result.errors, values: { email } };
+  const decision = decideLogin({ ...result.value, account: await getSignupAccount(), fixed: FIXED_AUTH_ACCOUNTS, demoPassword: DEMO_PASSWORD, pwHashOf: hashDemoPassword });
+  if (decision.kind === 'invalid') return { errors: [], formError: authCopy.login.invalid, values: { email } };
+  if (decision.kind === 'unverified') return { errors: [], notice: 'unverified', values: { email } };
+  (await cookies()).set('proto_identity', decision.identity, { path: '/', sameSite: 'lax' });
+  redirect(sanitizeNext(data.get('next')) ?? '/');
 }

@@ -15,7 +15,7 @@ import { resolveInstructorMode } from "@/lib/instructor";
 import { instructorModeLabels } from "@/lib/copy";
 import { PrototypeBanner } from "@/components/prototype/PrototypeBanner";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { getRequestCtx } from "@/lib/auth-proto";
+import { getRequestCtx, getVerifyBranch } from "@/lib/auth-proto";
 import { isDefaultProtoNow } from "@/lib/clock";
 import { identityNames, prototypeBanner, SITE_NAME_DEMO, skipLink } from "@/lib/copy";
 import { formatTaipeiDateTime } from "@/lib/format";
@@ -48,6 +48,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const themeCookie = jar.get(THEME_COOKIE)?.value;
   const theme = parseTheme(themeCookie);
   const ctx = await getRequestCtx();
+  const verifyBranch = await getVerifyBranch();
   const available=hostPanelAvailable(parseHostMode(process.env.PROTO_HOST_PANEL),jar.get("proto_host")?.value);
   const seed=available?await getRepos(ctx).seed.get(ctx):null;
 
@@ -61,7 +62,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {skipLink}
         </a>
         <PrototypeBanner
-          panel={seed?<DemoPanel identity={ctx.identity} now={ctx.now} seed={seed} instructor={instructorModeLabels[resolveInstructorMode()]}/>:undefined}
+          panel={seed?<DemoPanel identity={ctx.identity} verifyBranch={verifyBranch} now={ctx.now} seed={seed} instructor={instructorModeLabels[resolveInstructorMode()]}/>:undefined}
           identityName={identityNames[ctx.identity]}
           simTimeText={formatTaipeiDateTime(ctx.now)}
           simTimeIsDefault={isDefaultProtoNow(ctx.now)}

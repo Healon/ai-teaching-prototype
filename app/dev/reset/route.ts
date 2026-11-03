@@ -8,7 +8,7 @@ async function reset(request:Request) {
   return response;
  }
  const response=new NextResponse(null,{status:303,headers:{Location:'/dev/reset/done'}});
- for(const name of ['proto_identity','proto_now','proto_host']) response.cookies.set(name,'',{path:'/',maxAge:0,sameSite:'lax'});
+ for(const name of ['proto_identity','proto_now','proto_host','proto_signup','proto_verify_branch']) response.cookies.set(name,'',{path:'/',maxAge:0,sameSite:'lax',httpOnly:name==='proto_signup'||name==='proto_verify_branch'});
  response.cookies.set('proto_reset_pending','1',{path:'/',maxAge:60,httpOnly:true,sameSite:'lax'});
  return response;
 }
