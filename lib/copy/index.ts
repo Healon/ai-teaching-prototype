@@ -121,7 +121,7 @@ export const demoApprovalCopy = {
 };
 
 export const demoPanelCopy = {
- branchLegend:'驗證後分支', branchA:'A：驗證後未登入（預設）', branchB:'B：驗證即登入',
+ branchLegend:'驗證後分支', branchA:'A：驗證後未登入（預設）', branchB:'B：驗證即登入', applyBranch:'套用分支',
  title:'示範面板', state:'目前狀態', identity:'示範身分', time:'目前模擬時間', instructor:'講師顯示模式',
  switchIdentity:'切換身分', apply:'套用', data:'示範資料', reset:'重設示範資料', confirmReset:'確認重設示範資料',
  resetDescription:'將清除本瀏覽器的示範資料、身分、模擬時間與主持人解鎖，並保留主題偏好。',

@@ -25,7 +25,7 @@ test("G-07：示範管理員可進 /admin", async ({ page, context, baseURL }) =
 test("requireMember：訪客進 /me 導向 /login?next=/me", async ({ page }) => {
   await page.goto("/me");
   await expect(page).toHaveURL(/\/login\?next=%2Fme$/);
-  await expect(page.getByTestId("login-next")).toContainText("/me");
+  await expect(page.getByTestId("login-next")).toHaveValue("/me");
 });
 
 test("requireMember：會員可進 /me", async ({ page, context, baseURL }) => {
