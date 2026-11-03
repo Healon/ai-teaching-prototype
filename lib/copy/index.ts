@@ -159,6 +159,10 @@ export const authCopy = {
   tips: ['看看垃圾郵件與「促銷內容」分頁。', `搜尋寄件人「${SITE_NAME_DEMO}」。`, '等幾分鐘再看一次。'],
   registeredHint: '如果這個信箱已經註冊過，您不會收到驗證信，請改用［登入］或［忘記密碼］。',
   v4Note: '示範：這句文案待技術實測（V4）', mailboxHint: '示範網站不會寄出真的信，請到示範收件匣查看。',
+  mailboxLink: '示範收件匣',
+  registeredHintParts: ['如果這個信箱已經註冊過，您不會收到驗證信，請改用', '或', '。'] as const,
+  loginLink: '登入',
+  forgotLink: '忘記密碼',
  },
  resend: { button: '重寄驗證信', done: '已重寄', emailLabel: '電子郵件', message: '如果這個信箱需要驗證，我們已寄出驗證信。重寄次數有上限，超過就暫時不會再寄出〔上限說明：待 Q08 決定〕。' },
  confirm: {
@@ -176,6 +180,8 @@ export const authCopy = {
  },
  header: { login: '登入', signup: '註冊' },
  signout: { button: '登出這台裝置', otherDevices: '其他裝置不受影響。', done: '已登出這台裝置' },
- checkout: { unverified: '這個帳號還沒完成信箱驗證，所以還不能購買。請到信箱點「完成驗證」。' },
+ checkout: { unverified: '這個帳號還沒完成信箱驗證，所以還不能購買。請到信箱點「完成驗證」。',
+  backToCourse: '回到課程',
+ },
  mail: { subject: `【${SITE_NAME_DEMO}】請驗證您的電子郵件`, greeting: (name: string) => `${name} 您好：`, body: '請按下方按鈕完成信箱驗證。', validity: '這個連結 24 小時內有效，用過一次就會失效。', ignore: '如果您沒有註冊，請忽略這封信。', cta: '完成驗證' },
 } as const;
