@@ -1,0 +1,15 @@
+import { it, expect, vi } from 'vitest';
+vi.mock('server-only',()=>({}));
+import { encodeSignup, decodeSignup, hashDemoPassword } from '@/lib/signup-cookie';
+import type { SignupAccount } from '@/lib/rules/auth';
+const a:SignupAccount={v:1,name:'測試用戶甲',email:'test@example.com',pwHash:hashDemoPassword('sample-password'),createdAt:'2026-10-10T21:30:00+08:00',verifiedAt:null,registered:false,returnTo:null,sends:[{token:'token',at:'2026-10-10T21:30:00+08:00',usedAt:null}]};
+it('cookie round trip',()=>expect(decodeSignup(encodeSignup(a))).toEqual(a));
+it('bad base64 returns null',()=>expect(decodeSignup('%%')).toBe(null));
+it('bad JSON returns null',()=>expect(decodeSignup(Buffer.from('{').toString('base64url'))).toBe(null));
+it('v2 returns null',()=>expect(decodeSignup(Buffer.from(JSON.stringify({...a,v:2})).toString('base64url'))).toBe(null));
+it('missing field returns null',()=>expect(decodeSignup(Buffer.from(JSON.stringify({v:1})).toString('base64url'))).toBe(null));
+it.each(Object.keys(a))('invalid field %s returns null', key=>expect(decodeSignup(Buffer.from(JSON.stringify({...a,[key]:42})).toString('base64url'))).toBe(null));
+it('malformed send returns null',()=>expect(decodeSignup(Buffer.from(JSON.stringify({...a,sends:[{token:'x',at:'x'}]})).toString('base64url'))).toBe(null));
+it('hash deterministic',()=>expect(hashDemoPassword('sample-password')).toBe(hashDemoPassword('sample-password')));
+it('hash differs with input',()=>expect(hashDemoPassword('sample-password')).not.toBe(hashDemoPassword('different-password')));
+it('hash does not contain password',()=>expect(hashDemoPassword('sample-password')).not.toContain('sample-password'));

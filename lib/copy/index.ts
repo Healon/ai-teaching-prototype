@@ -121,6 +121,7 @@ export const demoApprovalCopy = {
 };
 
 export const demoPanelCopy = {
+ branchLegend:'驗證後分支', branchA:'A：驗證後未登入（預設）', branchB:'B：驗證即登入',
  title:'示範面板', state:'目前狀態', identity:'示範身分', time:'目前模擬時間', instructor:'講師顯示模式',
  switchIdentity:'切換身分', apply:'套用', data:'示範資料', reset:'重設示範資料', confirmReset:'確認重設示範資料',
  resetDescription:'將清除本瀏覽器的示範資料、身分、模擬時間與主持人解鎖，並保留主題偏好。',
@@ -135,3 +136,46 @@ export const mailboxCopy = {
  empty:'目前沒有模擬信件', emptyHint:'模擬管理員核准訂單後，開通信會出現在這裡。',
  recipient:'收件人', sender:'寄件人', loading:'載入模擬信件中。',
 };
+
+/** PM2 文案：PM2_plan §3.6。 */
+export const authCopy = {
+ common: { processing: '處理中…', showPassword: '顯示密碼', hidePassword: '隱藏密碼' },
+ errors: {
+  nameRequired: '請輸入姓名。', nameTooLong: '姓名請在 50 個字以內。',
+  emailRequired: '請輸入電子郵件。', emailInvalid: '電子郵件格式不正確，例如 name@example.com。',
+  emailDemoOnly: '這是示範網站，請使用主持人提供的 @example.com 信箱。',
+  passwordRequired: '請輸入密碼。', passwordTooShort: '密碼至少需要 8 個字元。', passwordTooLong: '密碼請在 72 個字元以內。',
+ },
+ signup: {
+  title: '建立帳號', nameLabel: '姓名（必填）', nameHint: '管理員核對轉帳時會參考，建議填寫真實姓名。',
+  emailLabel: '電子郵件（必填）', passwordLabel: '密碼（必填）',
+  passwordHint: '至少 8 個字元（示範規則）。這是示範網站，請隨意設一個示範用密碼，不要用真的密碼。',
+  terms: '建立帳號即表示您同意服務條款與隱私權政策（內容待專業審定）。', submit: '建立帳號', toLogin: '已經有帳號？登入',
+  alreadySignedIn: '您目前已登入。要註冊新帳號，請先登出這台裝置。',
+ },
+ checkEmail: {
+  title: '請到信箱收信', lead: (_email: string) => ['請到 ', ' 收信，點信中的「完成驗證」。'] as const,
+  validity: '驗證連結 24 小時內有效。', change: '信箱打錯了？重新註冊', tipsTitle: '找不到信？',
+  tips: ['看看垃圾郵件與「促銷內容」分頁。', `搜尋寄件人「${SITE_NAME_DEMO}」。`, '等幾分鐘再看一次。'],
+  registeredHint: '如果這個信箱已經註冊過，您不會收到驗證信，請改用［登入］或［忘記密碼］。',
+  v4Note: '示範：這句文案待技術實測（V4）', mailboxHint: '示範網站不會寄出真的信，請到示範收件匣查看。',
+ },
+ resend: { button: '重寄驗證信', done: '已重寄', emailLabel: '電子郵件', message: '如果這個信箱需要驗證，我們已寄出驗證信。重寄次數有上限，超過就暫時不會再寄出〔上限說明：待 Q08 決定〕。' },
+ confirm: {
+  title: '完成信箱驗證', lead: '請按下方按鈕完成驗證。', submit: '完成驗證', doneTitle: '信箱已驗證完成',
+  branchA: '信箱已驗證完成。請用剛才的電子郵件與密碼登入。', branchB: '信箱已驗證完成，您已登入。', back: '回到剛才的課程',
+  inAppA: '如果您是從手機的 LINE 或 Gmail 打開這封信，這個畫面可能不在您平常用的瀏覽器裡。在原本的瀏覽器登入即可。',
+  inAppB: '如果您是從手機的 LINE 或 Gmail 打開這封信，這個畫面可能不在您平常用的瀏覽器裡。回到原本的瀏覽器重新整理即可。',
+  s6Note: '示範：驗證後登入狀態待技術實測（S6）｜', branchLabelA: '目前：分支 A（驗證後未登入）', branchLabelB: '目前：分支 B（驗證即登入）',
+ },
+ expired: { title: '這個連結已失效', lead: '這個連結已失效。驗證或重設連結在寄出 24 小時後失效，用過一次也會失效。', s6Note: '示範：這句文案待技術實測（S6）', resendTitle: '重新寄送驗證信' },
+ login: {
+  title: '登入', emailLabel: '電子郵件', passwordLabel: '密碼', submit: '登入', invalid: '電子郵件或密碼不正確。',
+  unverified: '這個帳號還沒完成信箱驗證，所以還不能登入。請到信箱點「完成驗證」。', forgot: '忘記密碼？', forgotTag: '線框（W-04）', toSignup: '還沒有帳號？註冊',
+  sharedDeviceHint: '在共用電腦上使用後，請記得登出這台裝置。', alreadySignedIn: '您已登入。', continue: '繼續',
+ },
+ header: { login: '登入', signup: '註冊' },
+ signout: { button: '登出這台裝置', otherDevices: '其他裝置不受影響。', done: '已登出這台裝置' },
+ checkout: { unverified: '這個帳號還沒完成信箱驗證，所以還不能購買。請到信箱點「完成驗證」。' },
+ mail: { subject: `【${SITE_NAME_DEMO}】請驗證您的電子郵件`, greeting: (name: string) => `${name} 您好：`, body: '請按下方按鈕完成信箱驗證。', validity: '這個連結 24 小時內有效，用過一次就會失效。', ignore: '如果您沒有註冊，請忽略這封信。', cta: '完成驗證' },
+} as const;
