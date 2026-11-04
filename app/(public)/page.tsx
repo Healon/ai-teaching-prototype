@@ -2,10 +2,11 @@ import { CircleCheck, CircleMinus, CircleX, Hourglass, Pencil, Wallet } from "lu
 import type { Metadata } from "next";
 import { PurchaseSteps } from "@/components/domain/PurchaseSteps";
 import { Badge } from "@/components/ui/Badge";
+import { Alert } from "@/components/ui/Alert";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { instructorModeLabels } from "@/lib/copy";
+import { authCopy, instructorModeLabels } from "@/lib/copy";
 import { instructorLabel, resolveInstructorMode } from "@/lib/instructor";
 
 export const metadata: Metadata = { title: "PM0 殼頁" };
@@ -21,8 +22,9 @@ const typeScale = [
   { cls: "text-4xl", px: 40, note: "桌機 hero h1" },
 ] as const;
 
-export default function HomeShellPage() {
+export default async function HomeShellPage({ searchParams }: { searchParams: Promise<{ signedOut?: string | string[] }> }) {
   const mode = resolveInstructorMode();
+  const signedOut = (await searchParams).signedOut === "1";
 
   return (
     <>
@@ -35,6 +37,7 @@ export default function HomeShellPage() {
           <p className="inline-flex min-h-8 items-center rounded-pill border border-line bg-input px-3.5 text-sm">
             PM0 骨架與守門｜殼頁
           </p>
+          {signedOut ? <div role="status" data-testid="signed-out-notice"><Alert tone="success">{authCopy.signout.done}</Alert></div> : null}
           <h1 id="hero-title" className="mt-4 mb-3 text-2xl font-bold text-fg-strong md:text-4xl">
             示範課程網原型：
             <span className="block">設計系統與守門骨架</span>

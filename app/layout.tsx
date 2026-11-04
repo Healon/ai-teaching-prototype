@@ -4,10 +4,12 @@ import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { cookies } from "next/headers";
+import Link from "next/link";
+import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/domain/SiteFooter";
 import { SiteHeader } from "@/components/domain/SiteHeader";
+import { AccountMenu } from "@/components/domain/AccountMenu";
 import { DemoPanel } from "@/components/prototype/DemoPanel";
 import { getRepos } from "@/lib/data/get-repos";
 import { parseHostMode, hostPanelAvailable } from "@/lib/host-mode";
@@ -15,9 +17,10 @@ import { resolveInstructorMode } from "@/lib/instructor";
 import { instructorModeLabels } from "@/lib/copy";
 import { PrototypeBanner } from "@/components/prototype/PrototypeBanner";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { getRequestCtx, getVerifyBranch } from "@/lib/auth-proto";
+import { getRequestCtx, getSignupAccount, getVerifyBranch } from "@/lib/auth-proto";
 import { isDefaultProtoNow } from "@/lib/clock";
-import { identityNames, prototypeBanner, SITE_NAME_DEMO, skipLink } from "@/lib/copy";
+import { authCopy, identityNames, prototypeBanner, SITE_NAME_DEMO, skipLink } from "@/lib/copy";
+import { sanitizeNext } from "@/lib/rules/auth";
 import { formatTaipeiDateTime } from "@/lib/format";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 
@@ -49,6 +52,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = parseTheme(themeCookie);
   const ctx = await getRequestCtx();
   const verifyBranch = await getVerifyBranch();
+  const account = await getSignupAccount();
+  const next = sanitizeNext((await headers()).get("x-proto-path"));
+  const nextQuery = next ? `?next=${encodeURIComponent(next)}` : "";
+  const accountLabel = ctx.identity === "m_new" && account?.name ? `${account.name}（示範）` : identityNames[ctx.identity];
+  const authLinks = ctx.identity === "guest"
+    ? [
+        { href: `/login${nextQuery}`, label: authCopy.header.login, testId: "header-login" },
+        { href: `/signup${nextQuery}`, label: authCopy.header.signup, testId: "header-signup" },
+      ]
+    : undefined;
   const available=hostPanelAvailable(parseHostMode(process.env.PROTO_HOST_PANEL),jar.get("proto_host")?.value);
   const seed=available?await getRepos(ctx).seed.get(ctx):null;
 
@@ -68,6 +81,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           simTimeIsDefault={isDefaultProtoNow(ctx.now)}
         />
         <SiteHeader
+          menuLinks={authLinks}
+          menuExtra={authLinks ? undefined : <AccountMenu label={accountLabel} />}
           siteName={SITE_NAME_DEMO}
           siteTag="（原型）"
           nav={[
@@ -76,7 +91,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             { href: "/me", label: "我的學習" },
             { href: "/dev", label: "示範工具" },
           ]}
-          actions={<ThemeToggle initialTheme={theme} hasCookie={themeCookie !== undefined} />}
+          actions={<>
+            {authLinks ? <div className="hidden items-center gap-2 md:flex">
+              {authLinks.map((l) => <Link key={l.testId} href={l.href} data-testid={l.testId} className="flex min-h-tap items-center text-sm">{l.label}</Link>)}
+            </div> : <div className="hidden md:block"><AccountMenu label={accountLabel} /></div>}
+            <ThemeToggle initialTheme={theme} hasCookie={themeCookie !== undefined} />
+          </>}
         />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
