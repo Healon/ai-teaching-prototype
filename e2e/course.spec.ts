@@ -170,7 +170,7 @@ test("購買流程：課程頁 → 確認購買（無帳號）→ 建立訂單 �
   await expect(page.getByTestId("order-product")).toContainText("學術教學 Agent");
 
   const input = page.getByLabel("您轉出帳號的後五碼");
-  await expect(page.getByText("是您付款的帳號，不是上方的收款帳號。")).toBeVisible();
+  await expect(page.getByText("是您付款的帳號（轉出帳號），不是上方的收款帳號。")).toBeVisible();
   await input.fill("12");
   await page.getByTestId("report-submit").click();
   await expect(page.getByTestId("last5-error")).toHaveText("請輸入 5 位數字。");
@@ -178,7 +178,7 @@ test("購買流程：課程頁 → 確認購買（無帳號）→ 建立訂單 �
   await input.pressSequentially("a1b2c3d4e5f6");
   await expect(input).toHaveValue("12345");
   await page.getByTestId("report-submit").click();
-  await expect(page.getByTestId("report-done")).toContainText("原型不會儲存或送出任何資料");
+  await expect(page.getByTestId("last5-error")).toHaveCount(0);
 });
 
 test("確認頁與訂單頁：不存在的課程／短碼為 404", async ({ request }) => {

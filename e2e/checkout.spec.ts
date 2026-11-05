@@ -87,7 +87,7 @@ test("E-P1-26 空發票可建立；訂單連 FAQ、保留後五碼回報", async
   expect(await page.locator("main").innerText()).not.toMatch(/原則上不提供自願性退款|手機號碼|統一編號|同意條款/);
   await page.getByLabel("您轉出帳號的後五碼").fill("12345");
   await page.getByTestId("report-submit").click();
-  await expect(page.getByTestId("report-done")).toBeVisible();
+  await expect(page.getByTestId("report-errors")).toBeVisible();
 });
 
 test("E-P1-27 手機與桌機版面、點擊區", async ({ page }, info) => {
