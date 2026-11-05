@@ -6,7 +6,8 @@ import { seedMembers } from "@/fixtures/seed/members";
 import { seedMails } from "@/fixtures/seed/mails";
 import { seedGrants } from "@/fixtures/seed/grants";
 import { seedProgress } from "@/fixtures/seed/progress";
-import { demoOrderCodes, seedOrders } from "@/fixtures/seed/orders";
+import { demoOrderCodes, seedOrders, orderStateSeeds, seedSubmissions, seedEvidenceFiles, seedMemberNotes } from "@/fixtures/seed/orders";
+import { demoOrganizerInfo } from "@/fixtures/seed/organizer";
 import { demoPaymentInfo } from "@/fixtures/seed/payment-info";
 import { checkoutCopy, courseCopy, TERMS_VERSION } from "@/lib/copy";
 import { validateCheckoutInput, type CheckoutInput } from "@/lib/rules/checkout";
@@ -58,6 +59,15 @@ export function createMockRepos(): Repos {
       },
     },
     orders: {
+      async getOrderDetailByCode(ctx, shortCode) {
+        const code = shortCode.toUpperCase();
+        const built = await this.getDemoOrderByCode(ctx, code);
+        const order = built ?? [...seedOrders, ...orderStateSeeds].find(o => o.shortCode === code) ?? null;
+        if (!order) return null;
+        const latestSubmission = seedSubmissions.filter(s => s.orderId === order.id && s.supersededAt === null).sort((a,b) => b.version - a.version)[0] ?? null;
+        const evidence = seedEvidenceFiles.find(f => f.id === latestSubmission?.evidenceFileId) ?? null;
+        return { order, latestSubmission, evidence, memberNote: seedMemberNotes[order.id] ?? null, restoredByBankProof: evidence?.source === "bank_proof" };
+      },
       async createDemoOrder(ctx, courseId, input) {
         const result = validateCheckoutInput(input);
         if (!result.ok) throw new Error("Invalid checkout input");
@@ -72,6 +82,7 @@ export function createMockRepos(): Repos {
       },
     },
     settings: {
+      async getOrganizerInfo() { return demoOrganizerInfo; },
       async listPaymentMethods() {
         return [{ id: "bank_transfer", bank: { payeeName: demoPaymentInfo.accountName, bankName: demoPaymentInfo.bankName, bankCode: demoPaymentInfo.bankCode }, label: "銀行轉帳", checkoutSummary: checkoutCopy.paymentNotice, steps: [...courseCopy.steps], ctaLabel: checkoutCopy.submit, afterCreate: "建立訂單後，會在訂單頁顯示。", invoiceMode: "manual_taxid" }];
       },

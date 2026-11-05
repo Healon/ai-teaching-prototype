@@ -230,3 +230,44 @@ export interface SeedBundle {
   progress: LessonProgressDTO[];
   mails: MockMailDTO[];
 }
+
+/** 主辦單位（業主 O5）。null 欄位畫面顯示 PlaceholderTag。 */
+export interface OrganizerInfoDTO {
+  name: string;
+  contactEmail: string;
+  address: string | null;
+  serviceHours: string | null;
+}
+
+/** 訂單頁所需的伺服端資料（PM3）。 */
+export interface OrderDetailDTO {
+  order: OrderDTO;
+  /** 該訂單 supersededAt === null 且 version 最大的提交；沒有則 null。 */
+  latestSubmission: PaymentSubmissionDTO | null;
+  /** latestSubmission.evidenceFileId 對應的檔案；沒有則 null。 */
+  evidence: EvidenceFileDTO | null;
+  /** 管理員給會員看的說明；沒有則 null。 */
+  memberNote: string | null;
+  /** evidence?.source === "bank_proof"。 */
+  restoredByBankProof: boolean;
+}
+
+/** 示範面板「下一次上傳結果」。 */
+export type NextUploadResult = "success" | "fail" | "interrupted";
+
+/** 瀏覽器內的回報紀錄（PM3；鍵見 §4.3）。保證成功通知只依此紀錄顯示。 */
+export interface ReportRecord {
+  orderId: string;
+  shortCode: string;
+  /** 1 起算；更正送出時為前一版 +1。 */
+  version: number;
+  /** YYYY-MM-DD（台北日期）。 */
+  paidOn: string;
+  amount: number;
+  accountLast5: string;
+  /** 只存中繼資料，不存內容。 */
+  evidence: { fileName: string; mime: string; sizeBytes: number };
+  submittedAt: IsoDateTime;
+  /** true＝回應中斷：下次開頁先顯示「正在確認…」，確認後改為 false。 */
+  confirmPending: boolean;
+}
