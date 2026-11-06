@@ -60,3 +60,54 @@ describe("npm run build 以錯誤環境執行會中止（整合）", () => {
     assert.match(r.out, /NODE_ENV/);
   });
 });
+
+const PREVIEW = {
+  ...LOCAL,
+  PROTO_DEPLOY_TARGET: "vercel-preview",
+  VERCEL: "1",
+  VERCEL_ENV: "preview",
+  VERCEL_TARGET_ENV: "preview",
+  PROTO_INSTRUCTOR_MODE: "anonymous",
+  PROTO_HOST_PANEL: "locked",
+};
+
+describe("Vercel Preview 嚴格目標", () => {
+  it("合法 Preview 與關閉面板：放行", () => {
+    assert.deepEqual(evaluateBuildEnv(PREVIEW), { ok: true, errors: [] });
+    assert.equal(evaluateBuildEnv({ ...PREVIEW, PROTO_HOST_PANEL: "off" }).ok, true);
+  });
+  const invalid = [
+    ["production", { VERCEL_ENV: "production" }],
+    ["缺 VERCEL_ENV", { VERCEL_ENV: undefined }],
+    ["缺 VERCEL", { VERCEL: undefined }],
+    ["VERCEL 不符", { VERCEL: "0" }],
+    ["target production", { VERCEL_TARGET_ENV: "production" }],
+    ["缺 target", { VERCEL_TARGET_ENV: undefined }],
+    ["本機與平台不符", { PROTO_DEPLOY_TARGET: "local" }],
+    ["未知目標", { PROTO_DEPLOY_TARGET: "vercel" }],
+    ["open", { PROTO_HOST_PANEL: "open" }],
+    ["open 變形", { PROTO_HOST_PANEL: " OPEN " }],
+    ["open 混合大小寫", { PROTO_HOST_PANEL: "oPeN" }],
+    ["owner", { PROTO_INSTRUCTOR_MODE: "owner" }],
+    ["缺匿名設定", { PROTO_INSTRUCTOR_MODE: undefined }],
+    ["owner 姓名", { PROTO_OWNER_DISPLAY_NAME: "FAKE_OWNER_NAME" }],
+    ["owner 空值仍已設定", { PROTO_OWNER_DISPLAY_NAME: "" }],
+    ["其他平台", { NETLIFY: "1" }],
+    ["其他平台前綴", { CF_PAGES_BRANCH: "FAKE_BRANCH" }],
+    ["舊平台", { NOW_REGION: "FAKE_REGION" }],
+    ["缺原型旗標", { PROTOTYPE: undefined }],
+    ["遙測未關閉", { NEXT_TELEMETRY_DISABLED: undefined }],
+    ["不合法 NODE_ENV", { NODE_ENV: "staging" }],
+  ];
+  for (const [name, extra] of invalid) {
+    it(`中止：${name}`, () => {
+      assert.equal(evaluateBuildEnv({ ...PREVIEW, ...extra }).ok, false);
+    });
+  }
+  it("Preview 目標的 production 在 next build 前中止", () => {
+    const r = run("npm", ["run", "build"], { env: baseEnv({ ...PREVIEW, VERCEL_ENV: "production" }) });
+    assert.notEqual(r.status, 0);
+    assert.match(r.out, /guard-build-env：中止建置/);
+    assert.doesNotMatch(r.out, /next build|Creating an optimized production build/);
+  });
+});
