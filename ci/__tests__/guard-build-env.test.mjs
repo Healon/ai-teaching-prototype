@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { evaluateBuildEnv } from "../guard-build-env.mjs";
 import { baseEnv, run } from "./helpers.mjs";
+import { ROOT, tmpDir } from "./helpers.mjs";
 
 const LOCAL = { PROTOTYPE: "1", PROTO_DEPLOY_TARGET: "local", NEXT_TELEMETRY_DISABLED: "1" };
 
@@ -109,5 +110,90 @@ describe("Vercel Preview 嚴格目標", () => {
     assert.notEqual(r.status, 0);
     assert.match(r.out, /guard-build-env：中止建置/);
     assert.doesNotMatch(r.out, /next build|Creating an optimized production build/);
+  });
+});
+
+
+const PRODUCTION = {
+  ...LOCAL,
+  PROTO_DEPLOY_TARGET: "vercel-production",
+  VERCEL: "1",
+  VERCEL_ENV: "production",
+  VERCEL_TARGET_ENV: "production",
+  PROTO_INSTRUCTOR_MODE: "anonymous",
+  PROTO_HOST_PANEL: "off",
+};
+
+describe("Vercel Production 嚴格目標", () => {
+  it("合法 Production：放行", () => {
+    assert.deepEqual(evaluateBuildEnv(PRODUCTION), { ok: true, errors: [] });
+  });
+  it("Production 的合法 NODE_ENV：放行", () => {
+    assert.equal(evaluateBuildEnv({ ...PRODUCTION, NODE_ENV: "production" }).ok, true);
+  });
+  it("Production 面板 off 去空白與大小寫：放行", () => {
+    assert.equal(evaluateBuildEnv({ ...PRODUCTION, PROTO_HOST_PANEL: " OFF " }).ok, true);
+  });
+
+  const invalid = [
+    ["缺原型旗標", { PROTOTYPE: undefined }, /G-01.*Production/],
+    ["原型旗標不符", { PROTOTYPE: "0" }, /G-01.*Production/],
+    ["環境為 Preview", { VERCEL_ENV: "preview" }, /完整的 Production 平台環境/],
+    ["缺環境", { VERCEL_ENV: undefined }, /完整的 Production 平台環境/],
+    ["缺平台", { VERCEL: undefined }, /完整的 Production 平台環境/],
+    ["平台不符", { VERCEL: "0" }, /完整的 Production 平台環境/],
+    ["平台目標為 Preview", { VERCEL_TARGET_ENV: "preview" }, /完整的 Production 平台環境/],
+    ["缺平台目標", { VERCEL_TARGET_ENV: undefined }, /完整的 Production 平台環境/],
+    ["目標大小寫不符", { PROTO_DEPLOY_TARGET: "Vercel-Production" }, /PROTO_DEPLOY_TARGET 必須為 local/],
+    ["舊 production 目標", { PROTO_DEPLOY_TARGET: "production" }, /PROTO_DEPLOY_TARGET 必須為 local/],
+    ["目標含尾端空白", { PROTO_DEPLOY_TARGET: "vercel-production " }, /PROTO_DEPLOY_TARGET 必須為 local/],
+    ["其他平台 NETLIFY", { NETLIFY: "1" }, /Production 不允許其他雲端平台變數/],
+    ["其他平台前綴", { CF_PAGES_BRANCH: "FAKE_BRANCH" }, /Production 不允許其他雲端平台變數/],
+    ["舊平台", { NOW_REGION: "FAKE_REGION" }, /Production 不允許其他雲端平台變數/],
+    ["其他平台 RENDER", { RENDER: "1" }, /Production 不允許其他雲端平台變數/],
+    ["講師 owner", { PROTO_INSTRUCTOR_MODE: "owner" }, /Production 必須使用匿名講師模式/],
+    ["缺講師模式", { PROTO_INSTRUCTOR_MODE: undefined }, /Production 必須使用匿名講師模式/],
+    ["業主姓名", { PROTO_OWNER_DISPLAY_NAME: "FAKE_OWNER_NAME" }, /Production 不得設定業主姓名/],
+    ["業主姓名空值仍存在", { PROTO_OWNER_DISPLAY_NAME: "" }, /Production 不得設定業主姓名/],
+    ["面板 locked", { PROTO_HOST_PANEL: "locked" }, /Production 面板必須關閉/],
+    ["缺面板設定", { PROTO_HOST_PANEL: undefined }, /Production 面板必須關閉/],
+    ["面板 open", { PROTO_HOST_PANEL: "open" }, /Production 面板必須關閉/],
+    ["面板 open 變形", { PROTO_HOST_PANEL: " OPEN " }, /Production 面板必須關閉/],
+    ["主持人代碼", { PROTO_HOST_CODE: "FAKE_CODE" }, /Production 不得設定主持人代碼/],
+    ["主持人代碼空值仍存在", { PROTO_HOST_CODE: "" }, /Production 不得設定主持人代碼/],
+    ["禁用字串清單", { PROTO_FORBIDDEN_STRINGS: "FAKE_A,FAKE_B" }, /G-12.*Production 不得設定禁用字串清單/],
+    ["不合法 NODE_ENV", { NODE_ENV: "staging" }, /Production NODE_ENV 不正常/],
+    ["缺遙測設定", { NEXT_TELEMETRY_DISABLED: undefined }, /G-05/],
+    ["遙測未關閉", { NEXT_TELEMETRY_DISABLED: "0" }, /G-05/],
+    ["Preview 交叉目標", { ...PREVIEW, PROTO_DEPLOY_TARGET: "vercel-production" }, /完整的 Production 平台環境/],
+  ];
+  for (const [name, extra, keyword] of invalid) {
+    it(`Production 中止：${name}`, () => {
+      const result = evaluateBuildEnv({ ...PRODUCTION, ...extra });
+      assert.equal(result.ok, false);
+      const errors = result.errors.join("\n");
+      assert.match(errors, keyword);
+      if (["PROTO_OWNER_DISPLAY_NAME", "PROTO_HOST_CODE", "PROTO_FORBIDDEN_STRINGS"].some((key) => Object.hasOwn(extra, key))) {
+        assert.doesNotMatch(errors, /FAKE_OWNER_NAME|FAKE_CODE|FAKE_A/);
+      }
+    });
+  }
+
+  it("Production 目標的 Preview 在 next build 前中止（整合）", () => {
+    const result = run("npm", ["run", "build"], { env: baseEnv({ ...PRODUCTION, VERCEL_ENV: "preview" }) });
+    assert.notEqual(result.status, 0);
+    assert.match(result.out, /guard-build-env：中止建置/);
+    assert.doesNotMatch(result.out, /Creating an optimized production build/);
+  });
+
+  it("Production 守門從空目錄執行成功（整合）", () => {
+    // 空目錄只隔離環境檔；子程序也只繼承尋找執行檔所需的系統變數。
+    // 不繼承 PROTO_FORBIDDEN_STRINGS／PROTO_OWNER_DISPLAY_NAME／PROTO_HOST_CODE、
+    // NODE_ENV、其他平台或服務的設定，Production 條件全部由測試明確提供。
+    const inherited = baseEnv();
+    const env = { PATH: inherited.PATH, SystemRoot: inherited.SystemRoot, ...PRODUCTION };
+    const result = run("node", [`${ROOT}/ci/guard-build-env.mjs`], { cwd: tmpDir(), env });
+    assert.equal(result.status, 0);
+    assert.match(result.out, /目標 vercel-production、面板 off/);
   });
 });

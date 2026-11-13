@@ -89,7 +89,7 @@ cp .env.example .env.local     # 必要：沒有 PROTOTYPE=1 會拒絕啟動與�
 | 變數 | 值 | 說明 |
 | --- | --- | --- |
 | `PROTOTYPE` | `1` | 原型旗標（G-01）；`next.config.ts` 與 `ci/guard-build-env.mjs` 都會檢查 |
-| `PROTO_DEPLOY_TARGET` | `local` | G-02 本機版：不是 `local` 即中止建置 |
+| `PROTO_DEPLOY_TARGET` | `local` | `local`（本機）／`vercel-preview`／`vercel-production`，各自的條件見 `ci/guard-build-env.mjs` |
 | `NEXT_TELEMETRY_DISABLED` | `1` | 關閉 Next.js 匿名遙測（會對外送請求）；npm scripts 也會設定 |
 | `PROTO_HOST_PANEL` | `open`／`locked`／`off` | 未設定或非法值為 locked；open 直接顯示面板 |
 | `PROTO_HOST_CODE` | 空 | 伺服端主持人代碼；空值不能解鎖，不使用 NEXT_PUBLIC 前綴 |
@@ -172,7 +172,7 @@ docs/                    # PM0_REPORT.md、pm0-notes.md、course-page-notes.md�
 
 | 項目 | 狀態 | 重新開啟條件 |
 | --- | --- | --- |
-| Vercel 部署（含首次部署 bootstrap 程序、G-02 原程序） | 延後 | 第一次要分享給受測者（對外分享）前，重新問業主（PC-11） |
+| Vercel 部署（含首次部署 bootstrap 程序、G-02 原程序） | Preview 已開放；Production 依 `docs/plan/PROD_open_plan.md` | 依施工規格與業主授權辦理 |
 | 保護方式（Password Protection／Vercel Authentication＋Shareable Link）與費用、是否算商業使用 | 延後 | 同上，由業主決定 |
 | GitHub 私有 remote | **已建立（2026-10-11，業主指示）**：`Healon/ai-teaching-prototype`，私有 | 取代原 OD-16「之後再建」的時點；存取者目前只有 Healon；DQ-29（封存或續用）仍待 PM7b 結束時決定 |
 | 區網分享（受測者手機連主持人筆電） | 未開啟（dev／start 只綁 127.0.0.1） | 須先問業主，且只在測試當下開啟 |
