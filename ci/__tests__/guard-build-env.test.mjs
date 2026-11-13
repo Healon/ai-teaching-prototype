@@ -187,7 +187,12 @@ describe("Vercel Production 嚴格目標", () => {
   });
 
   it("Production 守門從空目錄執行成功（整合）", () => {
-    const result = run("node", [`${ROOT}/ci/guard-build-env.mjs`], { cwd: tmpDir(), env: baseEnv(PRODUCTION) });
+    // 空目錄只隔離環境檔；子程序也只繼承尋找執行檔所需的系統變數。
+    // 不繼承 PROTO_FORBIDDEN_STRINGS／PROTO_OWNER_DISPLAY_NAME／PROTO_HOST_CODE、
+    // NODE_ENV、其他平台或服務的設定，Production 條件全部由測試明確提供。
+    const inherited = baseEnv();
+    const env = { PATH: inherited.PATH, SystemRoot: inherited.SystemRoot, ...PRODUCTION };
+    const result = run("node", [`${ROOT}/ci/guard-build-env.mjs`], { cwd: tmpDir(), env });
     assert.equal(result.status, 0);
     assert.match(result.out, /目標 vercel-production、面板 off/);
   });
