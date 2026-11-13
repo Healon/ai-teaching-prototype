@@ -14,6 +14,17 @@ const linkIds: Record<CheckoutField, string> = { phone: "phone", taxId: "taxid",
 const inputClass = "min-h-tap-lg w-full rounded-md border border-line-input bg-input px-3 text-base text-fg-strong placeholder:text-fg-placeholder";
 const panelClass = "rounded-lg border border-line bg-surface p-5";
 
+/** 瀏覽器返回可能以表單狀態還原把同意與發票寫回 DOM；掛載時一律清空（PM2 §8.0.8）。 */
+function clearCarryOver(form: HTMLFormElement) {
+  for (const name of ["termsAccepted", "taxId", "invoiceTitle"]) {
+    const field = form.elements.namedItem(name);
+    if (field instanceof HTMLInputElement) {
+      if (field.type === "checkbox") field.checked = false;
+      else field.value = "";
+    }
+  }
+}
+
 /** 一個 form 包住兩欄；靜態區塊由伺服端經 slot 傳入。 */
 export function CheckoutForm({ action, courseId, checkoutPath, courseHref, productTitle, priceText, ctaLabel, guest, defaultPhone, heading, steps, children, refund }: {
   action: (previous: CheckoutState, data: FormData) => Promise<CheckoutState>;
@@ -47,6 +58,8 @@ export function CheckoutForm({ action, courseId, checkoutPath, courseHref, produ
     goingToLogin.current = false;
     const restored = hold.restore();
     if (restored !== null) { setPhone(restored); hold.write(restored); }
+    setTaxId(""); setInvoiceTitle(""); setTermsAccepted(false);
+    clearCarryOver(node);
     setReady(true);
     const leave = () => hold.leave(goingToLogin.current);
     const resume = (event: PageTransitionEvent) => {
@@ -54,6 +67,7 @@ export function CheckoutForm({ action, courseId, checkoutPath, courseHref, produ
         const returned = hold.restore();
         setPhone(returned ?? defaultPhone ?? "");
         setTaxId(""); setInvoiceTitle(""); setTermsAccepted(false);
+        clearCarryOver(node);
         goingToLogin.current = false;
       }
     };
@@ -133,10 +147,10 @@ export function CheckoutForm({ action, courseId, checkoutPath, courseHref, produ
             <p id="invoice-hint" className="mb-4 text-sm text-fg-muted">{checkoutCopy.invoiceHint}</p>
             <div className="flex flex-col gap-2">
               <label htmlFor="tax-id" className="font-bold text-fg-strong">{checkoutCopy.taxIdLabel}</label>
-              <input id="tax-id" data-testid="tax-id" name="taxId" inputMode="numeric" value={taxId} onChange={(event) => { setTaxId(event.target.value); edit("taxId"); }} aria-invalid={!!error("taxId") || undefined} aria-describedby={`invoice-hint${error("taxId") ? " tax-id-error" : ""}`} className={inputClass} />
+              <input id="tax-id" data-testid="tax-id" name="taxId" autoComplete="off" inputMode="numeric" value={taxId} onChange={(event) => { setTaxId(event.target.value); edit("taxId"); }} aria-invalid={!!error("taxId") || undefined} aria-describedby={`invoice-hint${error("taxId") ? " tax-id-error" : ""}`} className={inputClass} />
               {errorNode("taxId")}
               <label htmlFor="invoice-title" className="mt-2 font-bold text-fg-strong">{checkoutCopy.invoiceTitleLabel}</label>
-              <input id="invoice-title" data-testid="invoice-title" name="invoiceTitle" value={invoiceTitle} onChange={(event) => { setInvoiceTitle(event.target.value); edit("invoiceTitle"); }} aria-invalid={!!error("invoiceTitle") || undefined} aria-describedby={error("invoiceTitle") ? "invoice-title-error" : undefined} className={inputClass} />
+              <input id="invoice-title" data-testid="invoice-title" name="invoiceTitle" autoComplete="off" value={invoiceTitle} onChange={(event) => { setInvoiceTitle(event.target.value); edit("invoiceTitle"); }} aria-invalid={!!error("invoiceTitle") || undefined} aria-describedby={error("invoiceTitle") ? "invoice-title-error" : undefined} className={inputClass} />
               {errorNode("invoiceTitle")}
             </div>
           </details>
@@ -144,7 +158,7 @@ export function CheckoutForm({ action, courseId, checkoutPath, courseHref, produ
           <section aria-labelledby="terms-title" className={panelClass}>
             <h2 id="terms-title" className="mb-3 text-lg font-bold text-fg-strong">同意條款（必填）</h2>
             <label htmlFor="terms-consent" className="flex min-h-tap cursor-pointer items-center gap-3 font-bold text-fg-strong">
-              <input id="terms-consent" data-testid="terms-consent" name="termsAccepted" type="checkbox" required aria-required="true" checked={termsAccepted} onChange={(event) => { setTermsAccepted(event.target.checked); edit("terms"); }} aria-invalid={!!error("terms") || undefined} aria-describedby={`terms-box${error("terms") ? " terms-error" : ""}`} className="size-5 flex-none accent-cta" />
+              <input id="terms-consent" data-testid="terms-consent" name="termsAccepted" autoComplete="off" type="checkbox" required aria-required="true" checked={termsAccepted} onChange={(event) => { setTermsAccepted(event.target.checked); edit("terms"); }} aria-invalid={!!error("terms") || undefined} aria-describedby={`terms-box${error("terms") ? " terms-error" : ""}`} className="size-5 flex-none accent-cta" />
               {checkoutCopy.termsLabel}
             </label>
             <div id="terms-box" data-testid="terms-box" className="mt-3 rounded-md border border-line bg-input p-4">

@@ -72,6 +72,31 @@ export function clearDraftsOnSignOut(injected?: Storage): number {
   return n;
 }
 
+export function clearAllDraftsOnSignOut(local?: Storage, session?: Storage): number {
+  let localCount = 0;
+  try {
+    localCount = clearDraftsOnSignOut(local);
+  } catch {
+    // Unavailable storage contributes no removals.
+  }
+  let sessionCount = 0;
+  try {
+    const s = session ?? (typeof window === "undefined" ? null : window.sessionStorage);
+    if (s) {
+      for (let i = s.length - 1; i >= 0; i--) {
+        const key = s.key(i);
+        if (key?.startsWith(`${PREFIX}:checkout-phone:`)) {
+          s.removeItem(key);
+          sessionCount++;
+        }
+      }
+    }
+  } catch {
+    sessionCount = 0;
+  }
+  return localCount + sessionCount;
+}
+
 const THEME_KEY = `${PREFIX}:prefs:theme`;
 
 export function loadThemePreference(): ThemePreference | null {

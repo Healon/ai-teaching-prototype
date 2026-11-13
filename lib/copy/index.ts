@@ -58,7 +58,7 @@ export const courseCopy = {
   steps: [
     { title: "建立訂單", detail: "確認課程與金額" },
     { title: "7 天內轉帳", detail: "收款帳號在訂單頁" },
-    { title: "回報轉帳", detail: "填寫轉出帳號後五碼" },
+    { title: "回報轉帳", detail: "上傳轉帳截圖" },
     { title: "核款後開通", detail: "管理員確認後開始計時" },
   ],
 } as const;
@@ -121,6 +121,13 @@ export const demoApprovalCopy = {
 };
 
 export const demoPanelCopy = {
+uploadLegend: "下一次上傳結果",
+uploadSuccess: "成功（預設）",
+uploadFail: "失敗",
+uploadInterrupted: "回應中斷",
+applyUpload: "套用上傳結果",
+uploadApplied: (label: string) => `已設定：下一次上傳結果為「${label}」。`,
+ branchLegend:'驗證後分支', branchA:'A：驗證後未登入（預設）', branchB:'B：驗證即登入', applyBranch:'套用分支',
  title:'示範面板', state:'目前狀態', identity:'示範身分', time:'目前模擬時間', instructor:'講師顯示模式',
  switchIdentity:'切換身分', apply:'套用', data:'示範資料', reset:'重設示範資料', confirmReset:'確認重設示範資料',
  resetDescription:'將清除本瀏覽器的示範資料、身分、模擬時間與主持人解鎖，並保留主題偏好。',
@@ -135,3 +142,155 @@ export const mailboxCopy = {
  empty:'目前沒有模擬信件', emptyHint:'模擬管理員核准訂單後，開通信會出現在這裡。',
  recipient:'收件人', sender:'寄件人', loading:'載入模擬信件中。',
 };
+
+/** PM2 文案：PM2_plan §3.6。 */
+export const authCopy = {
+ common: { processing: '處理中…', showPassword: '顯示密碼', hidePassword: '隱藏密碼' },
+ errors: {
+  nameRequired: '請輸入姓名。', nameTooLong: '姓名請在 50 個字以內。',
+  emailRequired: '請輸入電子郵件。', emailInvalid: '電子郵件格式不正確，例如 name@example.com。',
+  emailDemoOnly: '這是示範網站，請使用主持人提供的 @example.com 信箱。',
+  passwordRequired: '請輸入密碼。', passwordTooShort: '密碼至少需要 8 個字元。', passwordTooLong: '密碼請在 72 個字元以內。',
+ },
+ signup: {
+  title: '建立帳號', nameLabel: '姓名（必填）', nameHint: '管理員核對轉帳時會參考，建議填寫真實姓名。',
+  emailLabel: '電子郵件（必填）', passwordLabel: '密碼（必填）',
+  passwordHint: '至少 8 個字元（示範規則）。這是示範網站，請隨意設一個示範用密碼，不要用真的密碼。',
+  terms: '建立帳號即表示您同意服務條款與隱私權政策（內容待專業審定）。', submit: '建立帳號', toLogin: '已經有帳號？登入',
+  alreadySignedIn: '您目前已登入。要註冊新帳號，請先登出這台裝置。',
+ },
+ checkEmail: {
+  title: '請到信箱收信', lead: (_email: string) => ['請到 ', ' 收信，點信中的「完成驗證」。'] as const,
+  validity: '驗證連結 24 小時內有效。', change: '信箱打錯了？重新註冊', tipsTitle: '找不到信？',
+  tips: ['看看垃圾郵件與「促銷內容」分頁。', `搜尋寄件人「${SITE_NAME_DEMO}」。`, '等幾分鐘再看一次。'],
+  registeredHint: '如果這個信箱已經註冊過，您不會收到驗證信，請改用［登入］或［忘記密碼］。',
+  v4Note: '示範：這句文案待技術實測（V4）', mailboxHint: '示範網站不會寄出真的信，請到示範收件匣查看。',
+  mailboxLink: '示範收件匣',
+  registeredHintParts: ['如果這個信箱已經註冊過，您不會收到驗證信，請改用', '或', '。'] as const,
+  loginLink: '登入',
+  forgotLink: '忘記密碼',
+ },
+ resend: { button: '重寄驗證信', done: '已重寄', emailLabel: '電子郵件', message: '如果這個信箱需要驗證，我們已寄出驗證信。重寄次數有上限，超過就暫時不會再寄出〔上限說明：待 Q08 決定〕。' },
+ confirm: {
+  title: '完成信箱驗證', lead: '請按下方按鈕完成驗證。', submit: '完成驗證', doneTitle: '信箱已驗證完成',
+  branchA: '信箱已驗證完成。請用剛才的電子郵件與密碼登入。', branchB: '信箱已驗證完成，您已登入。', back: '回到剛才的課程',
+  inAppA: '如果您是從手機的 LINE 或 Gmail 打開這封信，這個畫面可能不在您平常用的瀏覽器裡。在原本的瀏覽器登入即可。',
+  inAppB: '如果您是從手機的 LINE 或 Gmail 打開這封信，這個畫面可能不在您平常用的瀏覽器裡。回到原本的瀏覽器重新整理即可。',
+  s6Note: '示範：驗證後登入狀態待技術實測（S6）｜', branchLabelA: '目前：分支 A（驗證後未登入）', branchLabelB: '目前：分支 B（驗證即登入）',
+ },
+ expired: { title: '這個連結已失效', lead: '這個連結已失效。驗證或重設連結在寄出 24 小時後失效，用過一次也會失效。', s6Note: '示範：這句文案待技術實測（S6）', resendTitle: '重新寄送驗證信' },
+ login: {
+  title: '登入', emailLabel: '電子郵件', passwordLabel: '密碼', submit: '登入', invalid: '電子郵件或密碼不正確。',
+  unverified: '這個帳號還沒完成信箱驗證，所以還不能登入。請到信箱點「完成驗證」。', forgot: '忘記密碼？', forgotTag: '線框（W-04）', toSignup: '還沒有帳號？註冊',
+  sharedDeviceHint: '在共用電腦上使用後，請記得登出這台裝置。', alreadySignedIn: '您已登入。', continue: '繼續',
+ },
+ header: { login: '登入', signup: '註冊' },
+ signout: { button: '登出這台裝置', otherDevices: '其他裝置不受影響。', done: '已登出這台裝置' },
+ checkout: { unverified: '這個帳號還沒完成信箱驗證，所以還不能購買。請到信箱點「完成驗證」。',
+  backToCourse: '回到課程',
+ },
+ mail: { subject: `【${SITE_NAME_DEMO}】請驗證您的電子郵件`, greeting: (name: string) => `${name} 您好：`, body: '請按下方按鈕完成信箱驗證。', validity: '這個連結 24 小時內有效，用過一次就會失效。', ignore: '如果您沒有註冊，請忽略這封信。', cta: '完成驗證' },
+} as const;
+
+/** 示範聯絡信箱（真實信箱待 OD-02，不寫入 repo）。 */
+export const CONTACT_EMAIL_DEMO = "contact.demo@example.com";
+
+export const orderCopy = {
+  demoNotice: "示範頁面：轉帳資訊都是假資料，請勿真的轉帳。回報的資料只存在這個瀏覽器。",
+  loading: "正在讀取訂單狀態…",
+  confirming: "正在確認您剛才送出的資料…",
+  copied: "已複製",
+  copyFailed: "無法自動複製，請長按或手動選取文字。",
+  rebuy: "重新購買",
+  supplementSubject: (code: string) => `訂單 ${code} 補件`,
+  status: {
+    pending: { badge: "待付款", before: "請於 ", after: "（台北時間）前轉帳並回報。逾期未回報，訂單會自動失效，不會收費。" },
+    submitted: { badge: "待核准", body: "已收到您的付款資料，等待管理員核對。核款後會寄信通知您。" },
+    bankProof: { badge: "待核准", body: "我們依銀行紀錄確認您在期限內已轉帳，這筆訂單已恢復為待核准。您不需要再提交資料，核款後會寄信通知您。" },
+    correction: { badge: "需更正資料", lead: "管理員核對後，需要您更正付款資料：", body: "請確認下方資料後重新送出。截圖已收到，不需要重新上傳。" },
+    supplement: {
+      badge: "需補件",
+      body: (note: string, email: string, code: string) => `${note}。請將清楚的截圖寄到 ${email}，信件主旨請寫「訂單 ${code} 補件」。`,
+      mailto: "用 email 寄送補件", copyEmail: "複製信箱", copyCode: "複製訂單編號",
+      sentHint: "已經寄出補件？管理員收到後會更新這裡，不需要重複寄送。",
+    },
+    approved: { badge: "已開通", body: (expiry: string) => `已開通，${expiry}`, cta: "開始學習" },
+    expired: { badge: "已失效", body: (deadline: string, email: string) => `付款期限已過（${deadline}），訂單已失效，不會產生費用。若您在期限內已經轉帳，請來信 ${email}，我們會核對銀行紀錄。` },
+    cancelled: { badge: "已取消", body: (email: string) => `這筆訂單已由管理員取消。如有疑問，請來信 ${email}。` },
+    revoked: { badge: "已退款／撤銷", body: "這筆訂單已退款或撤銷，相關觀看資格已移除。" },
+  },
+} as const;
+
+export const reportCopy = {
+  sectionTitle: "回報轉帳",
+  correctionTitle: "更正付款資料",
+  evidenceLabel: "轉帳截圖（必填）",
+  evidenceHint: "上傳 1 個檔案：JPG、PNG、WebP 或 PDF，大小上限 10 MB。",
+  evidencePrivacy: "可遮住餘額等與這筆轉帳無關的資訊，但請保留轉帳日期、金額和轉出帳號後五碼。",
+  evidenceDemo: "原型：請使用主持人提供的範例圖片，不要上傳真實的轉帳截圖。檔案不會離開這台裝置。",
+  evidenceChecking: "正在檢查檔案…",
+  evidenceUploading: (size: string) => `正在上傳 ${size}…`,
+  evidenceUploaded: (name: string, size: string) => `已上傳：${name}（${size}）`,
+  evidenceRemove: "移除這個檔案",
+  evidenceProblem: {
+    count: "一次只能上傳 1 個檔案，請重新選擇。",
+    type: "這個檔案格式不能上傳。請改選 JPG、PNG、WebP 或 PDF。",
+    empty: "這個檔案是空的，請重新選擇。",
+    size: (size: string) => `檔案太大（${size}）。請選 10 MB 以內的檔案，或先裁切截圖。`,
+    failed: (email: string) => `截圖沒有上傳完成，請再選一次檔案。其他欄位已保留。如果一直失敗，請來信 ${email}。`,
+  },
+  correctionEvidenceKept: "截圖已收到，這次不需要重新上傳；請更正下方資料。",
+  previousEvidence: "先前上傳的截圖",
+  paidOnLabel: "轉帳日期",
+  paidOnHint: "請用日期選擇器選擇您轉帳的那一天。",
+  amountLabel: "轉帳金額（新台幣）",
+  amountHint: (due: string) => `應付 ${due}。請填您實際轉出的金額。`,
+  amountMismatch: "與應付金額不同，請確認後再送出。",
+  last5Label: "您轉出帳號的後五碼",
+  last5Hint: "是您付款的帳號（轉出帳號），不是上方的收款帳號。ATM 明細與網銀轉帳結果頁通常會顯示。",
+  ackLabel: "我知道了：送出後，這一頁會出現綠色通知，並固定顯示在這張訂單頁；看到綠色通知才算完成報名。如果沒有看到綠色通知，代表報名尚未完成，必須重新填寫並上傳截圖。",
+  submit: "送出付款資料",
+  resubmit: "更正後重新送出",
+  afterSubmit: "送出後由管理員人工核對，核款後會寄信通知您。",
+  errors: {
+    evidenceMissing: "請上傳 1 個轉帳截圖檔案。",
+    evidenceUploading: "截圖還在上傳，完成後再送出。",
+    paidOnMissing: "請選擇轉帳日期。",
+    paidOnInvalid: "轉帳日期格式不正確，請用日期選擇器選擇。",
+    paidOnFuture: "轉帳日期不能晚於今天。",
+    paidOnBeforeOrder: "轉帳日期不能早於訂單建立日。",
+    amountMissing: "請填寫轉帳金額。",
+    amountInvalid: "轉帳金額格式不正確，請只填數字。",
+    last5Missing: "請填寫您轉出帳號的後五碼。",
+    last5Invalid: "請輸入 5 位數字。",
+    ackMissing: "請勾選「我知道了」後再送出。",
+  },
+  interrupted: {
+    title: "沒有收到確認回應",
+    body: "網路可能中斷了，我們無法確認您的資料是否送達。請重新整理這一頁：如果出現綠色的通知，代表報名完成；如果沒有出現，代表報名尚未完成，請重新填寫並上傳截圖。",
+    reload: "重新整理這一頁",
+  },
+  saveFailed: (email: string) => `這台裝置無法記錄這次的回報（可能是私密瀏覽模式或儲存空間已滿），所以報名尚未完成。請改用一般瀏覽模式後重新填寫；如果一直失敗，請來信 ${email}。`,
+  success: {
+    title: "已收到您的付款截圖與轉帳資料",
+    body: (code: string) => `報名手續已完成：訂單 ${code} 已進入「待核准」，管理員核對入帳後會寄信通知您開通。`,
+    keep: "這則綠色通知會固定顯示在這張訂單頁。日後回來查看，只要看到這則通知，就代表您的付款資料已送達。",
+    confirmed: "您剛才的資料已送達，不需要重新上傳。",
+  },
+  summary: { paidOn: "轉帳日期", amount: "轉帳金額", last5: "轉出帳號後五碼", file: "截圖檔案", at: "送出時間" },
+} as const;
+
+export const organizerCopy = {
+  title: "主辦單位",
+  name: "名稱", email: "聯絡信箱", address: "地址", hours: "客服時間",
+  note: "原型顯示示範名稱；正式名稱與聯絡資訊由部署設定帶入。",
+} as const;
+
+export const invoiceInfoCopy = {
+  title: "電子發票",
+  how: "核款後由主辦單位人工開立電子發票，並寄到您的通知信箱。",
+  personal: "這筆訂單沒有填寫統編，將開立個人電子發票。",
+  company: (taxId: string, title: string) => `公司發票：統編 ${taxId}，抬頭「${title}」。`,
+  change: (email: string) => `核款前如需更改發票資料，請來信 ${email}。`,
+  carrier: "電子發票載具與捐贈碼：原型暫不提供選項。",
+} as const;

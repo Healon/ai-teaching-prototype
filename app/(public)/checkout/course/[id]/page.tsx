@@ -3,12 +3,14 @@ import { Info } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Alert } from "@/components/ui/Alert";
+import { ResendForm } from "@/components/domain/ResendForm";
 import { CheckoutForm } from "@/components/domain/CheckoutForm";
 import { PaymentMethodSection } from "@/components/domain/PaymentMethodSection";
 import { PurchaseSteps } from "@/components/domain/PurchaseSteps";
 import { Container } from "@/components/ui/Container";
-import { getRequestCtx } from "@/lib/auth-proto";
-import { checkoutCopy } from "@/lib/copy";
+import { getRequestCtx, getSignupAccount, isMemberVerified } from "@/lib/auth-proto";
+import { authCopy, checkoutCopy } from "@/lib/copy";
 import { getRepos } from "@/lib/data/get-repos";
 import { formatNtd } from "@/lib/format";
 import { createDemoOrderAction } from "./actions";
@@ -21,6 +23,13 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
   const repos = getRepos(ctx);
   const course = await repos.catalog.getCourseById(ctx, id);
   if (!course) notFound();
+  if (ctx.identity === "m_new" && !isMemberVerified("m_new", await getSignupAccount())) {
+    return <Container className="py-10"><div className="max-w-xl space-y-6">
+      <h1 className="text-2xl font-bold">{checkoutCopy.title}</h1>
+      <div data-testid="checkout-unverified"><Alert tone="warning">{authCopy.checkout.unverified}</Alert></div>
+      <ResendForm variant="button" /><Link href={`/courses/${course.slug}`} data-testid="checkout-unverified-back">{authCopy.checkout.backToCourse}</Link>
+    </div></Container>;
+  }
   const [lessons, methods] = await Promise.all([repos.catalog.listLessons(ctx, id), repos.settings.listPaymentMethods(ctx)]);
   const method = methods[0]!;
   const courseHref = `/courses/${course.slug}`;

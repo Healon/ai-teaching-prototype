@@ -54,3 +54,9 @@ export function formatDurationDays(days: 30 | 60 | 90 | null): string {
 }
 export function formatShortCode(code: string): string { return `#${code.toUpperCase()}`; }
 export function isValidShortCode(code: string): boolean { return /^[2-9A-HJKMNP-TV-Z]{6}$/i.test(code); }
+
+/** 檔案大小：未滿 1 MB 顯示「N KB」（四捨五入，最少 1）；其餘「N.N MB」（小數一位）。 */
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

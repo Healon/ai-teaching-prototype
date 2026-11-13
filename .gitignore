@@ -35,3 +35,6 @@ npm-debug.log*
 auth.json
 # 歸檔的舊派工紀錄（可能含環境資訊，不進 git）
 docs/_archive/
+# PM3 預覽部署
+.vercel/
+.env*

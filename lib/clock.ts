@@ -65,3 +65,8 @@ export function isWithinLastHours(now: string, deadline: string, hours: number):
   const remaining = diffMs(deadline, now);
   return remaining > 0 && remaining <= hours * 3600000;
 }
+
+/** 固定小時數，不讀取系統時間。 */
+export function addHoursIso(iso: string, hours: number): string {
+ return new Date(new Date(iso).getTime() + hours * 3600000).toISOString();
+}

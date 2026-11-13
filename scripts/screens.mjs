@@ -3,9 +3,9 @@
 // 用法：npm run build && npm run screens
 //   BASE_URL 已提供時直接使用該伺服器；否則以 E2E_PORT（預設 3200）啟動並在結束時關閉。
 import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 
 const CHROME = process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
 const outDir = path.resolve("docs/screens");
@@ -15,6 +15,8 @@ const viewports = [
 ];
 const themes = ["dark", "light"];
 const pm1Only = process.env.SCREEN_SCOPE === "pm1";
+const pm2Only = process.env.SCREEN_SCOPE === "pm2";
+const pm3Only = process.env.SCREEN_SCOPE === "pm3";
 const checkoutOnly = process.env.SCREEN_SCOPE === "checkout";
 // 課程頁截圖：1280／390 × 深／淺 → docs/screens/course-{1280|390}-{dark|light}.png
 const COURSE_PATH = "/courses/academic-teaching-agent";
@@ -53,7 +55,7 @@ try {
   await waitFor(base);
   mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: CHROME });
-  for (const vp of (checkoutOnly || pm1Only) ? [] : viewports) {
+  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only) ? [] : viewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -72,7 +74,7 @@ try {
       await context.close();
     }
   }
-  for (const vp of (checkoutOnly || pm1Only) ? [] : courseViewports) {
+  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only) ? [] : courseViewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -125,8 +127,125 @@ try {
       }
     }
   }
+  if (pm2Only) {
+    const states = ["signup-error", "check-email", "confirm-a", "login-unverified"];
+    for (const vp of courseViewports) {
+      for (const theme of themes) {
+        for (const state of states) {
+          const file = path.join(outDir, `pm2-${state}-${vp.name}-${theme}.png`);
+          if (existsSync(file)) throw new Error(`refusing to overwrite: ${file}`);
+        }
+      }
+    }
+    for (const vp of courseViewports) {
+      for (const theme of themes) {
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          isMobile: vp.mobile, hasTouch: vp.mobile, reducedMotion: "reduce",
+        });
+        await context.addCookies([{ name: "proto_theme", value: theme, url: base }]);
+        const page = await context.newPage();
+        await page.route("**/*", route => {
+          const url = new URL(route.request().url());
+          return url.origin === new URL(base).origin || ["data:", "blob:"].includes(url.protocol)
+            ? route.continue() : route.abort("blockedbyclient");
+        });
+        const save = async state => {
+          await page.evaluate(() => document.fonts.ready);
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+          const file = path.join(outDir, `pm2-${state}-${vp.name}-${theme}.png`);
+          await page.screenshot({ path: file, fullPage: true });
+          console.log("saved", path.relative(process.cwd(), file));
+        };
+        const email = `tester+${crypto.randomUUID()}@example.com`;
+        const password = "pw-A-123456";
+        await page.goto(base + "/signup");
+        await expect(page.getByTestId("signup-form")).toHaveAttribute("data-ready", "true");
+        await page.getByTestId("signup-submit").click();
+        await expect(page.getByTestId("auth-errors")).toBeFocused();
+        await save("signup-error");
+        await page.getByTestId("signup-name").fill("測試用戶甲");
+        await page.getByTestId("signup-email").fill(email);
+        await page.getByTestId("signup-password").fill(password);
+        await page.getByTestId("signup-submit").click();
+        await expect(page.getByTestId("check-email-address")).toHaveText(email);
+        await save("check-email");
+        await page.goto(base + "/login");
+        await page.getByTestId("login-email").fill(email);
+        await page.getByTestId("login-password").fill(password);
+        await page.getByTestId("login-submit").click();
+        await expect(page.getByTestId("login-unverified")).toBeVisible();
+        await save("login-unverified");
+        await page.goto(base + "/dev/mailbox");
+        await expect(page.getByTestId("mock-mailbox")).toHaveAttribute("data-ready", "true");
+        await page.getByTestId("mock-mailbox").getByRole("button").first().click();
+        await page.getByTestId("mail-content").locator('a[href^="/auth/confirm?token="]').click();
+        await page.getByTestId("confirm-submit").click();
+        await expect(page.getByTestId("confirm-branch-a")).toBeVisible();
+        await expect(page.getByTestId("login-email")).toHaveValue(email);
+        await save("confirm-a");
+        await context.close();
+      }
+    }
+  }
+  if (pm3Only) {
+    const states = ["order-pending", "order-uploaded", "order-success", "order-supplement"];
+    for (const vp of courseViewports) {
+      for (const theme of themes) {
+        for (const state of states) {
+          const file = path.join(outDir, `pm3-${state}-${vp.name}-${theme}.png`);
+          if (existsSync(file)) throw new Error(`refusing to overwrite: ${file}`);
+        }
+      }
+    }
+    for (const vp of courseViewports) {
+      for (const theme of themes) {
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          isMobile: vp.mobile, hasTouch: vp.mobile, reducedMotion: "reduce",
+        });
+        await context.addCookies([
+          { name: "proto_theme", value: theme, url: base },
+          { name: "proto_identity", value: "m_wang", url: base },
+        ]);
+        const page = await context.newPage();
+        await page.route("**/*", route => new URL(route.request().url()).origin === new URL(base).origin
+          ? route.continue() : route.abort("blockedbyclient"));
+        const save = async state => {
+          await page.evaluate(() => document.fonts.ready);
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+          const file = path.join(outDir, `pm3-${state}-${vp.name}-${theme}.png`);
+          await page.screenshot({ path: file, fullPage: true });
+          console.log("saved", path.relative(process.cwd(), file));
+        };
+        await page.goto(base + "/orders/K7Q2M9");
+        await expect(page.getByTestId("order-live")).toHaveAttribute("data-ready", "true");
+        await save("order-pending");
+        await page.getByTestId("report-evidence").setInputFiles({
+          name: "evidence-demo.png", mimeType: "image/png", buffer: Buffer.alloc(1200, 1),
+        });
+        await expect(page.getByTestId("evidence-field")).toHaveAttribute("data-state", "uploaded", { timeout: 15000 });
+        await page.getByTestId("report-paid-on").fill("2026-10-10");
+        await page.getByTestId("report-amount").fill("2400");
+        await page.getByTestId("report-last5").fill("54321");
+        await page.getByTestId("report-ack").check();
+        await save("order-uploaded");
+        await page.getByTestId("report-submit").focus();
+        await page.keyboard.press("Enter");
+        await expect(page.getByTestId("report-success")).toBeVisible();
+        await save("order-success");
+        await context.addCookies([{ name: "proto_identity", value: "m_chang", url: base }]);
+        await page.goto(base + "/orders/T5G7VA");
+        await expect(page.getByTestId("order-status")).toHaveAttribute("data-view", "needs_supplement");
+        await save("order-supplement");
+        await context.close();
+      }
+    }
+  }
   // 階段 A 結帳三種狀態；SCREEN_SCOPE=checkout 只產生這三張。
-  if (!pm1Only) {
+  if (!pm1Only && !pm2Only && !pm3Only) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(base + "/checkout/course/6f1c2a90-3b7e-4d1a-9c55-0a7e2b4d8e01", { waitUntil: "networkidle" });
@@ -148,7 +267,7 @@ try {
     }
     await context.close();
   }
-  if (!checkoutOnly && !pm1Only) {
+  if (!checkoutOnly && !pm1Only && !pm2Only && !pm3Only) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(base + "/orders/K7Q2M9", { waitUntil: "networkidle" });

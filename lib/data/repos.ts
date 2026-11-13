@@ -3,7 +3,7 @@
  * 讓正式版改寫限縮在容器層。PM0 只定義公開目錄；會員狀態類 repo 於 PM2～PM5 擴充。
  */
 import type { CheckoutInput } from "@/lib/rules/checkout";
-import type { BundleDTO, CourseDTO, LessonDTO, OrderDTO, PaymentInfoDTO, PaymentMethodDTO, RequestCtx, SeedBundle } from "./types";
+import type { BundleDTO, OrderDetailDTO, OrganizerInfoDTO, CourseDTO, LessonDTO, OrderDTO, PaymentInfoDTO, PaymentMethodDTO, RequestCtx, SeedBundle } from "./types";
 
 export interface CatalogRepo {
   listCourses(ctx: RequestCtx): Promise<CourseDTO[]>;
@@ -18,11 +18,13 @@ export interface CatalogRepo {
  * 訂單時間以 ctx.now 為成立時間，付款截止由 lib/rules 計算。
  */
 export interface OrdersRepo {
+  getOrderDetailByCode(ctx: RequestCtx, shortCode: string): Promise<OrderDetailDTO | null>;
   createDemoOrder(ctx: RequestCtx, courseId: string, input: CheckoutInput): Promise<OrderDTO | null>;
   getDemoOrderByCode(ctx: RequestCtx, shortCode: string): Promise<OrderDTO | null>;
 }
 
 export interface SettingsRepo {
+  getOrganizerInfo(ctx: RequestCtx): Promise<OrganizerInfoDTO>;
   listPaymentMethods(ctx: RequestCtx): Promise<PaymentMethodDTO[]>;
   /** 收款資訊：只供建立訂單後的訂單頁使用（OD-14）。 */
   getPaymentInfo(ctx: RequestCtx): Promise<PaymentInfoDTO>;

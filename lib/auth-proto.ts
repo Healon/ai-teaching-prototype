@@ -37,3 +37,15 @@ export async function requireAdmin(): Promise<ProtoIdentity> {
   if (!isAdminIdentity(identity)) notFound();
   return identity;
 }
+
+export async function getSignupAccount(): Promise<import('@/lib/rules/auth').SignupAccount | null> {
+ const { decodeSignup } = await import('@/lib/signup-cookie');
+ return decodeSignup((await cookies()).get('proto_signup')?.value);
+}
+export async function getVerifyBranch(): Promise<'a' | 'b'> {
+ return (await cookies()).get('proto_verify_branch')?.value === 'b' ? 'b' : 'a';
+}
+export function isMemberVerified(identity:ProtoIdentity, account:import('@/lib/rules/auth').SignupAccount|null):boolean {
+ if (identity==='m_new') return account!==null && !account.registered && account.verifiedAt!==null;
+ return identity!=='guest';
+}

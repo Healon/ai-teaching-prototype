@@ -8,8 +8,12 @@ export interface NavItem {
   label: string;
 }
 
-/** 站台頁首（純展示、只吃 props）：桌機橫向導覽；手機以「選單」展開（不依賴 JS）。 */
-export function SiteHeader({ siteName, siteTag, nav, actions }: { siteName: string; siteTag?: string; nav: NavItem[]; actions?: ReactNode }) {
+export interface HeaderMenuLink extends NavItem {
+  testId: string;
+}
+
+/** 站台頁首（純展示、只吃 props）：桌機橫向導覽；手機以「選單」展開（不依賴 JS）；menuLinks 只出現在手機選單內，排在導覽連結之後。menuExtra 只出現在手機選單最後一項。 */
+export function SiteHeader({ siteName, siteTag, nav, actions, menuLinks, menuExtra }: { siteName: string; siteTag?: string; nav: NavItem[]; actions?: ReactNode; menuLinks?: HeaderMenuLink[]; menuExtra?: ReactNode }) {
   const linkClass =
     "flex min-h-tap items-center rounded-md px-3.5 text-fg no-underline transition-colors duration-150 hover:bg-input hover:text-fg-strong";
   return (
@@ -33,7 +37,7 @@ export function SiteHeader({ siteName, siteTag, nav, actions }: { siteName: stri
         </nav>
         <div className="ml-auto flex items-center gap-2 md:ml-0">{actions}</div>
         <details className="group flex-none md:hidden">
-          <summary className="flex min-h-tap cursor-pointer whitespace-nowrap list-none items-center gap-1.5 rounded-md border border-line-input px-3 text-sm text-fg-strong [&::-webkit-details-marker]:hidden">
+          <summary data-testid="header-menu-toggle" className="flex min-h-tap cursor-pointer whitespace-nowrap list-none items-center gap-1.5 rounded-md border border-line-input px-3 text-sm text-fg-strong [&::-webkit-details-marker]:hidden">
             <Menu aria-hidden size={18} />
             選單
           </summary>
@@ -46,6 +50,16 @@ export function SiteHeader({ siteName, siteTag, nav, actions }: { siteName: stri
                   </Link>
                 </li>
               ))}
+              {menuLinks?.map((item) => (
+                <li key={item.testId} className="border-b border-line-subtle last:border-b-0">
+                  <Link href={item.href} data-testid={item.testId} className="flex min-h-tap-lg items-center text-fg-strong no-underline">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              {menuExtra ? (
+                <li className="border-b border-line-subtle py-2 last:border-b-0">{menuExtra}</li>
+              ) : null}
             </ul>
           </nav>
         </details>
