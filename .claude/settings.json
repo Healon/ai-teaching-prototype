@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(env)",
+      "Bash(env:*)",
+      "Bash(printenv)",
+      "Bash(printenv:*)",
+      "Bash(set)",
+      "Bash(set:*)",
+      "Bash(curl:*)",
+      "Bash(vercel:*)",
+      "Bash(npx vercel:*)",
+      "Bash(git push:*)",
+      "Bash(rm -rf:*)",
+      "Read(**/.env*)",
+      "Read(**/.vercel/**)",
+      "Read(**/.vercel-share-link.txt)",
+      "Read(**/.signing-key.json)",
+      "Read(**/auth.json)",
+      "Read(~/.secrets/**)",
+      "Edit(**/.env*)",
+      "Edit(**/.vercel/**)",
+      "Edit(**/.signing-key.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-dangerous.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
