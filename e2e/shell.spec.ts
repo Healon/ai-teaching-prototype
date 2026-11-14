@@ -5,7 +5,7 @@ import { bannerProblems } from "./helpers/guards";
 import { COURSE_PAGES, setCookies, SHELL_PAGES } from "./helpers/session";
 
 test("首頁殼頁可載入（200、lang、標題）", async ({ page }) => {
-  const res = await page.goto("/");
+  const res = await page.goto("/dev/shell");
   expect(res?.status()).toBe(200);
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant-TW");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("設計系統與守門骨架");
@@ -80,7 +80,7 @@ test("G-08：模擬時間非預設時固定顯示「目前為模擬時間：…�
 });
 
 test("text-xs 編譯後為 15px（實際頁面 computed style）", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/dev/shell");
   const size = await page.getByTestId("type-text-xs").evaluate((el) => getComputedStyle(el).fontSize);
   expect(size).toBe("15px");
   expect(await page.getByTestId("type-text-base").evaluate((el) => getComputedStyle(el).fontSize)).toBe("18px");
@@ -100,7 +100,7 @@ test("字體自我託管：Noto Sans TC 400／700 與 Poppins 載入", async ({ 
 
 test("淺色主題下 Hero 內焦點環為琥珀色（固定深色區覆寫）", async ({ page, context, baseURL }) => {
   await setCookies(context, baseURL!, { proto_theme: "light" });
-  await page.goto("/");
+  await page.goto("/dev/shell");
   const hero = page.getByTestId("hero");
   const link = hero.getByRole("link").first();
   // 以鍵盤移入焦點（:focus-visible）：先點 Hero 標題前的說明文字，再按 Tab
