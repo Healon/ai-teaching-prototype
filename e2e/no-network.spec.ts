@@ -29,7 +29,7 @@ test("G-05：殼頁與互動不產生任何對外請求", async ({ page, context
   await video.evaluate((el: HTMLVideoElement) => el.play());
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
   await video.evaluate((el: HTMLVideoElement) => el.pause());
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/dev/shell", { waitUntil: "networkidle" });
   await page.getByTestId("theme-toggle").click();
   await page.evaluate(() => document.fonts.ready);
   await page.getByRole("link", { name: "看元件樣式" }).click();

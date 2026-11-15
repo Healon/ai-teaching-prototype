@@ -18,6 +18,7 @@ const pm1Only = process.env.SCREEN_SCOPE === "pm1";
 const pm2Only = process.env.SCREEN_SCOPE === "pm2";
 const pm3Only = process.env.SCREEN_SCOPE === "pm3";
 const checkoutOnly = process.env.SCREEN_SCOPE === "checkout";
+const homeOnly = process.env.SCREEN_SCOPE === "home";
 // 課程頁截圖：1280／390 × 深／淺 → docs/screens/course-{1280|390}-{dark|light}.png
 const COURSE_PATH = "/courses/academic-teaching-agent";
 const courseViewports = [
@@ -55,7 +56,7 @@ try {
   await waitFor(base);
   mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: CHROME });
-  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only) ? [] : viewports) {
+  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only || homeOnly) ? [] : viewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -66,7 +67,7 @@ try {
       });
       await context.addCookies([{ name: "proto_theme", value: theme, url: base }]);
       const page = await context.newPage();
-      await page.goto(base + "/", { waitUntil: "networkidle" });
+      await page.goto(base + "/dev/shell", { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       const file = path.join(outDir, `pm0-home-${vp.name}-${theme}.png`);
       await page.screenshot({ path: file, fullPage: true });
@@ -74,7 +75,7 @@ try {
       await context.close();
     }
   }
-  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only) ? [] : courseViewports) {
+  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only || homeOnly) ? [] : courseViewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -245,7 +246,7 @@ try {
     }
   }
   // 階段 A 結帳三種狀態；SCREEN_SCOPE=checkout 只產生這三張。
-  if (!pm1Only && !pm2Only && !pm3Only) {
+  if (!pm1Only && !pm2Only && !pm3Only && !homeOnly) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(base + "/checkout/course/6f1c2a90-3b7e-4d1a-9c55-0a7e2b4d8e01", { waitUntil: "networkidle" });
@@ -267,7 +268,7 @@ try {
     }
     await context.close();
   }
-  if (!checkoutOnly && !pm1Only && !pm2Only && !pm3Only) {
+  if (!checkoutOnly && !pm1Only && !pm2Only && !pm3Only && !homeOnly) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(base + "/orders/K7Q2M9", { waitUntil: "networkidle" });
@@ -276,6 +277,52 @@ try {
     await page.screenshot({ path: file, fullPage: true });
     console.log("saved", path.relative(process.cwd(), file));
     await context.close();
+  }
+  // 首頁：390／1280 × 深／淺全頁圖；375×667 首屏（深／淺）與捲動後固定列（深）（docs/plan/HOME_plan.md §8）
+  if (homeOnly) {
+    for (const vp of courseViewports) {
+      for (const theme of themes) {
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          deviceScaleFactor: vp.mobile ? 2 : 1,
+          isMobile: vp.mobile,
+          hasTouch: vp.mobile,
+          reducedMotion: "reduce",
+        });
+        await context.addCookies([{ name: "proto_theme", value: theme, url: base }]);
+        const page = await context.newPage();
+        await page.goto(base + "/", { waitUntil: "networkidle" });
+        await page.evaluate(() => document.fonts.ready);
+        const file = path.join(outDir, `home-${vp.name}-${theme}.png`);
+        await page.screenshot({ path: file, fullPage: true });
+        console.log("saved", path.relative(process.cwd(), file));
+        await context.close();
+      }
+    }
+    for (const theme of themes) {
+      const context = await browser.newContext({
+        viewport: { width: 375, height: 667 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        reducedMotion: "reduce",
+      });
+      await context.addCookies([{ name: "proto_theme", value: theme, url: base }]);
+      const page = await context.newPage();
+      await page.goto(base + "/", { waitUntil: "networkidle" });
+      await page.evaluate(() => document.fonts.ready);
+      const top = path.join(outDir, `home-375-top-${theme}.png`);
+      await page.screenshot({ path: top });
+      console.log("saved", path.relative(process.cwd(), top));
+      if (theme === "dark") {
+        await page.getByTestId("home-outcomes").scrollIntoViewIfNeeded();
+        await page.getByTestId("home-sticky-cta").waitFor();
+        const sticky = path.join(outDir, "home-375-sticky-dark.png");
+        await page.screenshot({ path: sticky });
+        console.log("saved", path.relative(process.cwd(), sticky));
+      }
+      await context.close();
+    }
   }
   await browser.close();
 } finally {

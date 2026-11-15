@@ -15,7 +15,7 @@ test("G-12 結構檢查：匿名模式顯示講師 A／B 佔位", async ({ page 
     console.log(`[G-12] ${NO_STRINGS_MESSAGE}`);
     test.info().annotations.push({ type: "G-12", description: NO_STRINGS_MESSAGE });
   }
-  await page.goto("/");
+  await page.goto("/dev/shell");
   await expect(page.getByTestId("instructor-mode")).toHaveText(instructorModeLabels.anonymous);
   await expect(page.getByTestId("instructor-names")).toHaveText(`${instructorPlaceholders.A}、${instructorPlaceholders.B}`);
 });

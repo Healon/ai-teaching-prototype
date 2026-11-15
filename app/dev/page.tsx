@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 export const metadata: Metadata = { title: "示範工具（佔位）" };
 
 const tools = [
+  { href: "/dev/shell", name: "PM0 樣式殼頁", when: "PM0" },
   { href: "/dev/host", name: "主持人解鎖", when: "PM1" },
   { href: "/dev/components", name: "基礎元件展示", when: "PM1" },
   { href: "/dev/mailbox", name: "模擬收件匣", when: "PM1" },

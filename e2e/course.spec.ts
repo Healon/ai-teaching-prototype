@@ -16,7 +16,7 @@ test("/courses 列出示範課程，點進課程介紹", async ({ page }) => {
 });
 
 test("首頁與頁首導覽都連到課程", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/dev/shell");
   await expect(page.getByRole("link", { name: "看示範課程頁" })).toHaveAttribute("href", COURSE);
   await expect(page.getByRole("link", { name: "所有課程" })).toHaveAttribute("href", "/courses");
 });

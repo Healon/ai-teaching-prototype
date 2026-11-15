@@ -1,144 +1,218 @@
-import { CircleCheck, CircleMinus, CircleX, Hourglass, Pencil, Wallet } from "lucide-react";
+// 首頁（docs/plan/HOME_plan.md）。資料只經 getRepos(ctx)；文案在 lib/copy/home.ts。
+// 舊 PM0 樣式殼頁已搬到 /dev/shell。metadata 只准設 title（noindex 由 layout 統一處理）。
+// H7 合作單位／學員回饋／數字：沒有真實資料，本次不放（HOME_plan Q4）。
 import type { Metadata } from "next";
-import { PurchaseSteps } from "@/components/domain/PurchaseSteps";
-import { Badge } from "@/components/ui/Badge";
+import { Check } from "lucide-react";
+import Link from "next/link";
+import { CourseCard } from "@/components/domain/CourseCard";
+import { Faq } from "@/components/domain/Faq";
+import { HeroCourseCard } from "@/components/domain/HeroCourseCard";
+import { HomeStickyCta } from "@/components/domain/HomeStickyCta";
+import { HomeSteps } from "@/components/domain/HomeSteps";
+import { InstructorCard } from "@/components/domain/InstructorCard";
+import { OrganizerInfo } from "@/components/domain/OrganizerInfo";
 import { Alert } from "@/components/ui/Alert";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { ButtonLink, buttonClasses } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { authCopy, instructorModeLabels } from "@/lib/copy";
-import { instructorLabel, resolveInstructorMode } from "@/lib/instructor";
+import { getRequestCtx } from "@/lib/auth-proto";
+import { authCopy, courseCopy } from "@/lib/copy";
+import { homeCopy } from "@/lib/copy/home";
+import { getRepos } from "@/lib/data/get-repos";
+import { formatNtd } from "@/lib/format";
+import { instructorLabel } from "@/lib/instructor";
 
-export const metadata: Metadata = { title: "PM0 殼頁" };
+export const metadata: Metadata = { title: homeCopy.metaTitle };
 
-const typeScale = [
-  { cls: "text-xs", px: 15, note: "最小字級：時間戳、註記" },
-  { cls: "text-sm", px: 16, note: "表格、徽章、次要說明" },
-  { cls: "text-base", px: 18, note: "內文預設、按鈕、輸入框" },
-  { cls: "text-lg", px: 20, note: "卡片標題" },
-  { cls: "text-xl", px: 24, note: "區塊標題" },
-  { cls: "text-2xl", px: 28, note: "手機 h1、手機價格" },
-  { cls: "text-3xl", px: 32, note: "桌機頁面標題、桌機價格" },
-  { cls: "text-4xl", px: 40, note: "桌機 hero h1" },
-] as const;
-
-export default async function HomeShellPage({ searchParams }: { searchParams: Promise<{ signedOut?: string | string[] }> }) {
-  const mode = resolveInstructorMode();
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ signedOut?: string | string[] }> }) {
   const signedOut = (await searchParams).signedOut === "1";
+  const ctx = await getRequestCtx();
+  const repos = getRepos(ctx);
+  const courses = await repos.catalog.listCourses(ctx);
+  const cards = await Promise.all(
+    courses.map(async (c) => {
+      const lessons = await repos.catalog.listLessons(ctx, c.id);
+      const minutes = lessons.reduce((n, l) => n + (l.plannedMinutes ?? 0), 0);
+      const facts = [
+        homeCopy.courses.format,
+        `${lessons.length} 個單元`,
+        minutes > 0 ? `示意總長約 ${minutes} 分鐘` : null,
+        c.durationDays ? `可觀看 ${c.durationDays} 天` : "永久觀看",
+      ]
+        .filter(Boolean)
+        .join("｜");
+      return { c, facts };
+    }),
+  );
+  const featured = cards[0] ?? null;
+  const slots = [...new Set(courses.flatMap((c) => c.instructors))].sort();
+  const organizer = await repos.settings.getOrganizerInfo(ctx);
 
   return (
     <>
       <section
-        aria-labelledby="hero-title"
-        data-testid="hero"
+        id="home-hero"
+        aria-labelledby="home-title"
+        data-testid="home-hero"
         className="fixed-dark border-b border-line-subtle bg-[radial-gradient(60%_90%_at_82%_40%,rgba(227,38,82,.38),transparent_70%),linear-gradient(180deg,#0B0C0D,#000)]"
       >
-        <Container className="py-12 md:py-16">
+        <Container className="py-8 md:py-16">
+          {signedOut ? (
+            <div role="status" data-testid="signed-out-notice" className="mb-4">
+              <Alert tone="success">{authCopy.signout.done}</Alert>
+            </div>
+          ) : null}
           <p className="inline-flex min-h-8 items-center rounded-pill border border-line bg-input px-3.5 text-sm">
-            PM0 骨架與守門｜殼頁
+            {homeCopy.hero.eyebrow}
           </p>
-          {signedOut ? <div role="status" data-testid="signed-out-notice"><Alert tone="success">{authCopy.signout.done}</Alert></div> : null}
-          <h1 id="hero-title" className="mt-4 mb-3 text-2xl font-bold text-fg-strong md:text-4xl">
-            示範課程網原型：
-            <span className="block">設計系統與守門骨架</span>
+          <h1 id="home-title" className="mt-4 mb-3 text-2xl font-bold text-fg-strong md:text-4xl">
+            {homeCopy.hero.title}
           </h1>
-          <p className="max-w-measure text-lg">
-            這一頁只展示 PM0 的骨架：深色預設、淺色切換、原型色帶與基本元件。內容全部為示意，不是正式產品。
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href="/courses/academic-teaching-agent">看示範課程頁</ButtonLink>
-            <ButtonLink href="#components" variant="secondary">
-              看元件樣式
+          <p className="max-w-measure md:text-lg">{homeCopy.hero.lead}</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href="/courses" className="w-full sm:w-auto" data-testid="hero-enroll">
+              {homeCopy.hero.primaryCta}
             </ButtonLink>
-            <ButtonLink href="/courses" variant="ghost">
-              所有課程
-            </ButtonLink>
-            <ButtonLink href="/dev" variant="ghost">
-              示範工具
+            <ButtonLink href="#contact" variant="secondary" className="w-full sm:w-auto" data-testid="hero-contact">
+              {homeCopy.hero.secondaryCta}
             </ButtonLink>
           </div>
-          <p className="mt-5 text-xs text-fg-muted">Hero 為固定深色帶，兩種主題相同（焦點環為琥珀色）。</p>
+          {featured ? (
+            <HeroCourseCard
+              label={homeCopy.hero.featuredLabel}
+              title={featured.c.title}
+              subtitle={featured.c.subtitle}
+              facts={featured.facts}
+              href={`/courses/${featured.c.slug}`}
+              linkLabel={homeCopy.hero.featuredLink}
+            />
+          ) : null}
         </Container>
       </section>
 
-      <Container className="flex flex-col gap-12 pt-10">
-        <section aria-labelledby="steps-title">
-          <SectionTitle id="steps-title">購買 4 步驟</SectionTitle>
-          <PurchaseSteps
-            label="購買 4 步驟（示意）"
-            steps={[
-              { title: "建立訂單", detail: "確認課程與金額", state: "done" },
-              { title: "7 天內轉帳", detail: "收款帳號在訂單頁", state: "current" },
-              { title: "回報轉帳", detail: "上傳截圖與後五碼", state: "upcoming" },
-              { title: "核款後開通", detail: "管理員確認後開始計時", state: "upcoming" },
-            ]}
-          />
-        </section>
-
-        <section aria-labelledby="components" id="components">
-          <SectionTitle id="components-title">按鈕</SectionTitle>
-          <div className="flex flex-col gap-4 rounded-lg border border-line-subtle bg-surface p-5">
-            <div className="flex flex-wrap gap-3">
-              <Button>主要按鈕</Button>
-              <Button variant="secondary">次要按鈕</Button>
-              <Button variant="ghost">文字按鈕</Button>
-              <Button variant="danger">破壞性操作</Button>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Button size="sm">小按鈕</Button>
-              <Button variant="secondary" size="sm">
-                小次要按鈕
-              </Button>
-              <Button disabled>停用</Button>
-              <Button loading variant="secondary">
-                送出
-              </Button>
-            </div>
-            <p className="text-xs text-fg-muted">主要按鈕 48px 高、小按鈕 44px；焦點環 3px＋2px offset。</p>
-          </div>
-        </section>
-
-        <section aria-labelledby="type-title">
-          <SectionTitle id="type-title">字級</SectionTitle>
-          <ul className="flex flex-col divide-y divide-line-subtle rounded-lg border border-line-subtle bg-surface">
-            {typeScale.map((t) => (
-              <li key={t.cls} className="flex flex-col gap-1 px-5 py-3 md:flex-row md:items-baseline md:gap-6">
-                <span className="w-40 flex-none font-digits text-sm text-fg-muted">
-                  {t.cls}・{t.px}px
-                </span>
-                <span className={`${t.cls} text-fg-strong`} data-testid={`type-${t.cls}`}>
-                  {t.note}
-                </span>
+      <Container className="flex flex-col gap-16 py-16 md:gap-24 md:py-24">
+        <section aria-labelledby="audience-title" data-testid="home-audience" className="max-w-content">
+          <SectionTitle id="audience-title">{homeCopy.audience.title}</SectionTitle>
+          <ul className="flex list-disc flex-col gap-3 pl-6 text-lg text-fg-strong">
+            {homeCopy.audience.items.map((p) => (
+              <li key={p} data-testid="audience-item">
+                {p}
               </li>
             ))}
           </ul>
         </section>
 
-        <section aria-labelledby="status-title">
-          <SectionTitle id="status-title">狀態語彙</SectionTitle>
-          <div className="flex flex-wrap gap-3 rounded-lg border border-line-subtle bg-surface p-5">
-            <Badge tone="info" icon={<Wallet aria-hidden size={16} />}>待付款</Badge>
-            <Badge tone="neutral" icon={<Hourglass aria-hidden size={16} />}>待核准</Badge>
-            <Badge tone="warning" icon={<Pencil aria-hidden size={16} />}>需更正資料</Badge>
-            <Badge tone="success" icon={<CircleCheck aria-hidden size={16} />}>已開通</Badge>
-            <Badge tone="muted" icon={<CircleMinus aria-hidden size={16} />}>已失效</Badge>
-            <Badge tone="danger" icon={<CircleX aria-hidden size={16} />}>已退款／撤銷</Badge>
+        <section aria-labelledby="courses-title" data-testid="home-courses">
+          <SectionTitle id="courses-title">{homeCopy.courses.title}</SectionTitle>
+          <p className="mb-6 text-fg-muted">{homeCopy.courses.lead}</p>
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {cards.map(({ c, facts }) => (
+              <CourseCard
+                key={c.id}
+                href={`/courses/${c.slug}`}
+                title={c.title}
+                subtitle={c.subtitle}
+                meta={facts}
+                priceText={formatNtd(c.price)}
+                hasTrailer={c.trailer !== null}
+              />
+            ))}
+          </ul>
+          <Link href="/courses" className="mt-4 inline-flex min-h-tap items-center font-bold" data-testid="home-courses-more">
+            {homeCopy.courses.more}
+          </Link>
+        </section>
+
+        <section aria-labelledby="outcomes-title" data-testid="home-outcomes">
+          <SectionTitle id="outcomes-title">{homeCopy.outcomes.title}</SectionTitle>
+          <p className="mb-6 text-fg-muted">{homeCopy.outcomes.lead}</p>
+          <div className="grid gap-10 md:grid-cols-2">
+            {courses.map((c) => (
+              <div key={c.id} data-testid="outcome-group">
+                <h3 className="mb-3 text-lg font-bold text-fg-strong">{c.title}</h3>
+                <ul className="flex flex-col gap-2">
+                  {c.highlights.map((h) => (
+                    <li key={h} data-testid="outcome-item" className="flex gap-2">
+                      <Check aria-hidden size={20} className="mt-1 flex-none text-accent" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={`/courses/${c.slug}#outline`}
+                  data-testid="outcome-outline"
+                  className="mt-3 inline-flex min-h-tap items-center font-bold"
+                >
+                  {homeCopy.outcomes.outlineLink}
+                </Link>
+              </div>
+            ))}
           </div>
         </section>
 
-        <section aria-labelledby="instructor-title">
-          <SectionTitle id="instructor-title">講師顯示</SectionTitle>
-          <dl className="grid gap-2 rounded-lg border border-line-subtle bg-surface p-5 md:grid-cols-[12rem_1fr]">
-            <dt className="text-fg-muted">目前模式</dt>
-            <dd data-testid="instructor-mode">{instructorModeLabels[mode]}</dd>
-            <dt className="text-fg-muted">範例課程講師</dt>
-            <dd data-testid="instructor-names">
-              {instructorLabel("A", mode)}、{instructorLabel("B", mode)}
-            </dd>
-          </dl>
-          <p className="mt-2 text-xs text-fg-muted">講師顯示只由部署設定決定，瀏覽器無法切換。</p>
+        <section aria-labelledby="steps-title" data-testid="home-steps">
+          <SectionTitle id="steps-title">{homeCopy.steps.title}</SectionTitle>
+          <HomeSteps label={homeCopy.steps.label} steps={courseCopy.steps} />
+          <p className="mt-4 max-w-content">{homeCopy.steps.afterNote}</p>
+          <p className="mt-2 max-w-content text-sm text-fg-muted">{courseCopy.paymentNotice}</p>
+        </section>
+
+        <section aria-labelledby="instructors-title" data-testid="home-instructors">
+          <SectionTitle id="instructors-title">{homeCopy.instructors.title}</SectionTitle>
+          <p className="mb-4 flex flex-wrap items-center gap-2">
+            <Badge tone="warning">{homeCopy.instructors.badge}</Badge>
+            <span className="text-sm text-fg-muted">{homeCopy.instructors.note}</span>
+          </p>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {slots.map((slot) => (
+              <InstructorCard key={slot} name={instructorLabel(slot)} bio={homeCopy.instructors.bios[slot]} />
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="faq-title" data-testid="home-faq" className="max-w-content">
+          <SectionTitle id="faq-title">{homeCopy.faq.title}</SectionTitle>
+          <Faq items={homeCopy.faq.items} />
         </section>
       </Container>
+
+      <section
+        id="contact"
+        aria-labelledby="contact-title"
+        data-testid="home-contact"
+        className="fixed-dark scroll-mt-24 border-y border-line-subtle bg-[linear-gradient(180deg,#0B0C0D,#000)]"
+      >
+        <Container className="py-16 md:py-24">
+          <SectionTitle id="contact-title">{homeCopy.contact.title}</SectionTitle>
+          <p className="max-w-measure">{homeCopy.contact.lead}</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href="/courses" className="w-full sm:w-auto" data-testid="contact-enroll">
+              {homeCopy.contact.primaryCta}
+            </ButtonLink>
+            <a
+              href={`mailto:${organizer.contactEmail}`}
+              className={buttonClasses("secondary", "md", "w-full sm:w-auto")}
+              data-testid="contact-mail"
+            >
+              {homeCopy.contact.secondaryCta}
+            </a>
+          </div>
+        </Container>
+      </section>
+
+      <Container className="pb-16">
+        <section aria-label={homeCopy.info.label} data-testid="home-info">
+          <OrganizerInfo info={organizer} />
+        </section>
+      </Container>
+
+      <HomeStickyCta
+        label={homeCopy.sticky.label}
+        primary={{ href: "/courses", text: homeCopy.sticky.primaryCta }}
+        secondary={{ href: "#contact", text: homeCopy.sticky.secondaryCta }}
+        watchIds={["home-hero", "contact"]}
+      />
     </>
   );
 }
