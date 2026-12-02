@@ -48,7 +48,6 @@ export default async function CourseIntroPage({ params }: { params: Params }) {
           position: l.position,
           title: l.title,
           minutes: l.plannedMinutes,
-          note: course.trailer && l.position === 1 ? "有公開試看片段" : undefined,
         },
       ];
     }),
@@ -182,7 +181,7 @@ export default async function CourseIntroPage({ params }: { params: Params }) {
 
           {course.previewVideo || course.trailer ? (
             <section aria-labelledby="trailer-title">
-              <SectionTitle id="trailer-title">試看</SectionTitle>
+              <SectionTitle id="trailer-title">教學預告</SectionTitle>
               <MockVideoPreview title={course.trailer?.title ?? course.title} previewVideo={course.previewVideo} />
             </section>
           ) : null}

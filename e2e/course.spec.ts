@@ -38,7 +38,7 @@ test("課程頁內容：hero、示範 banner、價格、學習重點、適合對
   const lessons = page.getByTestId("outline-lesson");
   await expect(lessons).toHaveCount(6);
   await expect(lessons.first()).toContainText("12 分鐘");
-  await expect(lessons.first()).toContainText("有公開試看片段");
+  await expect(page.getByTestId("outline")).not.toContainText("有公開試看片段");
   await expect(page.getByTestId("outline")).toContainText("共 3 章、6 個單元");
   // 講師簡介已補齊，逐一驗證仍需佔位的課程分類、購買資訊與適合對象。
   for (const section of [page.getByTestId("course-hero"), page.getByTestId("purchase-card"), page.locator("#intro")]) {
@@ -79,29 +79,38 @@ test("講師資訊、示範影片與 FAQ；課程頁不顯示退款說明或問�
   await expect(page.getByTestId("refund-note")).toHaveCount(0);
 });
 
-test("本機示範影片有原生控制、海報、固定比例且可以播放", async ({ page, request }) => {
+test("本機教學預告影片有原生控制、海報、16:9 固定比例且可以播放", async ({ page, request }) => {
   await page.goto(COURSE);
   const video = page.locator("video");
   await expect(video).toBeVisible();
   await expect(video.locator("source")).toHaveAttribute("src", /^\/media\//);
+  await expect(video.locator("source")).toHaveAttribute("src", "/media/tccc-desert-making-of-5min.mp4");
   await expect(video.locator("source")).toHaveAttribute("type", "video/mp4");
-  await expect(video).toHaveAttribute("poster", "/media/sample-clip-poster.jpg");
+  await expect(video).toHaveAttribute("poster", "/media/tccc-desert-making-of-5min-poster.jpg");
   await expect(video).toHaveAttribute("controls", "");
   await expect(video).toHaveAttribute("playsinline", "");
   await expect(video).toHaveAttribute("preload", "metadata");
   await expect(video).not.toHaveAttribute("autoplay");
-  await expect(video).toHaveAttribute("aria-label", "示範影片（僅示意）");
-  await expect(page.getByText("示範影片（僅示意）", { exact: true })).toBeVisible();
-  await expect(page.getByText("示範影片尚無字幕", { exact: true })).toBeVisible();
+  await expect(video).toHaveAttribute("aria-label", "教學預告：沙漠救護訓練遊戲製作經過");
+  await expect(page.getByText("教學預告：沙漠救護訓練遊戲製作經過", { exact: true })).toBeVisible();
+  await expect(page.getByText("本片畫面已含繁體中文字幕", { exact: true })).toBeVisible();
+  await expect(video).toHaveAccessibleDescription("本片畫面已含繁體中文字幕");
+  await expect(page.getByRole("heading", { name: "教學預告", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "試看", exact: true })).toHaveCount(0);
+  await expect(page.getByText("示範影片（僅示意）")).toHaveCount(0);
+  await expect(page.getByText("示範影片尚無字幕")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("第 1 單元精華");
   const src = (await video.locator("source").getAttribute("src"))!;
   const response = await request.get(src);
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("video/mp4");
-  expect((await request.get("/media/sample-clip-poster.jpg")).status()).toBe(200);
+  const posterResponse = await request.get("/media/tccc-desert-making-of-5min-poster.jpg");
+  expect(posterResponse.status()).toBe(200);
+  expect(posterResponse.headers()["content-type"]).toContain("image/jpeg");
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.readyState)).toBeGreaterThanOrEqual(1);
   expect(await video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
   const before = (await video.boundingBox())!;
-  expect(before.width / before.height).toBeCloseTo(1668 / 1080, 2);
+  expect(before.width / before.height).toBeCloseTo(1920 / 1080, 2);
   await video.focus();
   await expect(video).toBeFocused();
   await video.press("Space");
@@ -117,6 +126,8 @@ test("對照課沒有試看區；不存在的 slug 為 404", async ({ page }) =>
   await page.goto("/courses/ai-writing-basics");
   await expect(page.getByTestId("course-title")).toContainText("AI 寫作入門");
   await expect(page.getByTestId("video-preview")).toHaveCount(0);
+  await expect(page.locator("main video")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("教學預告");
   await expect(page.getByTestId("course-facts")).toContainText("永久觀看");
   const res = await page.goto("/courses/no-such-course");
   expect(res?.status()).toBe(404);

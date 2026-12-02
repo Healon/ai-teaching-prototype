@@ -25,32 +25,32 @@
 5. **課名拆成標題＋副標**：`title` =「學術教學 Agent」、`subtitle` =「用 NotebookLM 與 Gemini Gem 做人機協作」（`CourseDTO` 新增 `subtitle`、`categoryName`、`highlights`、`audience`、`chapters`、`faq`、`demoNote`、`placeholderFields`；`LessonDTO` 新增 `plannedMinutes`；皆為展示欄位，技計無對應，見 I-40）。
 6. **章**：計畫只有 6 個扁平單元；為了「章／單元」呈現，示意分 3 章（1／2＋3／4＋5＋6）。
 7. **checkout、orders 放在 `(public)`**，不要求登入（登入／註冊於 PM2）；正式流程需先登入且確認頁在 `(member)`。訂單頁沒有截圖上傳、日期、金額、複製鈕與 8 種狀態（PM3）。
-8. **購買卡只有訪客版本**（6 種身分變化於 PM3）。試看區依課程資料顯示本機示範影片或非播放占位，放在 `components/prototype/MockVideoPreview.tsx`。
+8. **購買卡只有訪客版本**（6 種身分變化於 PM3）。試看區（標題「教學預告」）依課程資料顯示本機教學預告影片或非播放占位，放在 `components/prototype/MockVideoPreview.tsx`。
 9. `PurchaseSteps` 保留 `stacked` 屬性；階段 A 步驟列只在結帳與訂單頁，未到步驟的圓圈加邊框（淺色主題原本幾乎看不到）。手機底部購買列存在時，`body` 底部預留 76px（`app/globals.css`，`:has()`）。
 10. 頁首導覽新增「課程」；首頁 Hero 新增「看示範課程頁」「所有課程」連結。
 
 ## 測試
 
 - vitest：`tests/unit/course-data.test.ts`（fixtures、章／單元對應、匿名講師、訂單短碼與付款截止、404 case）。
-- Playwright：`e2e/course.spec.ts`（列表、內容、匿名講師、本機示範影片、FAQ／退款、桌機黏性購買卡、手機 76px 購買列、完整購買流程且確認頁 HTML 不含帳號、404）；新頁面也加入 G-05（無對外請求）、G-06（noindex）、G-08（色帶）、G-11（axe，深淺兩主題）、G-12（匿名）逐頁檢查。
+- Playwright：`e2e/course.spec.ts`（列表、內容、匿名講師、本機教學預告影片、FAQ／退款、桌機黏性購買卡、手機 76px 購買列、完整購買流程且確認頁 HTML 不含帳號、404）；新頁面也加入 G-05（無對外請求）、G-06（noindex）、G-08（色帶）、G-11（axe，深淺兩主題）、G-12（匿名）逐頁檢查。
 
 ## 截圖（`npm run screens`，正式建置）
 
 `docs/screens/course-{1280,390}-{dark,light}.png`（全頁；手機全頁圖的底部購買列已移到頁尾以免漂在中間）、`course-390-bar-{dark,light}.png`（真實 viewport，購買列貼底）、`course-flow-order-1280-dark.png`；階段 A 結帳改拍 `checkout-{collapsed,invoice,errors}-1280-dark.png`。
 
-## 本機示範影片（2026-10-11）
+## 本機教學預告影片（2026-12-02 更換；原 2026-10-11 示範影片）
 
-依業主本次指示，僅 `/courses/academic-teaching-agent` 使用可播放的 HTML5 示範影片，透過 `CourseDTO.previewVideo` 傳入元件；其他課程沒有檔案時沿用非影片占位（無試看資料的對照課仍不顯示試看區）。
+業主 2026-12-02 20:29（台北時間）選方案 A：「放學術教學 Agent 課程頁，換掉 60 秒示範片，標教學預告」。`/courses/academic-teaching-agent` 的播放器改放「TCCC 沙漠探索模式製作經過」成片，當作真實教學預告，仍經 `CourseDTO.previewVideo` 傳入元件。其他課程沒有檔案時沿用非影片占位；對照課仍不顯示試看區。首頁仍不放影片（Q5=A 未重新批准）。
 
-- 來源：業主提供的自有頻道內容；著作權屬業主，僅供私有原型預覽，不授權公開發布或另行分享。
-- 檔案：`public/media/sample-clip.mp4`（約 60 秒、H.264／AAC、約 6 MB）及 `public/media/sample-clip-poster.jpg`。
-- 畫面標示「示範影片（僅示意）」及「示範影片尚無字幕」；尚無字幕檔，不宣稱符合字幕相關無障礙要求。
-- 原生 controls 支援鍵盤操作；不自動播放、僅預載 metadata，以 1668／1080 固定比例預留空間，避免影片載入造成版面位移。
+- 內容與本課不完全對題：本片講沙漠救護訓練遊戲怎麼用 AI 協作做出來，不是本課 NotebookLM／Gemini Gem 的單元內容。業主已知情，仍決定放在本頁。為避免誤會，區塊標題由「試看」改為「教學預告」，大綱第 1 單元不再標「有公開試看片段」，`trailer.title` 也不再寫「第 1 單元精華」。
+- 檔案：`public/media/tccc-desert-making-of-5min.mp4`（4:49、1920×1080、H.264 30fps／AAC 單聲道、14,448,281 bytes；原檔直接複製，未重編碼）及 `public/media/tccc-desert-making-of-5min-poster.jpg`（1280×720，由成片開場關鍵畫面轉成 JPG）。
+- 畫面標示：區塊標題「教學預告」；影片名稱「教學預告：沙漠救護訓練遊戲製作經過」（同時是播放器的無障礙名稱）；說明「本片畫面已含繁體中文字幕」。字幕燒在畫面上，沒有獨立字幕檔，所以沒有 `<track>`，觀眾無法關閉或放大字幕。
+- 原生 controls 支援鍵盤操作；不自動播放、只預載 metadata，以 16:9（1920／1080）固定比例預留空間，避免影片載入造成版面位移。片長不寫進測試。
 - 影片與海報皆由 `/media/*` 同源提供；沒有外部嵌入、字型或 API 請求。`proxy.ts` 放行此路徑；目前未設定 CSP，無需變更守門。日後若加入 CSP，須允許 `media-src 'self'` 與同源海報圖片。
-- 替換方式：以新的業主自有 MP4 及 JPG 覆蓋上述檔案；若改檔名，同步更新 `fixtures/catalog/courses.ts` 的 `previewVideo.src`／`poster` 與測試。若比例改變，更新元件的寬高與 CSS aspect-ratio；字幕準備好後再加入實際的字幕 track。
-- 驗證：單元測試確認課程影片資料；E2E 在 390／1280 驗證本機來源、200 回應、海報、原生控制、實際播放與固定比例；G-05 加入播放互動，既有 G-11 仍涵蓋課程頁深淺兩主題。
-- 截圖：`docs/screens/course-video-{1280,390}-{dark,light}.png`。
-- 注意：影片畫面含真人面孔與暱稱，與「講師預設匿名」不同；僅限私有預覽，對外分享前須由業主決定是否更換或遮蔽。
+- 舊檔 `public/media/sample-clip.mp4`、`public/media/sample-clip-poster.jpg` 仍留在 repo，頁面與 fixture 不再引用；要刪須另經業主同意並先列出路徑。舊片含合作授課老師的真人面孔（業主 2026-11-13 已同意公開），換片後不再出現在畫面上。
+- 替換方式：新檔用新檔名放進 `public/media/`，同步更新 `fixtures/catalog/courses.ts` 的 `previewVideo`（`src`／`poster`／`label`）、`trailer.title` 與測試；比例改變時更新元件寬高與 CSS aspect-ratio；有獨立字幕檔時再加 `<track>` 並改字幕說明。
+- 驗證：單元測試確認課程影片資料與 `trailer.title`；E2E 在 390／1280 驗證本機來源、200 回應、海報、原生控制、實際播放、16:9 固定比例、標示文字與無障礙描述，對照課沒有影片也沒有「教學預告」字樣；G-05 的播放互動與 G-11（深淺兩主題）照舊涵蓋課程頁。
+- 截圖：`docs/screens/course-video-{1280,390}-{dark,light}.png`（2026-12-02 重拍）。整頁截圖 `docs/screens/course-{1280,390}-{dark,light}.png` 與 `course-390-bar-*.png` 本輪沒有重拍，仍是舊片畫面。
 
 ## 結帳階段 A（checkout-phase-a）
 
