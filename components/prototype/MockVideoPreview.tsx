@@ -13,16 +13,16 @@ export function MockVideoPreview({ title, previewVideo }: { title: string; previ
           poster={previewVideo.poster}
           aria-label={previewVideo.label}
           aria-describedby="preview-caption-note"
-          width={1668}
+          width={1920}
           height={1080}
-          className="fixed-dark block aspect-[1668/1080] h-auto w-full rounded-lg border border-line bg-black object-contain"
+          className="fixed-dark block aspect-video h-auto w-full rounded-lg border border-line bg-black object-contain"
         >
           <source src={previewVideo.src} type="video/mp4" />
           您的瀏覽器不支援 HTML5 影片播放，請使用支援影片播放的瀏覽器。
         </video>
         <figcaption className="mt-2 text-sm text-fg-muted">
           <span className="block">{previewVideo.label}</span>
-          <span id="preview-caption-note" className="block">示範影片尚無字幕</span>
+          <span id="preview-caption-note" className="block">本片畫面已含繁體中文字幕</span>
         </figcaption>
       </figure>
     );

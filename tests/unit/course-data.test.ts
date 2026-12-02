@@ -27,10 +27,12 @@ describe("catalog fixtures（示範課程）", () => {
     expect(course!.price).toBe(2400);
     expect(course!.durationDays).toBe(90);
     expect(course!.trailer).not.toBeNull();
+    expect(course!.trailer!.title).toBe("教學預告：沙漠救護訓練遊戲製作經過");
+    expect(course!.trailer!.title).not.toContain("單元");
     expect(course!.previewVideo).toEqual({
-      src: "/media/sample-clip.mp4",
-      poster: "/media/sample-clip-poster.jpg",
-      label: "示範影片（僅示意）",
+      src: "/media/tccc-desert-making-of-5min.mp4",
+      poster: "/media/tccc-desert-making-of-5min-poster.jpg",
+      label: "教學預告：沙漠救護訓練遊戲製作經過",
     });
   });
 
