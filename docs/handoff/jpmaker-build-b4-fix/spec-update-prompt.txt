@@ -1,0 +1,11 @@
+你是克勞德。任務：只更新第 4 批收尾的 SPEC，讓 Coco 可以照業主 Q-F1 選 C 施工。不改程式、測試、package。繁體中文白話，台北時間。做完停下。
+
+業主 2026-12-02 19:12 親答已寫在 docs/handoff/jpmaker-build-b4-fix/OWNER.txt：Q-F1 選 C。業主知道這和規格「示範流程不換成公司資料」不同，以這次決定為準，**只放寬「信件底部聯絡信箱」這一處**；其他示範資料（課程訂單頁的示範信箱 CONTACT_EMAIL_DEMO 等）不動。四類信（報價通知、已確認上課、課程開通、註冊驗證）底部都改成同一個既有來源的公司 Email（`repos.company.get(ctx)` 的 `contactEmail`），不另外寫死一份。前綴維持「聯絡信箱：」。不改 `uiCopy.contact` 全域佔位。
+
+請更新：
+1. docs/handoff/jpmaker-build-b4-fix/SPEC.md：把「業主若回 C 就 STOP、不施工第 3 節」改成「照 C 施工」。註明這是業主 19:12 親答的例外，範圍僅限模擬信底部。列出四類信底部的來源與不得改動的地方（課程訂單頁、SITE_NAME_DEMO、課程信寄件人／主旨、核准規則等維持原樣）。開工前提改為「OWNER.txt 已有 Q-F1: C，可以開工」。量測要含四類信底部都顯示公司 Email、課程訂單頁仍是示範信箱。
+2. docs/handoff/jpmaker-build-b3/DRAFTS.md 的「Coco 追加」節只追加註記（不改原文）：業主 Q-F1 選 C，信件底部改公司 Email，這是示範流程的例外。
+3. 在 PLAN-SUMMARY.md 檔尾追加一段「19:12 更新」（不改原文第一行與前文），說明 SPEC 已改為照 C 施工。
+4. 踩坑如有需要只追加 docs/handoff/PITFALLS.md。寫空檔 SPEC-UPDATED。
+
+禁令同先前：不 commit／push／rm；不讀 .env*；不跑 env／printenv／set；不動 3190；不寫系統 /tmp。搜尋限定目錄。HYPERFRAMES_NO_TELEMETRY=1。

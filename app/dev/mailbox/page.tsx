@@ -9,6 +9,10 @@ export default async function DevMailbox() {
  const account=await getSignupAccount();
  const extraMails=(ctx.identity==='guest'||ctx.identity==='m_new')&&account&&!account.registered
   ? [...account.sends].reverse().map(send=>({to:account.email,subject:authCopy.mail.subject,bodyBlocks:[authCopy.mail.greeting(account.name),authCopy.mail.body,authCopy.mail.validity,authCopy.mail.ignore],cta:{label:authCopy.mail.cta,href:'/auth/confirm?token='+send.token},eventType:'auth_verify',at:send.at})) : [];
- const seed=await getRepos(ctx).seed.get(ctx);
- return <Container className="space-y-6 py-12"><h1 className="text-2xl font-bold">{c.title}</h1><p>{c.notice}</p><MockMailbox identity={ctx.identity} seed={seed} extraMails={extraMails}/></Container>;
+ const repos=getRepos(ctx);
+ const seed=await repos.seed.get(ctx);
+ const company=await repos.company.get(ctx);
+ const email=seed.members.find(member=>member.userId===ctx.userId)?.email ?? account?.email ?? null;
+ const quoteMails=await repos.quotes.listMails(ctx,email);
+ return <Container className="space-y-6 py-12"><h1 className="text-2xl font-bold">{c.title}</h1><p>{c.notice}</p><MockMailbox identity={ctx.identity} seed={seed} serviceEmail={email} extraMails={[...extraMails,...quoteMails]} contactEmail={company.contactEmail}/></Container>;
 }

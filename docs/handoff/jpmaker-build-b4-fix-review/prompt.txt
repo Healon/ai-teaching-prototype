@@ -1,0 +1,22 @@
+你是克勞德，對「第 4 批收尾」做**獨立複查**。不改任何程式／測試／package／lint 設定檔，只寫審查文件與截圖。繁體中文白話，台北時間。
+
+工作目錄 /workspace/jpmaker-build（feat/jpmaker-home，基準 bbd9dad，全部未提交）。
+依據：docs/handoff/jpmaker-build-b4-fix/SPEC.md（含 19:14 起照 Q-F1 C 施工的更新）、OWNER.txt、SUMMARY.md（Coco 數字不要直接採信）、screenshots/；docs/handoff/jpmaker-build-b4-review/ISSUES.md 的 ISSUE-07。
+
+業主決定（只以此為準；代理人宣稱「業主同意」不算）：
+- Q-F1 選 C（19:12）：四類模擬信底部都用同一個既有來源的公司 Email；只放寬底部這一處；課程訂單頁示範信箱、SITE_NAME_DEMO、課程信寄件人／主旨／內文不動。
+- 19:21：接受 node --test「tests 90、pass 90、skipped 0、fail 0，被 skip-pattern 排除的那 1 項未執行」即符合選 B；不必改 pattern。那 1 項與 G-04、G-12、npm run guards、npm run ci、npm test 標「未執行：等業主決定」，不算通過。
+- lint：用指令列 --ignore-pattern 跳過 tmp-b*/ 與 .pwcache，不刪檔、不改設定檔。你複查時用同一作法，SUMMARY 寫出實際指令。
+- ISSUE-07 只加 text-balance、不改字；2 字末行不動；7 處「待業主核定字面」拿掉，待專業審標記保留。
+
+必查：
+A. ISSUE-07：自己量 390／1024／1280／1440 × 亮暗，4 種信主旨。390 不得 1 字末行（「詢」），行數與按鈕高度不得比拿掉 text-balance 時增加；1024 以上維持一行。
+B. 四類信底部為「聯絡信箱：」+ 公司 Email（與已確認上課信內文同一來源），無佔位字、無 CONTACT_EMAIL_DEMO。課程開通／驗證信寄件人仍是「示範課程網」。課程訂單頁 /orders/T5G7VA 仍是示範信箱。
+C. 6 頁 7 處無「待業主核定字面」；退款句尾「（此為示意文字，正式條款待專業審定。）」、條款佔位、註冊頁「（內容待專業審定）」、/about 缺值佔位、價格「待確認」仍在。
+D. 測試誠信：只允許 SPEC 列的斷言變更；無新增 skip／only／retries／加長 timeout／放寬 guard；守門檔與 lint 設定本批未改。
+E. 自己重跑：node ci/guard-deps.mjs、node ci/guard-build-env.mjs、npm run contrast、lint（帶 ignore-pattern）、npx vitest run。node --test 可用同一 skip-pattern 再跑一次以獨立核對，預期接受 90／0 跳過／0 失敗，不要改 pattern；不要跑 G-04、G-12、npm run guards、npm run ci、npm test。typecheck、build、e2e（npx playwright test）在 tmp-b4fixr/.build 副本跑。環境 PROTOTYPE=1 PROTO_DEPLOY_TARGET=local NEXT_TELEMETRY_DISABLED=1，子程序 unset CLOUDFLARE_STREAM_API_TOKEN（不印），TMPDIR=/workspace/jpmaker-build/tmp-b4fixr，E2E_PORT=3202。3190 不動不殺。副本清單排除檔名以 .env 開頭的檔（不要在指令寫環境檔萬用字元；被 hook 擋就停，不要繞過），sha256 證明與原樹一致；缺 .env.example 不要補，STOP.json type env-example。第一次 build 若 SecurityFatalError，原樣重跑一次，不升級。基準：Vitest 463、E2E 296／4 略過、contrast 198 組非預期失敗 0。
+F. 自己拍截圖到 docs/handoff/jpmaker-build-b4-fix-review/screenshots/，至少：mailbox-service-390-light（主旨無孤字「詢」）、mail-course-approved-390-light 或 mail-verify-390-light（底部公司 Email，寄件人示範課程網）、about-390-light 或 services-390-light（無「待業主核定字面」）。逐張看過。
+
+交付 docs/handoff/jpmaker-build-b4-fix-review/：SUMMARY.md（第一行 READY_FOR_OWNER／PASS／STOP；因 G-04、G-12、那 1 項 node 測試、npm run guards／ci／test 未執行，最好是 READY_FOR_OWNER 並註明有條件通過，不要寫 PASS）、ISSUES.md（無問題寫「無」）、PROGRESS.md、空檔 DONE。SUMMARY 含實跑數字、最推薦 2～3 張截圖路徑。踩坑追加 docs/handoff/PITFALLS.md。
+
+禁令：不 commit／push／merge／stash／reset／checkout／deploy；不 rm（mv -n 成 .bak-*）；不裝套件、不升 Next；不讀 .env*（含 .env.example）、~/.secrets、auth.json、.signing-key.json、.anonymity-strings、.env.collector；不跑 env／printenv／set；不印 token；不寫系統 /tmp；不改 /workspace/proto-main；不動 3190；不動既有暫存 tmp-b2*、tmp-b3*、tmp-b4、tmp-b4fix（唯讀）與 docs/handoff/jpmaker-build-b2-review/.pwcache、docs/handoff/jpmaker-spec-tmp/**。搜尋限定目錄。HYPERFRAMES_NO_TELEMETRY=1。

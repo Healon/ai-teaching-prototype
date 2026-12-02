@@ -1,0 +1,20 @@
+你是克勞德。任務：只寫「第 3 批（服務訂單流程）」要用的暫行文字稿，給 Coco 施工用。不改程式、不 commit、不 push、不部署、不刪檔（不准 rm）。時間用台北時間，文件繁體中文白話。做完停下。
+
+工作目錄：/workspace/jpmaker-build（分支 feat/jpmaker-home，基準 bbd9dad，第 1、2 批未提交改動在其中）。
+規格：docs/spec-jpmaker-content.md v0.5 第 6 節（服務訂單流程）、5.3 的 #how、第 7 節、9.1、9.3、12 節「服務訂單」「匯款」。第 1、2 批已核定字面在 docs/handoff/jpmaker-build-b1/DRAFTS.md 與 docs/handoff/jpmaker-build-b2/DRAFTS.md，不要改，也不要和它們衝突。
+
+要做：
+1. 先唯讀看現有程式怎麼處理訂單與結帳（lib/data/types.ts 的 OrderDTO、lib/rules/、app/(public)/checkout、app/(public)/orders/[code]、components/domain 的 CheckoutForm／PurchaseSteps／HomeSteps／TransferInfo、lib/copy/index.ts 的訂單與狀態文案、MockMailbox 與 mails），弄清楚哪些文字可以複用、哪些要新寫。
+2. 寫 docs/handoff/jpmaker-build-b3/DRAFTS.md，包含：
+   - A. `#how` 標題：第 3 批後的標題與連結文字。業主要求「洽詢與付款方式」標題與已存在的付款步驟一致。給出 `#how` 的最終字面（標題、4 步說明文字〔規格 6.2 已有的直接沿用〕、主要按鈕「寫信洽詢」維持、說明框字面是否要微調——若原字面「價格待確認。請先洽詢，我們回覆報價與時段後，才會建立訂單與付款。」仍然正確就維持不改）。
+   - B. 確認報價頁 `/services/order/[quote]`：頁標題、區塊標題、欄位標籤、按鈕「確認並建立訂單」（規格已定）、失效說明「這個報價連結已失效，請重新洽詢。」（規格已定）、示意金額標示、不顯示帳號的說明。
+   - C. 管理員示範頁 `/admin/quotes`、`/admin/quotes/new`：標題、欄位標籤、狀態字（未使用／已建立訂單／已過期）、驗證錯誤文字（金額必填且大於 0 等）。
+   - D. 訂單頁服務訂單的文字：品項顯示「服務：<名稱>」、時段說明標籤、核款後狀態「已確認，等候上課」及提醒文字（不開通影片）。
+   - E. 示範信件 2 封：「報價通知」「已確認上課」的主旨與內文（示範信件，不真的寄；不寫人名、不寫真實帳號）。
+   - F. `/me`「我的學習」裡服務訂單列在「訂單」的任何必要新字。
+   - 每一項標來源（規格已有／沿用現有文案／新寫），新寫的標〔新寫〕並一句話說明用途。示意金額用明顯的示意值，**不得用舊站價目數字**，不得寫真實匯款帳號。價格一律「待確認」的頁面不得出現金額；只有示範報價與示範訂單才出現「示意金額」。
+   - 不要用「購買」「立即購買」「加入購物車」（公司頁與服務流程）。
+3. 另寫 docs/handoff/jpmaker-build-b3/CODE-NOTES.md（短）：唯讀掃到的「既有程式哪裡假設訂單一定有 courseId／一定開通影片」的檔案與行號清單，給 Coco 參考（只列，不改）。
+4. 寫 docs/handoff/jpmaker-build-b3-drafts/SUMMARY.md：第一行 READY_FOR_OWNER，內容簡短列出新寫字面數量與需要業主核定的重點。PROGRESS.md 簡短。踩坑追加 docs/handoff/PITFALLS.md（不刪舊內容）。
+
+禁令：不讀 .env*、~/.secrets、auth.json、.signing-key.json、.anonymity-strings；不跑 env／printenv／set；不寫系統 /tmp（暫存用 /workspace/jpmaker-build/tmp-b3）；不改任何程式、測試、package 檔；不 commit／push／stash／reset／checkout／merge；不安裝套件；HYPERFRAMES_NO_TELEMETRY=1。

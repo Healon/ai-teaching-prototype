@@ -6,6 +6,7 @@ import { formatCopy } from "@/lib/copy";
  */
 
 const TZ = "Asia/Taipei";
+const yearOnly = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric" });
 
 const dateTimeParts = new Intl.DateTimeFormat("zh-TW", {
   timeZone: TZ,
@@ -26,10 +27,11 @@ function parts(iso: string): Record<string, string> {
 }
 
 /** 2026/10/10（六）21:30；withSeconds 時為 21:30:00。 */
-export function formatTaipeiDateTime(iso: string, opts: { withSeconds?: boolean } = {}): string {
+export function formatTaipeiDateTime(iso: string, opts: { withSeconds?: boolean; withWeekday?: boolean } = {}): string {
   const p = parts(iso);
   const time = opts.withSeconds ? `${p.hour}:${p.minute}:${p.second}` : `${p.hour}:${p.minute}`;
-  return `${p.year}/${p.month}/${p.day}（${p.weekday}）${time}`;
+  const separator = opts.withWeekday === false ? " " : `（${p.weekday}）`;
+  return `${p.year}/${p.month}/${p.day}${separator}${time}`;
 }
 
 /** NT$ 2,400（整數元）。 */
@@ -40,6 +42,9 @@ export function formatNtd(amount: number): string {
 export function formatTaipeiDate(iso: string): string {
   const p = parts(iso);
   return `${p.year}/${p.month}/${p.day}（${p.weekday}）`;
+}
+export function formatTaipeiYear(iso: string): string {
+  return yearOnly.format(new Date(iso));
 }
 export function formatDeadline(iso: string): string {
   return formatTaipeiDateTime(iso, { withSeconds: true });

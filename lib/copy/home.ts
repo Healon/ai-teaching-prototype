@@ -1,6 +1,6 @@
-// 首頁文案（docs/plan/HOME_plan.md）。null = 待業主提供，畫面顯示 PlaceholderTag，不得填任何數字、名稱或經歷。
+// 首頁文案（docs/plan/HOME_plan.md），公司原文由 company repo 提供。
 // 金流字樣、退款／退費說明、人名、單位名、外部網址、emoji 都不得出現在本檔（tests/unit/home-content.test.ts）。
-import type { InstructorSlot } from "@/lib/data/types";
+// 第 1 批新增字面待業主核定（docs/handoff/jpmaker-build-b1/DRAFTS.md A 節）。
 
 export interface HomeCopy {
   metaTitle: string;
@@ -17,7 +17,8 @@ export interface HomeCopy {
   courses: { title: string; lead: string; format: string; more: string };
   outcomes: { title: string; lead: string; outlineLink: string };
   steps: { title: string; label: string; afterNote: string };
-  instructors: { title: string; badge: string; note: string; bios: Record<InstructorSlot, string | null> };
+  instructors: { title: string; badge: string; note: string };
+  about: { title: (shortName: string) => string; companyLink: string; servicesLink: string };
   faq: { title: string; items: Array<{ q: string; a: string }> };
   contact: { title: string; lead: string; primaryCta: string; secondaryCta: string };
   info: { label: string };
@@ -63,8 +64,12 @@ export const homeCopy: HomeCopy = {
   instructors: {
     title: "講師",
     badge: "示意內容",
-    note: "講師預設匿名，不放姓名、照片與任職單位；介紹只寫教學年資、專長與經歷類別。",
-    bios: { A: null, B: null },
+    note: "兩位講師的姓名與經歷為真實資料；本站示範課程的課名、大綱與價格為示意內容，不代表兩位老師目前開設這些課程。",
+  },
+  about: {
+    title: (shortName) => `關於${shortName}`,
+    companyLink: "認識我們",
+    servicesLink: "看服務項目",
   },
   faq: {
     title: "常見問題",
@@ -91,7 +96,7 @@ export const homeCopy: HomeCopy = {
       },
       {
         q: "是線上課還是實體課？",
-        a: "目前提供的是線上影片課程。開通後在「我的學習」觀看，不需要到現場。",
+        a: "目前提供的是線上影片課程。開通後在「我的學習」觀看，不需要到現場。實體的單人教練班與諮詢服務，請看『服務項目』頁。",
       },
       {
         q: "課程費用是多少？",

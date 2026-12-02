@@ -6,6 +6,7 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { PROTO_NOW_COOKIE, resolveProtoNow } from "@/lib/clock";
+import { parseServiceSession, SERVICE_SESSION_COOKIE, serviceSessionCookieOptions } from "@/lib/service-session";
 import type { ProtoIdentity, RequestCtx } from "@/lib/data/types";
 import { isAdminIdentity, isMemberIdentity, parseIdentity, PROTO_IDENTITY_COOKIE, userIdFor } from "@/lib/identity";
 
@@ -18,7 +19,19 @@ export async function getIdentity(): Promise<ProtoIdentity> {
 export async function getRequestCtx(): Promise<RequestCtx & { identity: ProtoIdentity }> {
   const jar = await cookies();
   const identity = parseIdentity(jar.get(PROTO_IDENTITY_COOKIE)?.value);
-  return { identity, userId: userIdFor(identity), now: resolveProtoNow(jar.get(PROTO_NOW_COOKIE)?.value) };
+  return {
+    identity, userId: userIdFor(identity), now: resolveProtoNow(jar.get(PROTO_NOW_COOKIE)?.value),
+    serviceSessionId: parseServiceSession(jar.get(SERVICE_SESSION_COOKIE)?.value),
+  };
+}
+
+/** 服務報價與建單動作使用同一份瀏覽器識別。Server Action 才能寫 cookie。 */
+export async function getServiceMutationCtx() {
+  const ctx = await getRequestCtx();
+  if (ctx.serviceSessionId) return ctx;
+  const serviceSessionId = crypto.randomUUID();
+  (await cookies()).set(SERVICE_SESSION_COOKIE, serviceSessionId, serviceSessionCookieOptions);
+  return { ...ctx, serviceSessionId };
 }
 
 /** 會員區：未登入（訪客或管理員以外的非會員）導 /login?next=。 */

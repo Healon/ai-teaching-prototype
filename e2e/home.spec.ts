@@ -1,7 +1,8 @@
-// 首頁（docs/plan/HOME_plan.md §8）：區塊順序、CTA、匿名、375 首屏、底部固定行動列。
+// 首頁：區塊順序、CTA、公司與師資、375 首屏、底部固定行動列。
 // noindex、無對外請求、色帶、匿名 DOM、axe 由既有 spec 以 SHELL_PAGES／a11y pages 涵蓋 "/"。
 import { expect, test, type Page } from "@playwright/test";
-import { CONTACT_EMAIL_DEMO, courseCopy, instructorPlaceholders, PLACEHOLDER_TEXT } from "../lib/copy";
+import { companyContent } from "../fixtures/company";
+import { courseCopy, instructorCardCopy, organizerCopy, PLACEHOLDER_TEXT, siteCopy } from "../lib/copy";
 import { homeCopy } from "../lib/copy/home";
 
 const ORDER = [
@@ -11,6 +12,7 @@ const ORDER = [
   "home-outcomes",
   "home-steps",
   "home-instructors",
+  "home-about",
   "home-faq",
   "home-contact",
   "home-info",
@@ -29,7 +31,7 @@ test("首頁：區塊順序、只有一個 h1、標題、不橫向捲動", async
   expect(ids).toEqual(ORDER);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(homeCopy.hero.title);
-  await expect(page).toHaveTitle(/首頁｜.*（原型）/);
+  await expect(page).toHaveTitle(`首頁｜${companyContent.shortName}（原型）`);
   await noHorizontalScroll(page);
 });
 
@@ -62,17 +64,37 @@ test("首頁：適合誰、課程主打、學完帶走什麼", async ({ page }) 
   await expect(page.getByTestId("outcome-outline").first()).toHaveAttribute("href", "/courses/academic-teaching-agent#outline");
 });
 
-test("首頁：匿名講師、沒有圖片與影片、沒有合作單位或回饋區", async ({ page }) => {
+test("首頁：兩位講師只有一張照片，沒有影片、合作單位或回饋區", async ({ page }) => {
   await page.goto("/");
-  const instructors = page.getByTestId("home-instructors").getByTestId("instructor-card");
+  const section = page.getByTestId("home-instructors");
+  const instructors = section.getByTestId("instructor-card");
   await expect(instructors).toHaveCount(2);
-  await expect(instructors.nth(0)).toContainText(instructorPlaceholders.A);
-  await expect(instructors.nth(1)).toContainText(instructorPlaceholders.B);
-  for (let i = 0; i < 2; i++) await expect(instructors.nth(i)).toContainText(PLACEHOLDER_TEXT);
-  await expect(page.locator("main img")).toHaveCount(0);
+  const slugs = [companyContent.instructorSlots.A, companyContent.instructorSlots.B] as const;
+  for (const [index, slug] of slugs.entries()) {
+    const card = instructors.nth(index);
+    const teacher = companyContent.teachers[slug];
+    await expect(card).toContainText(teacher.name);
+    await expect(card).toContainText(teacher.title);
+    await expect(card).toContainText(teacher.summary);
+    await expect(card.getByRole("link", { name: instructorCardCopy.profile })).toHaveAttribute("href", `/about#${slug}`);
+  }
+  await expect(instructors.nth(0).getByRole("img", { name: companyContent.teachers[slugs[0]].name })).toBeVisible();
+  await expect(instructors.nth(1).getByTestId("instructor-icon")).toBeVisible();
+  await expect(section.getByText(homeCopy.instructors.badge, { exact: true })).toBeVisible();
+  await expect(section.getByText(homeCopy.instructors.note)).toBeVisible();
+  await expect(page.locator("main img")).toHaveCount(1);
   await expect(page.locator("main video, main iframe, main embed, main object")).toHaveCount(0);
   await expect(page.getByTestId("home-proof")).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText("合作單位");
+});
+
+test("首頁：關於導引顯示完整原文與兩個文字連結", async ({ page }) => {
+  await page.goto("/");
+  const about = page.getByTestId("home-about");
+  await expect(about.getByRole("heading", { level: 2 })).toHaveText(homeCopy.about.title(companyContent.shortName));
+  await expect(about.locator("p")).toHaveText(companyContent.teamIntro);
+  await expect(about.getByRole("link", { name: homeCopy.about.companyLink })).toHaveAttribute("href", "/about");
+  await expect(about.getByRole("link", { name: homeCopy.about.servicesLink })).toHaveAttribute("href", "/services");
 });
 
 test("首頁：課程怎麼進行 4 步驟與常見問題 8 題（無退款）", async ({ page }) => {
@@ -92,8 +114,19 @@ test("首頁：洽詢按鈕捲到最後行動呼籲，有報名、來信與聯�
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.getByTestId("home-contact")).toBeInViewport();
   await expect(page.getByTestId("contact-enroll")).toHaveAttribute("href", "/courses");
-  await expect(page.getByTestId("contact-mail")).toHaveAttribute("href", `mailto:${CONTACT_EMAIL_DEMO}`);
-  await expect(page.getByTestId("home-info").getByTestId("organizer-info")).toBeVisible();
+  const emailHref = `mailto:${companyContent.contactEmail}`;
+  await expect(page.getByTestId("contact-mail")).toHaveAttribute("href", emailHref);
+  const organizer = page.getByTestId("home-info").getByTestId("organizer-info");
+  await expect(organizer).toBeVisible();
+  await expect(organizer).toContainText(companyContent.name);
+  await expect(organizer).toContainText(companyContent.address);
+  await expect(organizer.getByRole("link", { name: companyContent.contactEmail })).toHaveAttribute("href", emailHref);
+  for (const label of [organizerCopy.hours, organizerCopy.taxId, organizerCopy.phone]) {
+    await expect(organizer.locator(`dt:text-is("${label}") + dd`).getByTestId("placeholder-tag")).toBeVisible();
+  }
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toContainText(siteCopy.footerNote);
+  await expect(footer.getByRole("link", { name: companyContent.contactEmail })).toHaveAttribute("href", emailHref);
 });
 
 // 375×667 設計基準寬度：用 test.use 寫死，不新增 project、不改 playwright.config.ts（HOME_plan §9.2）。

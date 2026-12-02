@@ -60,20 +60,24 @@ test("E-P1-24、28 結帳區塊與訪客購買人", async ({ page }) => {
 });
 
 test("E-P1-25 發票選填與統編格式驗證", async ({ page }) => {
+  // 與訂單頁供報讀的示範帳號區隔，才能獨立驗證送出的統編沒有顯示。
+  const taxId = "98765432";
   await open(page); await valid(page);
   await expect(page.getByTestId("tax-id")).toBeHidden();
   await page.getByTestId("invoice-toggle").click();
   await page.getByTestId("tax-id").fill("123");
   await page.getByTestId("create-order").click();
   await expect(page.getByTestId("tax-id-error")).toHaveText("統一編號須為 8 位數字。");
-  await page.getByTestId("tax-id").fill("12345678");
+  await page.getByTestId("tax-id").fill(taxId);
   await expect(page.getByTestId("tax-id-error")).toHaveCount(0);
   await page.getByTestId("create-order").click();
   await expect(page.getByTestId("invoice-title-error")).toHaveText("填寫統一編號時，請一併填寫發票抬頭。");
   await page.getByTestId("invoice-title").fill("示範單位");
   await page.getByTestId("create-order").click();
   await expect(page).toHaveURL("/orders/K7Q2M9");
-  expect(await page.locator("main").innerText()).not.toMatch(/12345678|示範單位|0912|手機|同意/);
+  const orderText = await page.locator("main").innerText();
+  expect(orderText).not.toContain(taxId);
+  expect(orderText).not.toMatch(/示範單位|0912|手機|同意/);
 });
 
 test("E-P1-26 空發票可建立；訂單連 FAQ、保留後五碼回報", async ({ page }) => {

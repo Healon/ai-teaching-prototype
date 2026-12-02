@@ -3,6 +3,7 @@ import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { CopyButton } from './CopyButton';
 import { orderCopy } from '@/lib/copy';
+import { serviceOrderCopy as service } from '@/lib/copy/service-order';
 import { addDaysIso } from '@/lib/clock';
 import { formatExpiry, formatShortCode, formatTaipeiDateTime } from '@/lib/format';
 import type { OrderDTO } from '@/lib/data/types';
@@ -26,16 +27,20 @@ const views = {
 export function OrderStatusView({ view, order, memberNote, approvedAt, now, contactEmail, rebuyHref }: { view: OrderView; order: OrderDTO; memberNote: string | null; approvedAt: string | null; now: string; contactEmail: string; rebuyHref: string }) {
   const { tone, Icon, badge } = views[view], c = orderCopy.status;
   return <div data-testid="order-status" data-view={view} className={`mb-6 rounded-lg p-5 ${tones[tone]}`}>
-    <p className="mb-2"><Badge tone={tone} icon={<Icon aria-hidden size={16}/>}>{badge}</Badge></p>
+    <p className="mb-2"><Badge tone={tone} icon={<Icon aria-hidden size={16}/>}>{view === 'approved' && order.kind === 'service' ? service.confirmed : badge}</Badge></p>
     {view === 'pending_payment' && <p>{c.pending.before}<strong data-testid="order-deadline">{formatTaipeiDateTime(order.paymentDeadlineAt, { withSeconds: true })}</strong>{c.pending.after}</p>}
     {view === 'submitted' && <p>{c.submitted.body}</p>}
     {view === 'submitted_bank_proof' && <p>{c.bankProof.body}</p>}
     {view === 'needs_correction' && <><p>{c.correction.lead}</p>{memberNote !== null && <p data-testid="order-member-note">「{memberNote}」</p>}<p>{c.correction.body}</p></>}
     {view === 'needs_supplement' && <><p>{c.supplement.body(memberNote ?? '', contactEmail, formatShortCode(order.shortCode))}</p><div className="my-3 flex flex-wrap gap-3"><a data-testid="supplement-mailto" className={buttonClasses('primary')} href={`mailto:${contactEmail}?subject=${encodeURIComponent(orderCopy.supplementSubject(formatShortCode(order.shortCode)))}`}>{c.supplement.mailto}</a><CopyButton value={contactEmail} label={c.supplement.copyEmail} testId="copy-contact-email"/><CopyButton value={formatShortCode(order.shortCode)} label={c.supplement.copyCode} testId="copy-order-code"/></div><p data-testid="supplement-sent-hint">{c.supplement.sentHint}</p></>}
-    {view === 'approved' && <><p>{c.approved.body(formatExpiry({ endsAt: order.durationDaysSnapshot === null ? null : addDaysIso(approvedAt ?? order.createdAt, order.durationDaysSnapshot), now }))}</p><ButtonLink href="/me" data-testid="order-start-learning">{c.approved.cta}</ButtonLink></>}
+    {view === 'approved' && (order.kind === 'service' ? <>
+      <p>{service.confirmedBody(order.scheduleNote)}</p>
+      <p className="mt-2">{service.noVideos}</p>
+      <p>{service.reschedule(contactEmail)}</p>
+    </> : <><p>{c.approved.body(formatExpiry({ endsAt: order.durationDaysSnapshot === null ? null : addDaysIso(approvedAt ?? order.createdAt, order.durationDaysSnapshot), now }))}</p><ButtonLink href="/me" data-testid="order-start-learning">{c.approved.cta}</ButtonLink></>)}
     {view === 'expired' && <p>{c.expired.body(formatTaipeiDateTime(order.paymentDeadlineAt, { withSeconds: true }), contactEmail)}</p>}
     {view === 'cancelled' && <p>{c.cancelled.body(contactEmail)}</p>}
-    {(view === 'expired' || view === 'cancelled') && <ButtonLink href={rebuyHref} data-testid="order-rebuy">{orderCopy.rebuy}</ButtonLink>}
-    {view === 'refund_revoked' && <p>{c.revoked.body}</p>}
+    {(view === 'expired' || view === 'cancelled') && <ButtonLink href={rebuyHref} data-testid="order-rebuy">{order.kind === 'service' ? service.inquireAgain : orderCopy.rebuy}</ButtonLink>}
+    {view === 'refund_revoked' && <p>{order.kind === 'service' ? service.revoked : c.revoked.body}</p>}
   </div>;
 }

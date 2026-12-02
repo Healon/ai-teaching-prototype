@@ -2,8 +2,9 @@
  * Repo 介面（工作計畫 §4.2）：每個方法帶 ctx；方法簽名與技計 Server Action 對齊，
  * 讓正式版改寫限縮在容器層。PM0 只定義公開目錄；會員狀態類 repo 於 PM2～PM5 擴充。
  */
+import type { ServiceQuoteInput, ServiceQuoteResult } from "@/lib/rules/service-order";
 import type { CheckoutInput } from "@/lib/rules/checkout";
-import type { BundleDTO, OrderDetailDTO, OrganizerInfoDTO, CourseDTO, LessonDTO, OrderDTO, PaymentInfoDTO, PaymentMethodDTO, RequestCtx, SeedBundle } from "./types";
+import type { BundleDTO, CompanyContentDTO, OrderDetailDTO, OrganizerInfoDTO, CourseDTO, LessonDTO, OrderDTO, PaymentInfoDTO, PaymentMethodDTO, RequestCtx, SeedBundle, MockMailDTO, ServiceOrderDTO, ServiceQuoteDTO } from "./types";
 
 export interface CatalogRepo {
   listCourses(ctx: RequestCtx): Promise<CourseDTO[]>;
@@ -20,7 +21,16 @@ export interface CatalogRepo {
 export interface OrdersRepo {
   getOrderDetailByCode(ctx: RequestCtx, shortCode: string): Promise<OrderDetailDTO | null>;
   createDemoOrder(ctx: RequestCtx, courseId: string, input: CheckoutInput): Promise<OrderDTO | null>;
+  createServiceOrder(ctx: RequestCtx, quoteCode: string, input: CheckoutInput): Promise<ServiceOrderDTO | null>;
   getDemoOrderByCode(ctx: RequestCtx, shortCode: string): Promise<OrderDTO | null>;
+}
+
+export interface ServiceQuotesRepo {
+  getByCode(ctx: RequestCtx, code: string): Promise<ServiceQuoteDTO | null>;
+  list(ctx: RequestCtx): Promise<ServiceQuoteDTO[]>;
+  create(ctx: RequestCtx, input: ServiceQuoteInput): Promise<ServiceQuoteResult>;
+  listMails(ctx: RequestCtx, email: string | null): Promise<MockMailDTO[]>;
+  reset(ctx: RequestCtx): Promise<void>;
 }
 
 export interface SettingsRepo {
@@ -33,6 +43,8 @@ export interface SettingsRepo {
 export interface Repos {
   seed: { get(ctx: RequestCtx): Promise<SeedBundle> };
   catalog: CatalogRepo;
+  company: { get(ctx: RequestCtx): Promise<CompanyContentDTO> };
   orders: OrdersRepo;
+  quotes: ServiceQuotesRepo;
   settings: SettingsRepo;
 }

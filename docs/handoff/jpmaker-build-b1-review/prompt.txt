@@ -1,0 +1,46 @@
+你是克勞德。任務：審查 Coco 剛完成的仁品創課第 1 批實作，對照規格跑測試、補首頁桌機／手機截圖，寫審查結論。不要開始第 2～4 批。不改 /workspace/proto-main。不 commit、不 push、不部署。時間用台北時間。文件繁體中文。
+
+════════════════════════════════
+背景
+════════════════════════════════
+- 施工樹：/workspace/jpmaker-build，分支 feat/jpmaker-home，基準仍應是 bbd9dad（請先確認 git log 沒有新 commit）。
+- 規格：docs/spec-jpmaker-content.md v0.5，批 1 範圍：第 1 節、2.3、5.4、5.6、5.7、第 7 節示範帳號版面、9.3。
+- 暫行字面正本：docs/handoff/jpmaker-build-b1/DRAFTS.md（必須逐字核對畫面與 copy）。
+- Coco 交接：docs/handoff/jpmaker-build-b1/SUMMARY.md（第一行是 STOP:Next.js SecurityFatalError）。
+- 舊站原文只核對 /workspace/jpmaker-inventory/pages/。
+
+Coco 自稱：單元測試與 guards 通過；e2e 252 過、4 略過；完整 CI 因 Next.js 16.4.3 建置時 SecurityFatalError 以 exit 1 結束；未升套件；未做 /about、/services 頁；示範帳號未改；G-12 只做結構檢查、沒讀禁用字串檔。
+
+════════════════════════════════
+要做
+════════════════════════════════
+1. 對照規格與 DRAFTS，審查 diff（相對 bbd9dad）。逐項確認：
+   - 首頁補強（講師真名、關於塊、FAQ 第 6 題末句、頁首 Logo／導覽 7 項、色帶、頁尾、主辦單位、分頁標題）
+   - 課程頁講師卡與示範提醒
+   - TransferInfo 核對／防詐騙；戶名與帳號仍是示範值；沒有真實匯款帳號號碼進入 repo
+   - G1～G6 暫行作法（QR 不上頁；熊忠磊圖示；待補 PlaceholderTag；錯字用原文＋資料檔註記；Logo 400×89）
+   - 9.3 規則與測試；AGENTS.md 規則 3 是否逐字用 DRAFTS B
+   - 沒有實作 /about、/services 頁本體，也沒做服務訂單流程
+   - hero 等應維持的區塊沒被改文案
+   - teacher1* 圖未使用
+2. 本機重跑做得完的測試：至少 `npm test`（或 vitest）與 `E2E_PORT=3190 npm run e2e`（若已有建置可沿用，不要為了完整 CI 去升 Next.js）。記錄指令、筆數、失敗項。
+3. 調查 SecurityFatalError：這是不是基準 bbd9dad／鎖定檔原本就會在 `next build` 出現的 Next.js 安全檢查（與本批改動無關）？不要執行 `next upgrade`、不要改 package.json 或 lockfile。結論寫進 SUMMARY。
+4. 補截圖到 docs/handoff/jpmaker-build-b1-review/screenshots/（以及必要時複製到 b1/screenshots）：至少首頁完整頁 1440 與 375（或 390）的淺色，最好深色也有。現有 b1/screenshots 只有 390 首頁與 1440 頁首局部，桌機完整首頁不足。
+5. 若發現規格偏差或測試失敗：把問題寫進 docs/handoff/jpmaker-build-b1-review/ISSUES.md，每題具體到檔案與期望；**本輪先不要自己改程式**（除非是審查文件／截圖）。父代理會決定要不要再派 Coco（最多 3 輪）。若沒有必須修的偏差，不要開無謂的 ISSUES。
+6. G7：不准讀 .anonymity-strings、.env*、~/.secrets、auth.json、GitHub secret。不跑 env／printenv／set。若測試因禁用清單失敗，STOP 並報告，不要打開那些檔。
+
+════════════════════════════════
+禁令
+════════════════════════════════
+不 git commit／push／stash／reset／checkout／merge。不刪檔（不准 rm；備份用 .bak-* 或 mv -n）。不安裝新套件、不升級 Next.js、不部署。不寫 /tmp（暫存用 docs/handoff/jpmaker-spec-tmp/b1-review/）。HYPERFRAMES_NO_TELEMETRY=1。不改 proto-main。
+
+════════════════════════════════
+要交的檔
+════════════════════════════════
+- docs/handoff/jpmaker-build-b1-review/SUMMARY.md
+  第一行 READY_FOR_OWNER、PASS 或 STOP:原因。
+  必須包含：審查結論（通過／有偏差）；改動對照規格的重點；你重跑的測試結果；截圖路徑；SecurityFatalError 是否原有問題；待業主核定的〔新寫〕字面（可引用 DRAFTS）；若有 ISSUES；確認沒有 commit／push、沒有做第 2～4 批。
+- PROGRESS.md、PITFALLS.md（審查過程的踩坑）；必要時 ISSUES.md
+- 追加（不刪舊內容）docs/handoff/PITFALLS.md
+
+做完停下。

@@ -15,7 +15,6 @@ import { getRequestCtx } from "@/lib/auth-proto";
 import { courseCopy } from "@/lib/copy";
 import { getRepos } from "@/lib/data/get-repos";
 import { formatNtd } from "@/lib/format";
-import { instructorLabel } from "@/lib/instructor";
 import Link from "next/link";
 
 type Params = Promise<{ slug: string }>;
@@ -34,6 +33,7 @@ export default async function CourseIntroPage({ params }: { params: Params }) {
   const course = await repos.catalog.getCourseBySlug(ctx, slug);
   if (!course) notFound();
   const lessons = await repos.catalog.listLessons(ctx, course.id);
+  const company = await repos.company.get(ctx);
   const has = (f: (typeof course.placeholderFields)[number]) => course.placeholderFields.includes(f);
 
   const byId = new Map(lessons.map((l) => [l.id, l]));
@@ -197,12 +197,14 @@ export default async function CourseIntroPage({ params }: { params: Params }) {
             <SectionTitle id="instructors-title">講師</SectionTitle>
             <p className="mb-4 flex flex-wrap items-center gap-2">
               <Badge tone="warning">示意內容</Badge>
-              <span className="text-sm text-fg-muted">講師資料為示範，預設匿名；不含照片、職稱與單位。</span>
+              <span className="text-sm text-fg-muted">{courseCopy.instructorNote}</span>
             </p>
             <ul className="flex flex-col gap-3" data-testid="instructors">
-              {course.instructors.map((slot) => (
-                <InstructorCard key={slot} name={instructorLabel(slot)} bio={null} />
-              ))}
+              {course.instructors.map((slot) => {
+                const slug = company.instructorSlots[slot];
+                const { name, title, summary, photo } = company.teachers[slug];
+                return <InstructorCard key={slot} name={name} title={title} bio={summary} photo={photo} href={`/about#${slug}`} />;
+              })}
             </ul>
           </section>
 

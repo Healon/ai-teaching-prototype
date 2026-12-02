@@ -1,0 +1,43 @@
+你是克勞德。任務：審查 Coco 剛完成的仁品創課第 2 批（含 ISSUE-01 色帶斷行修復，以及新頁 /about、/services）。對照規格跑測試、確認或補截圖，寫審查結論。不要開始第 3～4 批。不改 /workspace/proto-main。不 commit、不 push、不部署。時間用台北時間。文件繁體中文。
+
+════════════════════════════════
+背景
+════════════════════════════════
+- 施工樹：/workspace/jpmaker-build，分支 feat/jpmaker-home，基準仍應是 bbd9dad（請先確認沒有新 commit）。第 1 批未提交改動應仍在。
+- 規格：docs/spec-jpmaker-content.md v0.5，第 5.0～5.3、5.5、相關資料欄位與驗收。
+- 暫行字面：docs/handoff/jpmaker-build-b2/DRAFTS.md（必須逐字核對）。業主已核定第 1 批字面，不要改 b1/DRAFTS.md。
+- ISSUE-01：docs/handoff/jpmaker-build-b1-review/ISSUES.md（只改樣式，不改文案）。
+- Coco 交接：docs/handoff/jpmaker-build-b2/SUMMARY.md（第一行 READY_FOR_OWNER）。自稱：ISSUE-01 已修；兩頁已做；Q19 已刪「將以線上購物服務」；#how 只做洽詢、沒有 ServiceSteps／報價／下單；E2E 270 通過、4 略過；完整 CI 在 3191 exit 0（建置第一次 SecurityFatalError，重跑通過）；12 張截圖已在 b2/screenshots。
+- 舊站原文核對 /workspace/jpmaker-inventory/pages/。
+
+本批**不應**包含：服務訂單流程（ServiceSteps 四步付款、/services/order、報價、建立訂單）、真實匯款帳號、QR、合約、舊價金額／特價／「免費」、升級 Next.js。
+
+════════════════════════════════
+要做
+════════════════════════════════
+1. 對照規格與 DRAFTS-b2 審查 diff。逐項確認：
+   - ISSUE-01：1024／1440 淺深，「示範身分」「模擬時間」不從字中間斷行；375／390 不水平捲動；文案與 G-08 未改。
+   - /about：h1、跳轉列、創辦人故事照片裁切（3:4／4:5）、引言 text-xl、第二段已刪「將以線上購物服務」、師資露出／收合、聯絡 Email、「寫信給我們」、上課地點、登記地址（標籤與原文）、待補三欄、地圖按鈕（另開新視窗、只用上課地點）、底部 CTA；不放 QR、帳號、合約。
+   - /services：四類內容、價格皆「待確認」、mailto 主旨、說明框字面、#how 只有洽詢（無訂單流程實作）；Q20 不放「可以使用電話」；Q21 不放流程圖等清單外內容。
+   - 沒有購買／立即購買／加入購物車；沒有真實帳號號碼；package.json／lockfile 未升套件。
+   - 第 1 批首頁改動沒有被回退。
+2. 本機重跑：lint、typecheck、npm run guards、vitest（或 npm test）、E2E。若 next build 第一次 SecurityFatalError，不要升級、不要跑 next upgrade，稍後重跑建置再跑 e2e。暫存用短路徑 /workspace/jpmaker-build/tmp-b2r，避免 Chrome socket 太長。3190／3191 若已被占用，改用其他埠，不要任意殺掉不是你開的行程。記錄指令、筆數、失敗項。
+3. 截圖放到 docs/handoff/jpmaker-build-b2-review/screenshots/：至少 /about、/services 的 1440／390 淺＋深，以及修好後的色帶 1440 淺＋深。Coco 已有一套在 b2/screenshots，請你親自再拍或核對後複製（用 cp -n，不要覆蓋 Coco 的原圖）。
+4. 若發現規格偏差或測試失敗：寫 docs/handoff/jpmaker-build-b2-review/ISSUES.md，每題具體到檔案與期望；**本輪先不要自己改程式**（審查文件與截圖除外）。父代理會決定要不要再派 Coco（最多 3 輪）。沒有必須修的偏差就不要開無謂的 ISSUES。
+5. G7：不准讀 .anonymity-strings、.env*、~/.secrets、auth.json。不跑 env／printenv／set。若因禁用清單失敗，STOP 並報告，不要打開那些檔。
+
+════════════════════════════════
+禁令
+════════════════════════════════
+不 git commit／push／stash／reset／checkout／merge。不刪檔（不准 rm；備份用 .bak-* 或 mv -n）。不安裝或升級套件、不部署。不寫系統 /tmp。HYPERFRAMES_NO_TELEMETRY=1。不改 proto-main。
+
+════════════════════════════════
+要交的檔
+════════════════════════════════
+- docs/handoff/jpmaker-build-b2-review/SUMMARY.md
+  第一行 READY_FOR_OWNER、PASS 或 STOP:原因。
+  必須包含：審查結論；改動對照規格的重點；你重跑的測試結果；截圖路徑；待業主核定的新字面；若有 ISSUES；確認沒有 commit／push、沒有做第 3～4 批。
+- PROGRESS.md、PITFALLS.md；必要時 ISSUES.md
+- 追加（不刪舊內容）docs/handoff/PITFALLS.md
+
+做完停下。

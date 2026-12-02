@@ -11,6 +11,7 @@ export type ProtoIdentity = "guest" | "m_wang" | "m_chen" | "m_chang" | "m_new" 
 export interface RequestCtx {
   userId: string | null;
   now: IsoDateTime;
+  serviceSessionId?: string;
 }
 
 export type DurationDays = 30 | 60 | 90 | null;
@@ -104,11 +105,10 @@ export type OrderStatus =
   | "cancelled"
   | "refund_revoked";
 
-export interface OrderDTO {
+interface OrderBaseDTO {
   id: string;
   shortCode: string;
   userId: string;
-  kind: "course" | "bundle";
   courseId: string | null;
   bundleId: string | null;
   amountDueSnapshot: number;
@@ -124,6 +124,32 @@ export interface OrderDTO {
   termsVersion: string | null;
   taxId?: string;
   invoiceTitle?: string;
+}
+
+export interface ServiceOrderDTO extends OrderBaseDTO {
+  kind: "service";
+  courseId: null;
+  bundleId: null;
+  durationDaysSnapshot: null;
+  serviceId: string;
+  quoteCode: string;
+  scheduleNote: string;
+  buyerEmail: string;
+}
+
+export type OrderDTO = (OrderBaseDTO & { kind: "course" | "bundle" }) | ServiceOrderDTO;
+
+export type ServiceQuoteStatus = "unused" | "used" | "expired";
+
+export interface ServiceQuoteDTO {
+  code: string;
+  serviceId: string;
+  amount: number;
+  scheduleNote: string;
+  buyerEmail: string;
+  expiresAt: IsoDateTime;
+  status: ServiceQuoteStatus;
+  orderCode: string | null;
 }
 
 export interface OrderItemDTO {
@@ -185,6 +211,7 @@ export interface LessonProgressDTO {
 
 export interface MockMailDTO {
   to: string;
+  sender?: string;
   subject: string;
   bodyBlocks: string[];
   cta: { label: string; href: string } | null;
@@ -237,6 +264,96 @@ export interface OrganizerInfoDTO {
   contactEmail: string;
   address: string | null;
   serviceHours: string | null;
+  taxId?: string | null;
+  phone?: string | null;
+}
+
+export interface CompanyImageDTO {
+  src: `/company/${string}`;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+export type TeacherSlug = "hsu" | "hsiung";
+
+export interface TeacherDTO {
+  slug: TeacherSlug;
+  slot: InstructorSlot;
+  name: string;
+  title: string;
+  summary: string;
+  photo: CompanyImageDTO | null;
+  sections: CompanySectionDTO[];
+  serviceLink: string;
+}
+
+export type CompanyLine = string | { text: string; proofread: string };
+
+export interface CompanySectionDTO {
+  heading: string;
+  lines: CompanyLine[];
+  collapsed?: boolean;
+}
+
+export interface ServiceItemDTO {
+  id: string;
+  title: string;
+  expert: { teacherSlug: TeacherSlug; title: string } | null;
+  capacity: string | null;
+  sections: CompanySectionDTO[];
+  feeLabels: string[];
+  price: null;
+  images: CompanyImageDTO[];
+}
+
+export interface ServiceCategoryDTO {
+  id: "stats" | "coaching" | "experts" | "ltc";
+  title: string;
+}
+
+export interface StatMethodDTO {
+  code: string;
+  group: string;
+  method: CompanyLine;
+  example: string;
+  price: null;
+}
+
+export interface CompanyServicesDTO {
+  stats: ServiceCategoryDTO & {
+    intro: string;
+    methods: StatMethodDTO[];
+    projectTiers: { label: string; description: CompanyLine }[];
+    projectTotal: string;
+    packageInquiry: CompanyLine;
+  };
+  coaching: ServiceCategoryDTO & {
+    commonTerms: { label: string; value: string }[];
+    items: ServiceItemDTO[];
+  };
+  experts: ServiceCategoryDTO & { items: ServiceItemDTO[] };
+  ltc: ServiceCategoryDTO & { item: ServiceItemDTO; regions: string };
+}
+
+export interface CompanyContentDTO extends OrganizerInfoDTO {
+  shortName: string;
+  address: string;
+  transit: string;
+  classroomNote: string;
+  registeredAddress: string;
+  mapUrl: string;
+  teamIntro: string;
+  founderName: string;
+  founderTitle: string;
+  founderQuote: string;
+  founderStory: [CompanyLine, CompanyLine];
+  founderPhoto: { desktop: CompanyImageDTO; mobile: CompanyImageDTO };
+  logo: CompanyImageDTO;
+  qr: { src: string | null; target: string | null; targetLabel: string | null };
+  instructorSlots: Record<InstructorSlot, TeacherSlug>;
+  teachers: Record<TeacherSlug, TeacherDTO>;
+  services: CompanyServicesDTO;
 }
 
 /** 訂單頁所需的伺服端資料（PM3）。 */

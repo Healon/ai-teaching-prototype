@@ -1,0 +1,17 @@
+你是克勞德，審查第 3 批（服務訂單流程＋ISSUE-02＋色帶孤字修正）。**不改任何程式／測試／package 檔**（只寫審查文件與截圖）。繁體中文白話，台北時間。
+
+工作目錄 /workspace/jpmaker-build（分支 feat/jpmaker-home，基準 bbd9dad，所有改動未提交）。
+依據：docs/spec-jpmaker-content.md v0.5 第 6 節、5.3 第 8 項、第 7 節、9.1、9.3、12、附錄 D；Coco 交付 docs/handoff/jpmaker-build-b3/（SUMMARY.md、DRAFTS.md、PROGRESS.md、prompt.txt）；暫行字面與 CODE-NOTES 同資料夾；docs/jpmaker-service-order-notes.md。
+
+必查：
+1. 三件事是否完成：(a) fixtures/company/services.ts alt 為「腿部結構設計(復健用)」；(b) 1024px 色帶標題無孤字「範」，1440/390 不壞，右側標籤仍不斷行；(c) 第 3 批服務訂單流程。
+2. 流程對規格：無報價碼不能建單；無效／過期／已使用報價碼不能建單；建單 → /orders/[code] 顯示示範帳號與服務品項 → 回報轉帳 → 示範管理員核款 → 狀態「已確認，等候上課」，**不開通影片、無「開始學習」、不產生 grant**；兩封示範信；時間只用 ctx.now；規則在 lib/rules、頁面不直接 import fixtures、資料層遵守 AGENTS.md。
+3. 安全／匿名：真實銀行帳號不得出現在 repo（以示範帳號 fixtures/seed/payment-info.ts 為準，確認未被改）；確認報價頁與 /services 不得出現帳號；公司頁與服務流程無「購買」「立即購買」「加入購物車」；價格只在示範報價出現「示意金額」，無舊站價目；無公司名／人名／公司 Email 外洩到不該出現處（對照 ci/anonymity.mjs 與規格第 7、9 節）。不要讀 .anonymity-strings。
+4. 測試誠信：沒有 skip／only／retries／加長 timeout／放寬 guard；e2e/company.spec.ts 的 #how 斷言改動是否合理（ol 1、form／button 0）；新測試是否真的在測行為而非自證；COMPANY_PAGES 是否納入確認報價頁；有無弱化既有測試（對 git diff bbd9dad 比對 e2e/、tests/、ci/）。
+5. 重跑（自己跑，不採信 Coco 數字）：lint、typecheck、vitest、node --test ci/__tests__、npm run guards、build、e2e。環境 PROTOTYPE=1 PROTO_DEPLOY_TARGET=local NEXT_TELEMETRY_DISABLED=1，子程序 unset CLOUDFLARE_STREAM_API_TOKEN（不要印它），TMPDIR=/workspace/jpmaker-build/tmp-b3r（短路徑），E2E_PORT=3194（3190 是別人的 next-server，不要動、不要殺）。第一次 next build 若 SecurityFatalError，直接重跑，不要升級 Next、不要動 package*.json。基準：Vitest 437→Coco 報 458、node 91、contrast 198、E2E 270/4 skipped→Coco 報 290/4 skipped。若 Coco 為了驗收把原始碼複製到 tmp-b3/.build，請在原工作樹本身也確認 build 與 e2e 的結果（可以指出兩者差異）。
+6. 逐字核對 UI 字面是否與 docs/handoff/jpmaker-build-b3/DRAFTS.md 一致（含「Coco 追加」節）；列出需業主核定的字面。
+7. 截圖（自己拍，Playwright）：色帶、/services#how、確認報價（有效／失效）、/orders/[code] 服務訂單（待付款與已確認）、/admin/quotes 與 new；寬度 1440／1024／390，亮與暗；存 docs/handoff/jpmaker-build-b3-review/screenshots/，檔名 <名稱>-<寬度>-<light|dark>.png。逐張看過（版面斷行、溢出、對比、孤字、導覽、按鈕尺寸）。
+
+交付（docs/handoff/jpmaker-build-b3-review/）：SUMMARY.md（第一行 READY_FOR_OWNER／PASS／STOP 之一，含各測試實跑數字對基準、判定理由、最推薦的 2 張截圖路徑）、ISSUES.md（每項：嚴重度、檔案:行、現象、期望、建議修法；無問題就寫「無」）、PROGRESS.md、完成寫空檔 DONE。踩坑追加到 docs/handoff/PITFALLS.md。
+
+禁令：不 commit／push／merge／stash／reset／checkout／deploy；不 rm 任何檔（要移走用 mv -n 成 .bak-*）；不裝套件；不讀 .env*、~/.secrets、auth.json、.signing-key.json、.anonymity-strings、.env.collector；不跑 env／printenv／set；不印 token；不寫系統 /tmp；不改 /workspace/proto-main；不動 tmp-b2/、tmp-b2r/、tmp-b3/（只讀）、docs/handoff/jpmaker-build-b2-review/.pwcache、docs/handoff/jpmaker-spec-tmp/**。G-12／測試被 G7 擋住就停並寫 STOP.json（type g7）。HYPERFRAMES_NO_TELEMETRY=1。

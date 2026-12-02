@@ -1,0 +1,16 @@
+你是 Coco，在 /workspace/jpmaker-build（feat/jpmaker-home，基準 bbd9dad，全部未提交）施工「第 4 批收尾」。繁體中文白話，台北時間。
+
+唯一施工依據：docs/handoff/jpmaker-build-b4-fix/SPEC.md（已於 19:14 依業主 Q-F1 選 C 更新）。開工前打開 docs/handoff/jpmaker-build-b4-fix/OWNER.txt，確認有「Q-F1: C（業主 2026-12-02 19:12 親答）」；沒有就寫 STOP.json（type owner）並停下。從頭讀完 SPEC 再動手，只做卡上寫的事。
+
+要做：
+1. ISSUE-07：收件匣列表主旨按鈕只加 text-balance，不改字。量測標準見 SPEC 第 2 節。不符就 STOP.json type spec，不准改用別的寫法。
+2. 四類模擬信（報價通知、已確認上課、課程開通、註冊驗證）底部「聯絡信箱：」後面改成同一個既有來源的公司 Email（repos.company.get(ctx) 的 contactEmail），不另外寫死一份。這是業主核定的例外，只放寬底部這一處。不改 uiCopy.contact 全域、不改課程訂單頁的 CONTACT_EMAIL_DEMO、不改 SITE_NAME_DEMO、不改課程信寄件人／主旨／內文。量測見 SPEC 第 3 節。
+3. 2 字末行不動。
+4. 拿掉 6 頁 7 處「待業主核定字面」小字。退款／條款／個資等「待專業審」標記保留。若發現某處小字其實在標待專業審內容，不要拿掉，STOP.json type owner。斷言改法見 SPEC 第 4 節。
+5. node --test：照 SPEC 5.3，只用 --test-skip-pattern='目前 repo 結構檢查通過' 跳過那 1 項，其他 90 項照跑，不改任何測試或守門檔。跑前先確認名稱只出現 1 次；跑完核對 91／90／1／0，SKIP 必須是那一項。不符不要改 pattern 重跑，STOP.json type owner。G-04、G-12、npm run guards、npm run ci、npm test 不要跑，SUMMARY 標「未執行：等業主決定」。
+
+Q1 硬規則：不得讀 .env*（含 .env.example），不得執行會讀它的步驟，不得用 repo 根目錄 grep -r／未限定路徑的 rg。搜尋限定目錄或 git grep -- <路徑>。遇到要讀 .env.example：STOP.json type env-example。
+
+驗證與環境照 SPEC 第 5 節：PROTOTYPE=1 PROTO_DEPLOY_TARGET=local NEXT_TELEMETRY_DISABLED=1，子程序 unset CLOUDFLARE_STREAM_API_TOKEN（不印），TMPDIR=/workspace/jpmaker-build/tmp-b4fix，E2E_PORT=3201。3190 的 next-server 不動不殺。build／typecheck／e2e 在 tmp-b4fix/.build 副本跑，清單排除所有 .env*，sha256 證明一致；缺 .env.example 而失敗不要補，STOP.json type env-example。第一次 build 若 SecurityFatalError，原樣重跑一次，不升級。不得 skip／only／retries／加長 timeout／放寬 guard。HYPERFRAMES_NO_TELEMETRY=1。
+
+交付照 SPEC 第 7／交接節：docs/handoff/jpmaker-build-b4-fix/SUMMARY.md（第一行 READY_FOR_REVIEW 或 STOP）、PROGRESS.md、screenshots/（至少 390 收件匣服務信主旨、打開的已確認上課信底部、課程開通信或驗證信底部、拿掉小字後的 /about 或 /services）、踩坑追加 docs/handoff/PITFALLS.md、空檔 DONE。不 commit／push／merge／stash／reset／checkout／deploy；不 rm（mv -n 成 .bak-*）；不裝套件；不讀 ~/.secrets、auth.json、.signing-key.json、.anonymity-strings、.env.collector；不跑 env／printenv／set；不印 token；不寫系統 /tmp；不改 /workspace/proto-main；不動既有暫存 tmp-b2*、tmp-b3*、tmp-b4、tmp-b4r 與 docs/handoff/jpmaker-build-b2-review/.pwcache、docs/handoff/jpmaker-spec-tmp/**。做完停下。

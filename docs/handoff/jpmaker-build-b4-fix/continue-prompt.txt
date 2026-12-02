@@ -1,0 +1,20 @@
+你是 Coco，在 /workspace/jpmaker-build（feat/jpmaker-home，基準 bbd9dad，全部未提交）**續做**第 4 批收尾。程式第 2～4 節改動上一輪已寫入工作樹，不要回退、不要重做已完成的程式改動。繁體中文白話，台北時間。
+
+依據：docs/handoff/jpmaker-build-b4-fix/SPEC.md（驗證第 5.2 從副本建立起、5.4、5.5、5.6、第 6 節截圖、交接），以及 docs/handoff/jpmaker-build-b4-fix/OWNER.txt。
+
+業主 2026-12-02 19:21 親答（已寫在 OWNER.txt，只以此為準）：
+1. 接受上一輪 node --test 結果「tests 90、pass 90、skipped 0、fail 0，被 --test-skip-pattern 排除的那 1 項未執行」即符合業主選 B。**不必重跑 node --test，不必改 pattern。** 被排除的那 1 項「目前 repo 結構檢查通過」在 SUMMARY 標「未執行：等業主決定」。G-04、G-12、npm run guards、npm run ci、npm test 仍不要跑，同樣標「未執行：等業主決定」。
+2. lint：用指令列參數跳過暫存資料夾，不刪檔、不改 eslint 設定檔（eslint.config.*、package.json 都不動）。建議：
+   npx eslint . --max-warnings=0 --ignore-pattern 'tmp-b*/**' --ignore-pattern '**/.pwcache/**'
+   必須涵蓋所有 tmp-b*/ 與任何 .pwcache。原工作樹與副本（若跑 lint）都用同一組參數。SUMMARY 寫出實際完整指令與 exit code。若仍失敗且錯在本批改的檔，記下不要放寬規則。
+
+上一輪留下的 tmp-b4fix/proto-* 是 node --test 自建暫存（可能含假環境檔）。不要打開、不要 grep、不要讀。用 SPEC 第 5.3 第 4 段的方式 `mv -n tmp-b4fix/proto-* tmp-b4fix/node_modules/.bak-guards/` 搬走即可。
+
+本輪只做 SPEC 尚未做完的部分：
+- 建立施工副本 tmp-b4fix/.build（SPEC 5.4：清單排除所有檔名以 .env 開頭的檔；不要在指令或 heredoc 寫環境檔萬用字元，被 hook 擋就停下不要換寫法繞過；sha256 證明來源一致）。缺 .env.example 而失敗不要補，STOP.json type env-example。
+- 在副本跑 typecheck、build（第一次 SecurityFatalError 原樣重跑一次，不升級）、E2E_PORT=3201 的 npx playwright test。3190 的 next-server 不動不殺。
+- 起 next start -H 127.0.0.1 -p 3201（副本），做 SPEC 2.2／3.3／5.6 的量測與第 6 節截圖，存 docs/handoff/jpmaker-build-b4-fix/screenshots/。拍完停掉自己開的 3201（確認 PID 屬於副本）。
+- 原樹用上面的 ignore-pattern 跑 lint（收尾再跑一次）。
+- 更新 SUMMARY.md（第一行 READY_FOR_REVIEW 或 STOP）：含測試數字、node --test 照業主 19:21 接受的 90／0 跳過紀錄與「那 1 項未執行：等業主決定」、lint 實際指令、截圖路徑、未執行項。PROGRESS.md 追加。踩坑只追加 docs/handoff/PITFALLS.md。寫空檔 DONE（上一輪 DONE 可 mv -n 成 .bak-*）。
+
+禁令：不 commit／push／merge／stash／reset／checkout／deploy；不 rm（mv -n 成 .bak-*）；不裝套件、不升 Next；不讀 .env*（含 .env.example）、~/.secrets、auth.json、.signing-key.json、.anonymity-strings、.env.collector；不跑 env／printenv／set；不印 token；不寫系統 /tmp；不改 /workspace/proto-main；不動 3190；不動既有暫存 tmp-b2*、tmp-b3*、tmp-b4、tmp-b4r（除本卡允許的 mv -n proto-* 到 tmp-b4fix/node_modules/.bak-guards/）與 docs/handoff/jpmaker-build-b2-review/.pwcache、docs/handoff/jpmaker-spec-tmp/**。搜尋限定目錄。HYPERFRAMES_NO_TELEMETRY=1。環境 PROTOTYPE=1 PROTO_DEPLOY_TARGET=local NEXT_TELEMETRY_DISABLED=1，子程序 unset CLOUDFLARE_STREAM_API_TOKEN（不印），TMPDIR=/workspace/jpmaker-build/tmp-b4fix。不得 skip／only／retries／加長 timeout／放寬 guard。做完停下。

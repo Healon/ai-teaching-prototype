@@ -1,0 +1,42 @@
+你是 Coco，在 /workspace/jpmaker-build（分支 feat/jpmaker-home，基準 bbd9dad，第 1、2 批未提交改動都在）施工。繁體中文白話回報。台北時間。
+
+# 本輪三件事
+1. ISSUE-02：fixtures/company/services.ts 約第 26 行 alt 文字「踝部…」改為「腿部結構設計(復健用)」（半形括號，括號前無空格；圖 p2_11_11.png 內文就是這樣）。同步修任何斷言或文件裡的舊字。
+2. 色帶標題孤字：1024px 寬時左側 banner 標題最後一行只剩一個「範」。用 text-wrap: balance（Tailwind text-balance）或把最後一詞組 nowrap 修掉，且 1440、390 不能壞（都要量測，截圖存 screenshots/，1024/1440/390 亮暗）。不能再讓「示範時間」類標籤斷行（第 2 批 ISSUE-01 的 whitespace-nowrap 與 md:shrink-0 要保留）。
+3. 第 3 批：服務訂單流程，依 docs/spec-jpmaker-content.md v0.5 第 6 節（6.1–6.6）、5.3 第 8 項（#how）、第 7 節、9.1 第 3 批列、9.3、12 節、附錄 D 第 3 批列。流程：洽詢 → 報價與時段 → 建立訂單與匯款 → 確認款項（示範管理員核款）。沒有報價碼就不能建單。示範銀行帳號只出現在 /orders/[code]，確認報價頁與 /services 不得出現帳號；真實帳號永遠不進 repo，fixtures/seed/payment-info.ts 不改。價格一律「待確認」，只有示範報價與示範訂單可出現「示意金額」（NT$ 1,234／2,345／3,456，來自 DRAFTS），不得用舊站價目數字。不真的寄信。
+
+# 必讀
+- docs/handoff/jpmaker-build-b3/DRAFTS.md：所有新字面（克勞德起草、待業主核定，先當暫行字面用，用到的字原樣使用，不自行改寫；不在稿內的字要新增時先寫進 DRAFTS.md 的「Coco 追加」節並標〔新寫〕）。
+- docs/handoff/jpmaker-build-b3/CODE-NOTES.md：既有程式哪裡假設一定有 courseId、核款一定開通影片（約 40 處）。
+- 開頭 AGENTS.md（Next 16 要查 node_modules/next/dist/docs；資料層規則：元件吃 props、容器用 getRepos(ctx)、時間只用 ctx.now、儲存只在 lib/client-store、頁面不直接 import fixtures）。
+
+# 業主對 DRAFTS 待核項的暫行決定（照做）
+- `/me` 這批不動（選項 A）。
+- 確認報價頁的退款說明：照規格原文沿用課程結帳 BR-32 常數（選項 A），在 DRAFTS.md 的 Coco 追加節註記待業主審定。
+- 示範信寄件人維持現有元件的「示範課程網」與佔位。
+- OrderDTO.kind 加 "service"，保留現有 "bundle"。
+- `#how`：放入 ServiceSteps（4 步 <ol>），標題維持「洽詢與付款方式」，主按鈕「寫信洽詢」維持，頁面不出現帳號。
+- e2e/company.spec.ts:131 的 `#how` 斷言改為「ol 1 個，form 與 button 仍為 0」（這是為新增 ServiceSteps 而改的合理測試更新，AGENTS 規則 2：在 DRAFTS.md 的 Coco 追加節寫明原因）。除此之外不得削弱、跳過任何測試，不得 skip/only/retries/加長 timeout，不放寬任何 guard。
+
+# 設計要點（細節以規格 6 為準）
+- 型別／資料：OrderDTO.kind 與服務訂單欄位、ServiceQuoteDTO（報價碼、品項、示意金額、時段、狀態 未使用／已建立訂單／已過期）；repos 與 mock 實作；種子資料含一份有效報價、一份已過期報價、一份已使用報價。
+- 規則：lib/rules/ 新增 createServiceOrder（無效／過期／已使用報價碼不得建單；不開通影片、核款後狀態「已確認，等候上課」、寄「已確認上課」示範信；報價時寄「報價通知」示範信）。時間只用 ctx.now。
+- 頁面：app/(public)/services/order/[quote]/（確認報價頁，沿用 CheckoutForm／PurchaseSteps 等現有元件並抽出共用，不複製貼上；按鈕「確認並建立訂單」；失效訊息「這個報價連結已失效，請重新洽詢。」）；app/admin/quotes/ 與 new（示範管理員建立報價，受現有 requireAdmin 守門——依 CODE-NOTES 實際路徑 app/(admin)/admin/quotes/）；訂單頁 /orders/[code] 顯示服務品項與服務訂單狀態，不出現「開始學習」。
+- components/domain/ 新 ServiceSteps（可被 /services#how 與確認報價頁共用），lib/copy 加服務訂單文案（用 DRAFTS 字面），scripts/screens.mjs 加服務訂單相關頁。
+- 公司頁與服務流程不得出現「購買」「立即購買」「加入購物車」。匿名化規則（公司名、人名、Email 等）照現有 anonymity 規則與 ci/anonymity.mjs，頁面不得露出規格禁止的字。
+
+# 測試（規格 9.3 與附錄 D）
+- 新 tests/unit：createServiceOrder 規則測試（正反例、過期、已使用、時間來自 ctx.now、不產生 grant）、服務報價 repo 測試、服務版 stepStatesFor 測試（課程版測試不動）。
+- e2e：新 e2e/service-order.spec.ts：從報價碼進確認頁 → 建單 → 訂單頁看到示範帳號與服務品項 → 回報轉帳 → 管理員核款 → 狀態「已確認，等候上課」且無開始學習；無效報價碼顯示失效訊息且無法建單；確認報價頁無帳號；/services#how 有 4 步。
+- 把服務訂單頁（確認報價頁，以示範有效報價碼）加入 e2e/helpers/session.ts 的 COMPANY_PAGES（逐頁守門：匿名化、無「購買」字、無真實帳號）。
+- 指令（要設環境變數，且 G-04 要在子程序 unset CLOUDFLARE_STREAM_API_TOKEN，不要印它）：PROTOTYPE=1 PROTO_DEPLOY_TARGET=local NEXT_TELEMETRY_DISABLED=1，TMPDIR=/workspace/jpmaker-build/tmp-b3（短路徑，Chrome socket），e2e 用新連接埠 3193（3190 是別人的 next-server，不要動它，也不要殺）。跑：npm run lint、typecheck、vitest、node --test ci/__tests__、npm run guards、build、e2e。第一次 next build 可能丟 SecurityFatalError（Next 對 AI 代理的升級提示）：直接重跑一次即可，不要執行 next upgrade，不要改 package.json／lockfile。
+- 基準：Vitest 437、node 守門測試 91、contrast 198 組、E2E 270 passed / 4 skipped。回報新數字；skipped 仍只能是同樣 4 個原因。
+
+# 禁令
+不 commit／push／merge／stash／reset／checkout／deploy；不刪檔（要移走用 mv -n 成 .bak-*；絕不 rm）；不裝套件、不升 Next、不改 package*.json；不讀／印 .env*、~/.secrets、auth.json、.signing-key.json、.anonymity-strings、.env.collector；不跑 env／printenv／set；不印任何 token；不寫系統 /tmp（暫存一律 /workspace/jpmaker-build/tmp-b3）；~/.claude 除 skill 資料夾外不碰，~/.codex 的 auth.json、config*、sessions、history、logs 不碰；不改 /workspace/proto-main；不刪 tmp-b2/、tmp-b2r/、docs/handoff/jpmaker-build-b2-review/.pwcache、docs/handoff/jpmaker-spec-tmp/**；不要啟動第 4 批。HYPERFRAMES_NO_TELEMETRY=1。真實銀行帳號不得出現在 repo 任何檔案（含文件、截圖文字、log）。如果 G-12 或測試被業主本機禁字清單／GitHub secret（G7）擋住：立刻停，寫 docs/handoff/jpmaker-build-b3/STOP.json（type: "g7"）並回報，不要讀那些檔案。
+
+# 交付（寫在 docs/handoff/jpmaker-build-b3/）
+- SUMMARY.md（第一行 READY_FOR_OWNER／PASS／STOP 之一）：改了什麼、檔案清單、各測試數字（對比基準）、截圖路徑、未解項。
+- DRAFTS.md 的「Coco 追加」節（有的話）；PROGRESS.md；踩坑追加到 docs/handoff/PITFALLS.md（只追加）。
+- screenshots/：色帶 1024/1440/390 亮暗；/services#how、確認報價頁、有效／失效報價、/orders/[code] 服務訂單、/admin/quotes 與 new，皆 1440 與 390 亮暗（確認報價頁加 1024）。
+- 完成後寫空檔 docs/handoff/jpmaker-build-b3/DONE。
