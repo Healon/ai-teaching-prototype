@@ -1,0 +1,20 @@
+【更正 2026-12-02：本檔下列關於「守門腳本可讀已追蹤的 .env.example」的說法，業主未曾同意；業主 12/02 決定為不允許、遇到就停。第 4 批起所有 prompt 一律改為「遇到就停」。原文保留以供追溯。】
+【續跑說明，請先讀】上一輪誤把 G7 停工條件套在「守門腳本會讀已納入 git 的 `.env.example`」上，這不是 G7。G7 的 STOP 只在「G-12 或測試被業主本機禁字清單／GitHub secret 真的擋住」時才寫 STOP.json（type g7），且不要去讀那些清單檔。跑既有 `npm run guards`、G-04、G-12（它們會讀追蹤中的 `.env.example`）是本輪必做且已授權，第 1～3 批與 fix1 都這樣跑過。你自己不要讀、不要印 `.env.local`、`.env.collector` 或其他未追蹤的環境檔。把這次誤停追加到 docs/handoff/PITFALLS.md。現在直接施工，不要再為 `.env.example` 停工。
+
+你是 Coco，在 /workspace/jpmaker-build（feat/jpmaker-home，基準 bbd9dad，全部未提交）做第 3 批審查後小修第 2 輪。繁體中文白話，台北時間。第 1 輪（ISSUE-01／03／04）已完成，見 docs/handoff/jpmaker-build-b3-fix1/SUMMARY.md，不要回退那些修正。
+
+業主 12/2 已核定：
+1. 確認報價頁退款說明維持課程原文（BR-32），正式條款審定時再改。不要改這段字。
+2. 兩封服務流程示範信的「寄件人」由「示範課程網」改為「仁品創課」。**只改服務流程信件。** 若必須改共用元件且會連課程開通信、驗證信的寄件人一起改，立刻停下來，寫 docs/handoff/jpmaker-build-b3-fix2/STOP.md 說明影響範圍，不要改課程信件。正確做法：為信件加上可選的寄件人欄位（或同等方式），服務的「報價通知」「已確認上課」兩封設為「仁品創課」（用既有短名常數，例如公司 shortName，不要在元件直接 import fixtures）；MockMailbox 對沒有此欄位的信件仍顯示 SITE_NAME_DEMO「示範課程網」。不要改 SITE_NAME_DEMO 常數，不要改課程信件主旨。服務信主旨仍用 DRAFTS 已核定的「【報價通知】示範課程網｜…」「【已確認上課】示範課程網｜…」（寄件人改、主旨維持）。在 DRAFTS.md 的「Coco 追加」節註記業主已核定寄件人改為「仁品創課」。
+3. docs/handoff/jpmaker-build-b3/DRAFTS.md 全部新寫字面與 Coco 追加 4 項已核定。/me 這批仍不動。
+
+本輪要做：
+A. 寄件人改名（如上，含單元／e2e 斷言：服務信寄件人是「仁品創課」，課程信仍是「示範課程網」）。
+B. ISSUE-02：同時有待核准的課程訂單與服務訂單時，示範面板改為核准「最後送出回報」的那一筆（用 ReportRecord.submittedAt，時間相同時用寫入順序）。結果訊息寫出訂單編號，讓主持人知道核准了哪一筆。現有課程／服務分開的核准行為與 e2e 不得迴歸（單筆待核款時行為不變）。服務訂單仍可在示範流程以解鎖面板核准（不要為了「訪客也能核」而拆掉現有示範路徑）。為新行為補單元測試（只新增，不改既有斷言的原意）。面板結果訊息若需新字，沿用現有「已模擬核准…」句型加上訂單編號，把完整字面寫進 DRAFTS.md「Coco 追加」並標〔新寫〕。更新 docs/jpmaker-service-order-notes.md，刪除或改寫「待業主決定」那句，改成實際行為。
+C. 不要回退 ISSUE-01／03／04。若你改了色帶相關檔，解鎖狀態下再量 1024／1279／1440／390，亮暗，確認按鈕一行、無孤字「範」、標籤不斷行、無水平溢出。
+
+禁令（全部適用）：不 commit／push／merge／stash／reset／checkout／deploy；不 rm（要移走用 mv -n 成 .bak-*）；不裝套件、不升 Next、不改 package*.json；不讀／印 .env*、~/.secrets、auth.json、.signing-key.json、.anonymity-strings、.env.collector；不跑 env／printenv／set；不印 token；不寫系統 /tmp（暫存用 /workspace/jpmaker-build/tmp-b3fix）；不改 /workspace/proto-main；不刪 tmp-b2/、tmp-b2r/、tmp-b3/、tmp-b3r/、docs/handoff/jpmaker-build-b2-review/.pwcache、docs/handoff/jpmaker-spec-tmp/**。G-12 被 G7 擋住就停並寫 STOP.json（type g7），不要讀那些檔。HYPERFRAMES_NO_TELEMETRY=1。第一次 next build 若 SecurityFatalError，原樣重跑，不要升級。3190 的 next-server 不要動、不要殺。e2e 用 E2E_PORT=3195；若 3190 佔用原樹 .next，在 tmp-b3fix/.build 副本跑 build／e2e，並用雜湊證明來源與原樹一致。不得 skip／only／retries／加長 timeout／放寬 guard。
+
+驗證：跑 lint、typecheck、vitest、node --test ci/__tests__、npm run guards、build、e2e（環境 PROTOTYPE=1 PROTO_DEPLOY_TARGET=local NEXT_TELEMETRY_DISABLED=1，子程序 unset CLOUDFLARE_STREAM_API_TOKEN，不要印它）。基準（fix1 後）：Vitest 459、node 91、contrast 198、E2E 290 passed／4 skipped。回報新數字。
+
+交付 docs/handoff/jpmaker-build-b3-fix2/：SUMMARY.md（第一行 READY_FOR_OWNER／PASS／STOP）、PROGRESS.md、screenshots/（至少：解鎖色帶 1024／1440／390 亮暗；模擬收件匣服務信顯示寄件人「仁品創課」；課程開通信仍為「示範課程網」若方便拍到；示範面板核准後結果含訂單編號）。踩坑追加 docs/handoff/PITFALLS.md。寫空檔 DONE。

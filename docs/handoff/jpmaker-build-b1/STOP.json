@@ -1,0 +1,1 @@
+{"type":"owner","detail":"第 1 批實作與本機 E2E 已完成。完整 CI 在 Next.js 16.4.3 建置時回傳 SecurityFatalError，訊息指出目前版本有已知安全漏洞，建置指令 exit 1。依鎖定版套件與本批範圍，Next.js 安全修補須由業主另案決定。"}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
+import { withServiceMutation } from "@/lib/client-store/service-order";
 import { createCheckoutPhoneHold } from "@/lib/client-store/checkout-phone";
 import { checkoutCopy } from "@/lib/copy";
 import { validateCheckoutInput, type CheckoutField, type CheckoutState } from "@/lib/rules/checkout";
@@ -26,11 +27,13 @@ function clearCarryOver(form: HTMLFormElement) {
 }
 
 /** 一個 form 包住兩欄；靜態區塊由伺服端經 slot 傳入。 */
-export function CheckoutForm({ action, courseId, checkoutPath, courseHref, productTitle, priceText, ctaLabel, guest, defaultPhone, heading, steps, children, refund }: {
+export function CheckoutForm({ action, orderRef, checkoutPath, backHref, backLabel = checkoutCopy.back, buyerTitle = checkoutCopy.buyerTitle, productTitle, priceText, ctaLabel, guest, defaultPhone, heading, steps, children, refund }: {
   action: (previous: CheckoutState, data: FormData) => Promise<CheckoutState>;
-  courseId: string;
+  orderRef: { name: "courseId" | "quoteCode"; value: string };
   checkoutPath: string;
-  courseHref: string;
+  backHref: string;
+  backLabel?: string;
+  buyerTitle?: string;
   productTitle: string;
   priceText: string;
   ctaLabel: string;
@@ -81,7 +84,7 @@ export function CheckoutForm({ action, courseId, checkoutPath, courseHref, produ
     const input = { phone: String(data.get("phone") ?? ""), taxId: String(data.get("taxId") ?? ""), invoiceTitle: String(data.get("invoiceTitle") ?? ""), termsAccepted: data.get("termsAccepted") === "on" };
     const result = validateCheckoutInput(input);
     if (!result.ok) return { errors: result.errors };
-    return action(previous, data);
+    return orderRef.name === "quoteCode" ? withServiceMutation(() => action(previous, data)) : action(previous, data);
   }, { errors: [] });
 
   useEffect(() => {
@@ -95,7 +98,7 @@ export function CheckoutForm({ action, courseId, checkoutPath, courseHref, produ
 
   return (
     <form ref={mount} action={formAction} noValidate data-testid="checkout-form" data-ready={ready ? "true" : "false"} onReset={(event) => event.preventDefault()} onSubmit={(event) => { if (pending) event.preventDefault(); }}>
-      <input type="hidden" name="courseId" value={courseId} />
+      <input type="hidden" name={orderRef.name} value={orderRef.value} />
       {state.errors.length || state.formError ? (
         <div ref={summaryRef} role="alert" tabIndex={-1} data-testid="checkout-errors" className="mb-6 scroll-mt-24 rounded-lg border border-status-danger-fg bg-status-danger-bg p-5 text-status-danger-fg">
           {state.errors.length ? <h2 className="mb-2 text-lg font-bold">{checkoutCopy.errorSummary(state.errors.length)}</h2> : null}
@@ -119,14 +122,14 @@ export function CheckoutForm({ action, courseId, checkoutPath, courseHref, produ
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-5">
           <section aria-labelledby="buyer-title" data-testid="checkout-buyer" className={panelClass}>
-            <h2 id="buyer-title" className="mb-3 text-lg font-bold text-fg-strong">{checkoutCopy.buyerTitle}</h2>
+            <h2 id="buyer-title" className="mb-3 text-lg font-bold text-fg-strong">{buyerTitle}</h2>
             <dl className="mb-3 grid gap-x-4 gap-y-2 sm:grid-cols-[8rem_1fr]">
               <dt className="text-fg-muted">{checkoutCopy.buyerName}</dt><dd>登入後帶入</dd>
               <dt className="text-fg-muted">{checkoutCopy.buyerEmail}</dt><dd>登入後帶入</dd>
             </dl>
             <p className="mb-4 text-sm text-fg-muted">
               {checkoutCopy.guestHint} {checkoutCopy.guestDemoHint}
-              {guest ? <> <a href={`/login?next=${encodeURIComponent(checkoutPath)}`} data-testid="checkout-login" onClick={(event) => {
+              {guest ? <> <a href={`/login?next=${encodeURIComponent(checkoutPath)}`} data-testid="checkout-login" className={orderRef.name === "quoteCode" ? "inline-flex min-h-tap items-center" : undefined} onClick={(event) => {
                 if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                   hold.write(phone); hold.markLogin(); goingToLogin.current = true;
                 }
@@ -174,7 +177,7 @@ export function CheckoutForm({ action, courseId, checkoutPath, courseHref, produ
           <p>{productTitle}</p><p className="mt-2 font-digits">{priceText}</p>
           <p className="my-5 flex justify-between border-t border-line pt-4 font-bold text-fg-strong"><span>{checkoutCopy.total}</span><span className="font-digits">{priceText}</span></p>
           <Button type="submit" data-testid="create-order" aria-busy={pending || undefined} className="w-full">{pending ? checkoutCopy.pending : ctaLabel}</Button>
-          <Link href={courseHref} onClick={clearHold} className="mt-3 flex min-h-tap items-center justify-center">{checkoutCopy.back}</Link>
+          <Link href={backHref} onClick={clearHold} className="mt-3 flex min-h-tap items-center justify-center">{backLabel}</Link>
         </aside>
       </div>
     </form>

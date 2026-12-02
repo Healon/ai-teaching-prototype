@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert } from "@/components/ui/Alert";
 import { ResendForm } from "@/components/domain/ResendForm";
+import { CheckoutRefund } from "@/components/domain/CheckoutRefund";
 import { CheckoutForm } from "@/components/domain/CheckoutForm";
 import { PaymentMethodSection } from "@/components/domain/PaymentMethodSection";
 import { PurchaseSteps } from "@/components/domain/PurchaseSteps";
@@ -37,10 +38,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
 
   return (
     <Container className="py-10">
-      <CheckoutForm action={createDemoOrderAction} courseId={course.id} checkoutPath={`/checkout/course/${id}`} courseHref={courseHref} productTitle={course.title} priceText={formatNtd(course.price)} ctaLabel={method.ctaLabel} guest={ctx.userId === null}
-        heading={<><p className="mb-4 text-sm text-fg-muted"><Link href={courseHref}>← 回到課程</Link></p><h1 className="mb-2 text-2xl font-bold text-fg-strong md:text-3xl">{checkoutCopy.title}</h1><p className="mb-6 text-fg-muted">{checkoutCopy.demoNotice}</p></>}
+      <CheckoutForm action={createDemoOrderAction} orderRef={{ name: "courseId", value: course.id }} checkoutPath={`/checkout/course/${id}`} backHref={courseHref} productTitle={course.title} priceText={formatNtd(course.price)} ctaLabel={method.ctaLabel} guest={ctx.userId === null}
+        heading={<><p className="mb-4 text-sm text-fg-muted"><Link href={courseHref}>← 回到課程</Link></p><h1 className="mb-2 text-2xl font-bold text-fg-strong md:text-3xl">{checkoutCopy.title}</h1><p className="mb-6 text-fg-muted text-pretty">{checkoutCopy.demoNotice}</p></>}
         steps={<div data-testid="checkout-steps" className="mb-6"><PurchaseSteps label="購買 4 步驟（示意）" steps={method.steps.map((step, i) => ({ ...step, state: i === 0 ? "current" : "upcoming" }))} /></div>}
-        refund={<section aria-labelledby="refund-title" className="rounded-lg border border-line bg-surface p-5"><h2 id="refund-title" className="mb-3 text-lg font-bold text-fg-strong">退款說明</h2><p data-testid="checkout-refund">{checkoutCopy.refundNote}</p><p className="mt-3"><Link data-testid="checkout-faq-link" href={`${courseHref}#faq`}>{checkoutCopy.faq}</Link></p></section>}
+        refund={<CheckoutRefund href={`${courseHref}#faq`} label={checkoutCopy.faq} />}
       >
         <section aria-labelledby="item-title" className="rounded-lg border border-line bg-surface p-5">
           <h2 id="item-title" className="mb-3 text-lg font-bold text-fg-strong">商品</h2>

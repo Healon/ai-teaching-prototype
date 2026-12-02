@@ -1,5 +1,7 @@
 // 示範課程頁與最小購買流程：課程列表 → 課程介紹 → 確認購買（不含帳號）→ 訂單已建立（帳號、後五碼）。
 import { expect, test } from "@playwright/test";
+import { companyContent } from "../fixtures/company";
+import { courseCopy, instructorCardCopy, transferCopy } from "../lib/copy";
 import { ATA_COURSE_ID } from "./helpers/session";
 
 const COURSE = "/courses/academic-teaching-agent";
@@ -38,18 +40,32 @@ test("課程頁內容：hero、示範 banner、價格、學習重點、適合對
   await expect(lessons.first()).toContainText("12 分鐘");
   await expect(lessons.first()).toContainText("有公開試看片段");
   await expect(page.getByTestId("outline")).toContainText("共 3 章、6 個單元");
-  // 佔位標記
-  expect(await page.getByTestId("placeholder-tag").count()).toBeGreaterThanOrEqual(4);
+  // 講師簡介已補齊，逐一驗證仍需佔位的課程分類、購買資訊與適合對象。
+  for (const section of [page.getByTestId("course-hero"), page.getByTestId("purchase-card"), page.locator("#intro")]) {
+    await expect(section.getByTestId("placeholder-tag")).toHaveCount(1);
+  }
   await expect(page.getByText("佔位，待業主提供").first()).toBeVisible();
 });
 
-test("匿名講師、示範影片與 FAQ；課程頁不顯示退款說明或問答", async ({ page }) => {
+test("講師資訊、示範影片與 FAQ；課程頁不顯示退款說明或問答", async ({ page }) => {
   await page.goto(COURSE);
   const cards = page.getByTestId("instructor-card");
   await expect(cards).toHaveCount(2);
-  await expect(cards.nth(0)).toContainText("講師 A");
-  await expect(cards.nth(1)).toContainText("講師 B");
-  await expect(page.getByTestId("instructors")).toContainText("講師簡介尚未提供");
+  const slugs = [companyContent.instructorSlots.A, companyContent.instructorSlots.B] as const;
+  for (const [index, slug] of slugs.entries()) {
+    const card = cards.nth(index);
+    const teacher = companyContent.teachers[slug];
+    await expect(card).toContainText(teacher.name);
+    await expect(card).toContainText(teacher.title);
+    await expect(card).toContainText(teacher.summary);
+    await expect(card.getByRole("link", { name: instructorCardCopy.profile })).toHaveAttribute("href", `/about#${slug}`);
+  }
+  await expect(cards.nth(0).getByRole("img", { name: companyContent.teachers[slugs[0]].name })).toBeVisible();
+  await expect(cards.nth(1).getByTestId("instructor-icon")).toBeVisible();
+  await expect(page.getByTestId("instructors").getByTestId("placeholder-tag")).toHaveCount(0);
+  const instructors = page.locator("#instructors");
+  await expect(instructors.getByText("示意內容", { exact: true })).toBeVisible();
+  await expect(instructors.getByText(courseCopy.instructorNote)).toBeVisible();
   const preview = page.getByTestId("video-preview");
   await expect(preview).toBeVisible();
   await expect(preview.locator("video")).toHaveCount(1);
@@ -167,6 +183,12 @@ test("購買流程：課程頁 → 確認購買（無帳號）→ 建立訂單 �
   await expect(page.getByTestId("order-deadline")).toHaveText("2026/10/17（六）23:59:59");
   await expect(page.getByTestId("account-number")).toHaveText(ACCOUNT_GROUPED);
   await expect(page.getByTestId("transfer-info")).toContainText("NT$ 2,400");
+  const transfer = page.getByRole("region", { name: "轉帳資訊（示範值）" });
+  await expect(transfer.getByText(transferCopy.verify("示範有限公司"), { exact: true })).toBeVisible();
+  await expect(transfer.getByText(transferCopy.fraudNotice(companyContent.contactEmail), { exact: true })).toBeVisible();
+  await expect(page.getByTestId("transfer-info")).not.toContainText(companyContent.name);
+  const copyAccount = await transfer.getByTestId("copy-account").boundingBox();
+  expect(copyAccount?.height).toBeGreaterThanOrEqual(44);
   await expect(page.getByTestId("order-product")).toContainText("學術教學 Agent");
 
   const input = page.getByLabel("您轉出帳號的後五碼");

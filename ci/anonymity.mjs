@@ -1,4 +1,4 @@
-// G-12 匿名斷言共用：禁用字串來源與比對。真名「不寫進 repo」：
+// G-12 匿名斷言共用：禁用字串來源與比對。除公司公開資料（AGENTS.md 規則 3）外的真名不寫進 repo。
 // 字串只由環境變數 PROTO_FORBIDDEN_STRINGS（逗號分隔）或不進 git 的 .anonymity-strings（一行一個）提供。
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";

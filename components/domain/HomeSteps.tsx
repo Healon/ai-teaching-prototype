@@ -1,7 +1,14 @@
+import { cx } from "@/components/ui/cx";
+
 /** 首頁報名流程：只說明順序，不表示目前進度（與 PurchaseSteps 不同，不輸出狀態文字）。純展示、只吃 props。 */
-export function HomeSteps({ label, steps }: { label: string; steps: ReadonlyArray<{ title: string; detail: string }> }) {
+export function HomeSteps({ label, steps, testId = "home-steps-list", prettyDetails = false }: {
+  label: string;
+  steps: ReadonlyArray<{ title: string; detail: string }>;
+  testId?: string;
+  prettyDetails?: boolean;
+}) {
   return (
-    <ol aria-label={label} data-testid="home-steps-list" className="grid gap-3 md:grid-cols-4">
+    <ol aria-label={label} data-testid={testId} className="grid gap-3 md:grid-cols-4">
       {steps.map((s, i) => (
         <li key={s.title} className="flex gap-3 rounded-lg border border-line-subtle bg-surface p-4">
           <span aria-hidden className="grid size-9 flex-none place-items-center rounded-full bg-cta font-bold text-on-cta">
@@ -12,7 +19,7 @@ export function HomeSteps({ label, steps }: { label: string; steps: ReadonlyArra
               <span className="sr-only">第 {i + 1} 步：</span>
               {s.title}
             </span>
-            <span className="text-sm text-fg-muted">{s.detail}</span>
+            <span className={cx("text-sm text-fg-muted", prettyDetails && "text-pretty")}>{s.detail}</span>
           </span>
         </li>
       ))}

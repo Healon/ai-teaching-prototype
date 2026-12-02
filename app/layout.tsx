@@ -19,9 +19,9 @@ import { PrototypeBanner } from "@/components/prototype/PrototypeBanner";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getRequestCtx, getSignupAccount, getVerifyBranch } from "@/lib/auth-proto";
 import { isDefaultProtoNow } from "@/lib/clock";
-import { authCopy, identityNames, prototypeBanner, SITE_NAME_DEMO, skipLink } from "@/lib/copy";
+import { authCopy, identityNames, prototypeBanner, siteCopy, skipLink } from "@/lib/copy";
 import { sanitizeNext } from "@/lib/rules/auth";
-import { formatTaipeiDateTime } from "@/lib/format";
+import { formatTaipeiDateTime, formatTaipeiYear } from "@/lib/format";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 
 // Poppins 600／700（latin）自我託管：檔案取自 @fontsource/poppins（OFL），見 docs/pm0-notes.md 字體一節。
@@ -35,11 +35,16 @@ const poppins = localFont({
   preload: false,
 });
 
-export const metadata: Metadata = {
-  title: { default: `${SITE_NAME_DEMO}（原型）`, template: `%s｜${SITE_NAME_DEMO}（原型）` },
-  description: prototypeBanner.headline,
-  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getRequestCtx();
+  const { shortName } = await getRepos(ctx).company.get(ctx);
+  const siteTitle = `${shortName}（原型）`;
+  return {
+    title: { default: siteTitle, template: `%s｜${siteTitle}` },
+    description: prototypeBanner.headline,
+    robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -51,6 +56,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const themeCookie = jar.get(THEME_COOKIE)?.value;
   const theme = parseTheme(themeCookie);
   const ctx = await getRequestCtx();
+  const repos = getRepos(ctx);
+  const company = await repos.company.get(ctx);
   const verifyBranch = await getVerifyBranch();
   const account = await getSignupAccount();
   const next = sanitizeNext((await headers()).get("x-proto-path"));
@@ -63,7 +70,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       ]
     : undefined;
   const available=hostPanelAvailable(parseHostMode(process.env.PROTO_HOST_PANEL),jar.get("proto_host")?.value);
-  const seed=available?await getRepos(ctx).seed.get(ctx):null;
+  const seed=available?await repos.seed.get(ctx):null;
+  const learningLink = { href: "/me", label: "我的學習" };
 
   return (
     <html lang="zh-Hant-TW" data-theme={theme} className={poppins.variable}>
@@ -75,7 +83,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {skipLink}
         </a>
         <PrototypeBanner
-          panel={seed?<DemoPanel identity={ctx.identity} verifyBranch={verifyBranch} now={ctx.now} seed={seed} instructor={instructorModeLabels[resolveInstructorMode()]}/>:undefined}
+          panel={seed?<DemoPanel contactEmail={company.contactEmail} identity={ctx.identity} verifyBranch={verifyBranch} now={ctx.now} seed={seed} instructor={instructorModeLabels[resolveInstructorMode()]}/>:undefined}
           identityName={identityNames[ctx.identity]}
           simTimeText={formatTaipeiDateTime(ctx.now)}
           simTimeIsDefault={isDefaultProtoNow(ctx.now)}
@@ -83,25 +91,26 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <SiteHeader
           menuLinks={authLinks}
           menuExtra={authLinks ? undefined : <AccountMenu label={accountLabel} />}
-          siteName={SITE_NAME_DEMO}
-          siteTag="（原型）"
+          shortName={company.shortName}
+          logo={company.logo}
+          learningLink={learningLink}
           nav={[
             { href: "/", label: "首頁" },
-            { href: "/courses", label: "課程" },
-            { href: "/me", label: "我的學習" },
+            ...siteCopy.publicNav,
+            learningLink,
             { href: "/dev", label: "示範工具" },
           ]}
           actions={<>
-            {authLinks ? <div className="hidden items-center gap-2 md:flex">
+            {authLinks ? <div className="hidden items-center gap-2 lg:flex">
               {authLinks.map((l) => <Link key={l.testId} href={l.href} data-testid={l.testId} className="flex min-h-tap items-center text-sm">{l.label}</Link>)}
-            </div> : <div className="hidden md:block"><AccountMenu label={accountLabel} /></div>}
+            </div> : <div className="hidden lg:block"><AccountMenu label={accountLabel} /></div>}
             <ThemeToggle initialTheme={theme} hasCookie={themeCookie !== undefined} />
           </>}
         />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
         </main>
-        <SiteFooter siteName={`${SITE_NAME_DEMO}（示範）`} note={`${prototypeBanner.headline}。不收集真實個資、不連真實服務、不收款。`} />
+        <SiteFooter companyName={company.name} nav={siteCopy.publicNav} contactEmail={company.contactEmail} note={siteCopy.footerNote} year={formatTaipeiYear(ctx.now)} />
       </body>
     </html>
   );

@@ -1,0 +1,56 @@
+你是 Coco。在既有施工樹繼續做兩件事，依序完成：(1) 先修 ISSUE-01（桌機色帶「模擬時間」斷行）；(2) 再做第 2 批：新頁 `/about`、`/services`。不要做第 3 批（服務訂單流程：不要報價頁、不要建立訂單元件、不要 ServiceSteps 四步付款流程）和第 4 批。
+
+工作目錄：/workspace/jpmaker-build（分支 feat/jpmaker-home，基準 commit 仍應是 bbd9dad，既有第 1 批未提交改動要保留）。不要改 /workspace/proto-main、不要改 /workspace/ai-teaching-prototype 的程式。
+
+時間用台北時間。畫面與文件用繁體中文。做完寫 SUMMARY 後停下。
+
+════════════════════════════════
+規格與暫行稿
+════════════════════════════════
+- 規格正本：docs/spec-jpmaker-content.md（v0.5）。第 2 批範圍：5.0～5.3、5.5、8 節相關欄位、12 節驗收中與這兩頁有關的項目。第 1 批已做完的首頁／頁首頁尾不要無故回退。
+- 舊站原文只從 /workspace/jpmaker-inventory/pages/ 抄，清冊只當索引。不發明文字、數字、評價、合作單位。
+- 所有〔新寫〕字面一律用 docs/handoff/jpmaker-build-b2/DRAFTS.md，不得另寫一套。標「待業主核定字面」。第 1 批已核定的 DRAFTS（b1/DRAFTS.md）不要改。
+- 照片：許瀚仁用既有創辦人照；再準備桌機 3:4、手機 4:5 裁切（去 EXIF、壓縮）放到 public/company/。熊忠磊仍用中性圖示（G2）。teacher1*、QR 圖不要用、不要複製進 public。
+- 登記地址原文：「臺北市內湖區民權東路六段 180 巷 42 弄 6 號 3 樓之 1」。上課地點與交通用既有公司資料／清冊原文。Google 地圖連結只用上課地點組網址，不嵌 iframe，登記地址不做地圖連結。
+
+════════════════════════════════
+(1) ISSUE-01
+════════════════════════════════
+見 DRAFTS A 與 docs/handoff/jpmaker-build-b1-review/ISSUES.md。只改 PrototypeBanner 樣式（dt 加 whitespace-nowrap，必要時 dl 在 md+ 加 shrink-0／flex-none）。不改文案、不改 G-08。驗收：1024／1440 淺深兩主題，「示範身分」「模擬時間」標籤不從字中間斷行；375／390 不水平捲動。
+
+════════════════════════════════
+(2) 第 2 批頁面
+════════════════════════════════
+/about 依規格 5.2：h1、頁內跳轉、創辦人故事（3:4／4:5 照片、引言 text-xl、第二段刪「將以線上購物服務」）、師資兩位（履歷露出／收合規則照規格）、聯絡（Email、「寫信給我們」、上課地點、登記地址、待補三欄、地圖按鈕）、底部 CTA。不放 QR、帳號、合約。
+
+/services 依規格 5.3，但 **#how 本批只做洽詢，不做訂單流程**：可放說明框、分類、各服務內容與「待確認」價格、mailto 洽詢、#how 的「寫信洽詢」與 Email，並可連到 /about#contact。不要實作 ServiceSteps 四步、/services/order、報價、建立訂單或帳號。說明框字面仍用 DRAFTS（提到回覆後才會建立訂單，只是說明，不是實作流程）。
+
+公司頁不得出現「購買」「立即購買」「加入購物車」。價格只顯示「待確認」，不放舊金額、特價、「免費」。清冊沒點名的內容不放。3D 作品圖最多 4 張 p2_11_*，優先沒有人像的，不放大、不做燈箱。
+
+把 /about、/services 加入 e2e 逐頁清單（G-05／06／08／11／12 等到得了的守門），並寫這兩頁的內容／錨點／axe 測試。錨點標題不被頁首蓋住（375／390／1280／1440）；被蓋住就記錄，不改 tokens.css 的 scroll-padding。
+
+可跑 lint、typecheck、npm test、npm run guards、e2e。若 `next build` 第一次出現 SecurityFatalError（Next.js 16.4.3 代理人升級提醒），不要升級套件、不要跑 next upgrade，等一下再重跑建置即可，然後用既有輸出跑 e2e。暫存路徑請短，避免 Chrome Unix socket 太長（建議 TMPDIR=/workspace/jpmaker-build/tmp-b2）。
+
+截圖（若你方便拍）：至少 /about、/services 的 1440／390 淺＋深，以及修好後的色帶 1440 淺＋深。克勞德還會再拍。
+
+════════════════════════════════
+禁令
+════════════════════════════════
+- 不 git commit／push／stash／reset／checkout／merge，不部署，不連 Vercel。
+- 不刪檔（不准 rm）。備份用 .bak-* 或 mv -n。
+- 不安裝或升級套件（包括 Next.js）。
+- 不寫系統 /tmp（暫存用 /workspace/jpmaker-build/tmp-b2 或 docs/handoff/jpmaker-spec-tmp/b2，路徑盡量短）。HYPERFRAMES_NO_TELEMETRY=1。
+- ~/.claude 除 skill 資料夾外不准碰。~/.codex 不准讀 auth.json、config*、sessions、history、logs。
+- 不讀 .signing-key.json、~/.secrets、.env*、.anonymity-strings。不跑 env／printenv／set。
+- 不准把真實匯款帳號號碼寫進 repo、fixture、測試、註解。
+- 若 G-12 或 anonymity-grep 因禁用字串清單失敗：停下來寫 STOP.json（type: g7），不要打開那些檔。
+
+════════════════════════════════
+要交的檔
+════════════════════════════════
+- 程式與測試改動都在本 worktree（含 ISSUE-01）。
+- docs/handoff/jpmaker-build-b2/SUMMARY.md：第一行 READY_FOR_OWNER、PASS 或 STOP:原因。必須寫：改了什麼（含 ISSUE-01）、測試指令與結果、截圖路徑、待業主核定的新字面、若有 STOP、確認沒有 commit／push、沒有做第 3～4 批。
+- PROGRESS.md；踩坑追加 docs/handoff/jpmaker-build-b2/PITFALLS.md，並追加（不刪舊內容）docs/handoff/PITFALLS.md。
+- 截圖放 docs/handoff/jpmaker-build-b2/screenshots/。
+
+做完停下，等克勞德審查。

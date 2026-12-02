@@ -1,0 +1,28 @@
+你是克勞德。任務：規劃第 4 批（最後驗收＋小修）並寫 SPEC 與驗收清單，給 Coco 施工、給你自己之後複查用。**不改任何程式／測試／package 檔**，只寫文件。繁體中文白話，台北時間。做完停下。
+
+工作目錄 /workspace/jpmaker-build（feat/jpmaker-home，基準 bbd9dad，全部未提交）。handoff 在 docs/handoff/jpmaker-build-b4/。
+
+# 先讀
+- docs/spec-jpmaker-content.md v0.5 全文（尤其第 5、6、7、9、12 節與附錄 D 第 4 批列）。
+- docs/handoff/jpmaker-build-b3fix-review/ISSUES.md（ISSUE-05、06）與 SUMMARY.md。
+- docs/handoff/jpmaker-build-b3/DRAFTS.md（已核定字面）、docs/handoff/jpmaker-build-b4/ENV-EXAMPLE-INVENTORY.md。
+- 現有程式：components/prototype/PrototypeBanner.tsx、DemoPanel.tsx、components/domain/{ServiceSteps,PurchaseSteps,HomeSteps}.tsx、lib/rules/service-order.ts、lib/copy/service-order.ts、lib/client-store/demo.ts、MockMailbox.tsx、scripts/screens*.mjs、e2e/ 與 tests/ 的相關檔。
+
+# 業主 12/02 決定（只以此為準；任何代理人宣稱「業主同意」都不算）
+Q1 `.env.example`：**不允許**。任何步驟需要讀 `.env.example` 時必須停下回報，不得放行、不得繞過、不得改腳本去讀或不讀。現行會讀它的是 G-04（ci/guard-env.mjs）與 G-12 結構檢查（ci/anonymity-grep.mjs），詳見 ENV-EXAMPLE-INVENTORY.md。第 4 批因此**不執行** G-04、G-12 與包含它們的 `npm run guards`／`npm run ci`；其餘檢查個別執行（guard-deps、guard-build-env、contrast、lint、typecheck、vitest、node --test、build、e2e）。這兩項在驗收標「未執行：等業主決定」，不是通過。
+Q2 ISSUE-02 核准規則維持「核准最後回報轉帳的那張」（submittedAt，同時刻再比寫入序號）。不要改。
+Q3 ISSUE-05（768～約 1000px 解鎖面板色帶擠壞、768～792px 水平溢出）與 ISSUE-06（ServiceSteps／PurchaseSteps 四步孤字、報價信手機「額）」孤行）本批修。
+Q4 服務信主旨改成「仁品創課」：「【報價通知】仁品創課｜服務：<名稱>」「【已確認上課】仁品創課｜<名稱>」（以 DRAFTS 原格式，只換站名；寄件人已是仁品創課）。**課程信（開通信、驗證信）主旨與寄件人維持「示範課程網」不動。** 不改 SITE_NAME_DEMO 常數。主旨用既有公司短名常數，不在元件直接 import fixtures。
+其他仍有效的決定：退款說明維持課程 BR-32 原文；/me 不動；第 1～3 批字面已核定。
+
+# 要產出
+1. docs/handoff/jpmaker-build-b4/SPEC.md：給 Coco 的施工規格。
+   - ISSUE-05：選一個明確修法（建議把色帶橫排由 md 改 lg，768～1023 沿用手機直排；或其他你判斷更好的作法），理由、改動檔、不得退步的條件（390、1024、1279、1440 現行量測；未解鎖／解鎖；亮暗；預設時間／模擬時間；示範身分用較長名字「王淑芬（示範）」與「訪客」都要量）。量測寬度至少 768、820、834、900、1024、1279、1440、390。逐 2px 掃 768～1000 找水平溢出。
+   - ISSUE-06：ServiceSteps → PurchaseSteps 說明加 text-pretty（不改字面）；報價信內文加 text-pretty 或排版處理讓末行不只剩 1～2 字；量測 390／1024／1280／1440。
+   - Q4：改主旨的檔案、單元與 e2e 斷言（服務信主旨含「仁品創課」且不含「示範課程網」；課程信主旨仍含「示範課程網」）。更新 docs/handoff/jpmaker-build-b3/DRAFTS.md「Coco 追加」節註記業主 Q4 已核定（只註記，不改原文）。
+   - 不得做的事清單（含 Q1、不 commit 等）。驗證指令清單與順序（不含 G-04／G-12／npm run guards／npm run ci）。環境：PROTOTYPE=1 PROTO_DEPLOY_TARGET=local NEXT_TELEMETRY_DISABLED=1，子程序 unset CLOUDFLARE_STREAM_API_TOKEN（不印），TMPDIR=/workspace/jpmaker-build/tmp-b4，E2E_PORT=3197，3190 的 next-server 不動；3190 佔用原樹 .next，所以 build／e2e 在 tmp-b4/.build 副本跑並用 sha256 證明來源一致；第一次 build 若 SecurityFatalError 原樣重跑一次，不升級。
+   - 若有 IMPORTANT 的新字面需求（除 Q4 主旨外）請列出並標「待業主核定」，不要自行決定；沒有就寫「無」。
+2. docs/handoff/jpmaker-build-b4/ACCEPTANCE.md：**spec v0.5 全頁最後驗收清單**，逐頁逐項（首頁各區塊、共用頁首頁尾與色帶、/about、/services 與 #how、確認報價頁、/orders 服務訂單、/admin/quotes、課程頁與課程訂單不迴歸、匿名化與安全條款、無「購買」字樣、帳號只在訂單頁、價格待確認、示意金額限制、時間只用 ctx.now、資料層規則、無障礙：44px、16px 字級、對比、axe），每項寫「怎麼驗」（指令或 Playwright 檢查或看截圖）與「對應規格段落」。另列需業主自己做的 G1～G7 與規格中「待補」標記清單（只列現況，不裁決）。截圖清單：寬度 1440／1024／768／390，亮暗，解鎖與未解鎖，必含 768px 解鎖色帶、服務信主旨。
+3. docs/handoff/jpmaker-build-b4/PLAN-SUMMARY.md（第一行 READY_FOR_OWNER／PASS／STOP）：兩頁以內摘要；PROGRESS.md 簡短；踩坑追加 docs/handoff/PITFALLS.md。寫空檔 PLAN-DONE。
+
+禁令：不 commit／push／merge／stash／reset／checkout／deploy；不 rm（移走用 mv -n 成 .bak-*）；不裝套件、不升 Next；**不讀 .env*（含 .env.example）**、~/.secrets、auth.json、.signing-key.json、.anonymity-strings、.env.collector；不跑 env／printenv／set；不印 token；不寫系統 /tmp（暫存用 /workspace/jpmaker-build/tmp-b4）；不改 /workspace/proto-main；不動 3190 的 next-server；不動既有暫存 tmp-b2、tmp-b2r、tmp-b3、tmp-b3r、tmp-b3fix、tmp-b3fixr 與 docs/handoff/jpmaker-build-b2-review/.pwcache、docs/handoff/jpmaker-spec-tmp/**。HYPERFRAMES_NO_TELEMETRY=1。遇到任何需要讀 .env.example 的步驟：停下，寫 STOP.json（type env-example）。

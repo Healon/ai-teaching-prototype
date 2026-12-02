@@ -1,0 +1,1666 @@
+{
+  "/about 375 light": {
+    "status": 200,
+    "scrollWidth": 375,
+    "h1": [
+      "關於我們"
+    ],
+    "h2": [
+      "story:創辦人故事",
+      "teachers:師資",
+      "contact:聯絡我們"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      }
+    ],
+    "fontUnder16Count": 3,
+    "primaryButtons": [
+      "寫信給我們"
+    ],
+    "founder": {
+      "w": 240,
+      "h": 300,
+      "ratio": 0.8,
+      "src": "/company/founder-4x5.jpg"
+    },
+    "quoteFontPx": 24,
+    "map": {
+      "href": "https://www.google.com/maps/search/?api=1&query=110台北市信義區信義路五段5號7樓7C-15",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "text": "在 Google 地圖開啟（另開新視窗）"
+    },
+    "mailtos": [
+      {
+        "text": "寫信給我們",
+        "href": "mailto:jpmaker1688@gmail.com"
+      }
+    ],
+    "navs": [
+      {
+        "label": "本頁目錄",
+        "items": [
+          "創辦人故事→#story",
+          "師資→#teachers",
+          "聯絡我們→#contact"
+        ]
+      }
+    ],
+    "details": [
+      "專業團體經歷",
+      "證照",
+      "特殊成就",
+      "著作"
+    ],
+    "imgs": [
+      {
+        "alt": "創辦人 許瀚仁",
+        "w": 240,
+        "nat": 720
+      },
+      {
+        "alt": "許瀚仁",
+        "w": 96,
+        "nat": 288
+      }
+    ]
+  },
+  "/about 375 dark": {
+    "status": 200,
+    "scrollWidth": 375,
+    "h1": [
+      "關於我們"
+    ],
+    "h2": [
+      "story:創辦人故事",
+      "teachers:師資",
+      "contact:聯絡我們"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      }
+    ],
+    "fontUnder16Count": 3,
+    "primaryButtons": [
+      "寫信給我們"
+    ],
+    "founder": {
+      "w": 240,
+      "h": 300,
+      "ratio": 0.8,
+      "src": "/company/founder-4x5.jpg"
+    },
+    "quoteFontPx": 24,
+    "map": {
+      "href": "https://www.google.com/maps/search/?api=1&query=110台北市信義區信義路五段5號7樓7C-15",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "text": "在 Google 地圖開啟（另開新視窗）"
+    },
+    "mailtos": [
+      {
+        "text": "寫信給我們",
+        "href": "mailto:jpmaker1688@gmail.com"
+      }
+    ],
+    "navs": [
+      {
+        "label": "本頁目錄",
+        "items": [
+          "創辦人故事→#story",
+          "師資→#teachers",
+          "聯絡我們→#contact"
+        ]
+      }
+    ],
+    "details": [
+      "專業團體經歷",
+      "證照",
+      "特殊成就",
+      "著作"
+    ],
+    "imgs": [
+      {
+        "alt": "創辦人 許瀚仁",
+        "w": 240,
+        "nat": 720
+      },
+      {
+        "alt": "許瀚仁",
+        "w": 96,
+        "nat": 288
+      }
+    ]
+  },
+  "/about 390 light": {
+    "status": 200,
+    "scrollWidth": 390,
+    "h1": [
+      "關於我們"
+    ],
+    "h2": [
+      "story:創辦人故事",
+      "teachers:師資",
+      "contact:聯絡我們"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      }
+    ],
+    "fontUnder16Count": 3,
+    "primaryButtons": [
+      "寫信給我們"
+    ],
+    "founder": {
+      "w": 240,
+      "h": 300,
+      "ratio": 0.8,
+      "src": "/company/founder-4x5.jpg"
+    },
+    "quoteFontPx": 24,
+    "map": {
+      "href": "https://www.google.com/maps/search/?api=1&query=110台北市信義區信義路五段5號7樓7C-15",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "text": "在 Google 地圖開啟（另開新視窗）"
+    },
+    "mailtos": [
+      {
+        "text": "寫信給我們",
+        "href": "mailto:jpmaker1688@gmail.com"
+      }
+    ],
+    "navs": [
+      {
+        "label": "本頁目錄",
+        "items": [
+          "創辦人故事→#story",
+          "師資→#teachers",
+          "聯絡我們→#contact"
+        ]
+      }
+    ],
+    "details": [
+      "專業團體經歷",
+      "證照",
+      "特殊成就",
+      "著作"
+    ],
+    "imgs": [
+      {
+        "alt": "創辦人 許瀚仁",
+        "w": 240,
+        "nat": 720
+      },
+      {
+        "alt": "許瀚仁",
+        "w": 96,
+        "nat": 288
+      }
+    ]
+  },
+  "/about 390 dark": {
+    "status": 200,
+    "scrollWidth": 390,
+    "h1": [
+      "關於我們"
+    ],
+    "h2": [
+      "story:創辦人故事",
+      "teachers:師資",
+      "contact:聯絡我們"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      }
+    ],
+    "fontUnder16Count": 3,
+    "primaryButtons": [
+      "寫信給我們"
+    ],
+    "founder": {
+      "w": 240,
+      "h": 300,
+      "ratio": 0.8,
+      "src": "/company/founder-4x5.jpg"
+    },
+    "quoteFontPx": 24,
+    "map": {
+      "href": "https://www.google.com/maps/search/?api=1&query=110台北市信義區信義路五段5號7樓7C-15",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "text": "在 Google 地圖開啟（另開新視窗）"
+    },
+    "mailtos": [
+      {
+        "text": "寫信給我們",
+        "href": "mailto:jpmaker1688@gmail.com"
+      }
+    ],
+    "navs": [
+      {
+        "label": "本頁目錄",
+        "items": [
+          "創辦人故事→#story",
+          "師資→#teachers",
+          "聯絡我們→#contact"
+        ]
+      }
+    ],
+    "details": [
+      "專業團體經歷",
+      "證照",
+      "特殊成就",
+      "著作"
+    ],
+    "imgs": [
+      {
+        "alt": "創辦人 許瀚仁",
+        "w": 240,
+        "nat": 720
+      },
+      {
+        "alt": "許瀚仁",
+        "w": 96,
+        "nat": 288
+      }
+    ]
+  },
+  "/about 1280 light": {
+    "status": 200,
+    "scrollWidth": 1280,
+    "h1": [
+      "關於我們"
+    ],
+    "h2": [
+      "story:創辦人故事",
+      "teachers:師資",
+      "contact:聯絡我們"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      }
+    ],
+    "fontUnder16Count": 3,
+    "primaryButtons": [
+      "寫信給我們"
+    ],
+    "founder": {
+      "w": 280,
+      "h": 373,
+      "ratio": 0.75,
+      "src": "/company/founder-3x4.jpg"
+    },
+    "quoteFontPx": 24,
+    "map": {
+      "href": "https://www.google.com/maps/search/?api=1&query=110台北市信義區信義路五段5號7樓7C-15",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "text": "在 Google 地圖開啟（另開新視窗）"
+    },
+    "mailtos": [
+      {
+        "text": "寫信給我們",
+        "href": "mailto:jpmaker1688@gmail.com"
+      }
+    ],
+    "navs": [
+      {
+        "label": "本頁目錄",
+        "items": [
+          "創辦人故事→#story",
+          "師資→#teachers",
+          "聯絡我們→#contact"
+        ]
+      }
+    ],
+    "details": [
+      "專業團體經歷",
+      "證照",
+      "特殊成就",
+      "著作"
+    ],
+    "imgs": [
+      {
+        "alt": "創辦人 許瀚仁",
+        "w": 280,
+        "nat": 840
+      },
+      {
+        "alt": "許瀚仁",
+        "w": 200,
+        "nat": 288
+      }
+    ]
+  },
+  "/about 1280 dark": {
+    "status": 200,
+    "scrollWidth": 1280,
+    "h1": [
+      "關於我們"
+    ],
+    "h2": [
+      "story:創辦人故事",
+      "teachers:師資",
+      "contact:聯絡我們"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      }
+    ],
+    "fontUnder16Count": 3,
+    "primaryButtons": [
+      "寫信給我們"
+    ],
+    "founder": {
+      "w": 280,
+      "h": 373,
+      "ratio": 0.75,
+      "src": "/company/founder-3x4.jpg"
+    },
+    "quoteFontPx": 24,
+    "map": {
+      "href": "https://www.google.com/maps/search/?api=1&query=110台北市信義區信義路五段5號7樓7C-15",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "text": "在 Google 地圖開啟（另開新視窗）"
+    },
+    "mailtos": [
+      {
+        "text": "寫信給我們",
+        "href": "mailto:jpmaker1688@gmail.com"
+      }
+    ],
+    "navs": [
+      {
+        "label": "本頁目錄",
+        "items": [
+          "創辦人故事→#story",
+          "師資→#teachers",
+          "聯絡我們→#contact"
+        ]
+      }
+    ],
+    "details": [
+      "專業團體經歷",
+      "證照",
+      "特殊成就",
+      "著作"
+    ],
+    "imgs": [
+      {
+        "alt": "創辦人 許瀚仁",
+        "w": 280,
+        "nat": 840
+      },
+      {
+        "alt": "許瀚仁",
+        "w": 200,
+        "nat": 288
+      }
+    ]
+  },
+  "/about 1440 light": {
+    "status": 200,
+    "scrollWidth": 1440,
+    "h1": [
+      "關於我們"
+    ],
+    "h2": [
+      "story:創辦人故事",
+      "teachers:師資",
+      "contact:聯絡我們"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      }
+    ],
+    "fontUnder16Count": 3,
+    "primaryButtons": [
+      "寫信給我們"
+    ],
+    "founder": {
+      "w": 280,
+      "h": 373,
+      "ratio": 0.75,
+      "src": "/company/founder-3x4.jpg"
+    },
+    "quoteFontPx": 24,
+    "map": {
+      "href": "https://www.google.com/maps/search/?api=1&query=110台北市信義區信義路五段5號7樓7C-15",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "text": "在 Google 地圖開啟（另開新視窗）"
+    },
+    "mailtos": [
+      {
+        "text": "寫信給我們",
+        "href": "mailto:jpmaker1688@gmail.com"
+      }
+    ],
+    "navs": [
+      {
+        "label": "本頁目錄",
+        "items": [
+          "創辦人故事→#story",
+          "師資→#teachers",
+          "聯絡我們→#contact"
+        ]
+      }
+    ],
+    "details": [
+      "專業團體經歷",
+      "證照",
+      "特殊成就",
+      "著作"
+    ],
+    "imgs": [
+      {
+        "alt": "創辦人 許瀚仁",
+        "w": 280,
+        "nat": 840
+      },
+      {
+        "alt": "許瀚仁",
+        "w": 200,
+        "nat": 288
+      }
+    ]
+  },
+  "/about 1440 dark": {
+    "status": 200,
+    "scrollWidth": 1440,
+    "h1": [
+      "關於我們"
+    ],
+    "h2": [
+      "story:創辦人故事",
+      "teachers:師資",
+      "contact:聯絡我們"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      },
+      {
+        "t": "佔位，待業主提供",
+        "fs": 15
+      }
+    ],
+    "fontUnder16Count": 3,
+    "primaryButtons": [
+      "寫信給我們"
+    ],
+    "founder": {
+      "w": 280,
+      "h": 373,
+      "ratio": 0.75,
+      "src": "/company/founder-3x4.jpg"
+    },
+    "quoteFontPx": 24,
+    "map": {
+      "href": "https://www.google.com/maps/search/?api=1&query=110台北市信義區信義路五段5號7樓7C-15",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "text": "在 Google 地圖開啟（另開新視窗）"
+    },
+    "mailtos": [
+      {
+        "text": "寫信給我們",
+        "href": "mailto:jpmaker1688@gmail.com"
+      }
+    ],
+    "navs": [
+      {
+        "label": "本頁目錄",
+        "items": [
+          "創辦人故事→#story",
+          "師資→#teachers",
+          "聯絡我們→#contact"
+        ]
+      }
+    ],
+    "details": [
+      "專業團體經歷",
+      "證照",
+      "特殊成就",
+      "著作"
+    ],
+    "imgs": [
+      {
+        "alt": "創辦人 許瀚仁",
+        "w": 280,
+        "nat": 840
+      },
+      {
+        "alt": "許瀚仁",
+        "w": 200,
+        "nat": 288
+      }
+    ]
+  },
+  "/services 375 light": {
+    "status": 200,
+    "scrollWidth": 375,
+    "h1": [
+      "服務項目"
+    ],
+    "h2": [
+      "stats:統計諮詢",
+      "coaching:單人教練班",
+      "experts:跨領域專家服務",
+      "ltc:長照創業輔導",
+      "how:洽詢與付款方式"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [],
+    "fontUnder16Count": 0,
+    "primaryButtons": [
+      "寫信洽詢"
+    ],
+    "founder": null,
+    "quoteFontPx": null,
+    "map": null,
+    "mailtos": [
+      {
+        "text": "洽詢統計諮詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：統計諮詢"
+      },
+      {
+        "text": "洽詢單人教練班",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：單人教練班"
+      },
+      {
+        "text": "洽詢跨領域專家服務",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：跨領域專家服務"
+      },
+      {
+        "text": "洽詢長照創業輔導",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：長照創業輔導"
+      },
+      {
+        "text": "寫信洽詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：服務項目"
+      }
+    ],
+    "navs": [
+      {
+        "label": "服務分類",
+        "items": [
+          "統計諮詢→#stats",
+          "單人教練班→#coaching",
+          "跨領域專家服務→#experts",
+          "長照創業輔導→#ltc"
+        ]
+      }
+    ],
+    "details": [
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱"
+    ],
+    "imgs": [
+      {
+        "alt": "手指骨折固定器",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "手指關節組合",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "認知遊戲設計",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "踝部結構設計 (復健用)",
+        "w": 268,
+        "nat": 268
+      }
+    ]
+  },
+  "/services 375 dark": {
+    "status": 200,
+    "scrollWidth": 375,
+    "h1": [
+      "服務項目"
+    ],
+    "h2": [
+      "stats:統計諮詢",
+      "coaching:單人教練班",
+      "experts:跨領域專家服務",
+      "ltc:長照創業輔導",
+      "how:洽詢與付款方式"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [],
+    "fontUnder16Count": 0,
+    "primaryButtons": [
+      "寫信洽詢"
+    ],
+    "founder": null,
+    "quoteFontPx": null,
+    "map": null,
+    "mailtos": [
+      {
+        "text": "洽詢統計諮詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：統計諮詢"
+      },
+      {
+        "text": "洽詢單人教練班",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：單人教練班"
+      },
+      {
+        "text": "洽詢跨領域專家服務",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：跨領域專家服務"
+      },
+      {
+        "text": "洽詢長照創業輔導",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：長照創業輔導"
+      },
+      {
+        "text": "寫信洽詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：服務項目"
+      }
+    ],
+    "navs": [
+      {
+        "label": "服務分類",
+        "items": [
+          "統計諮詢→#stats",
+          "單人教練班→#coaching",
+          "跨領域專家服務→#experts",
+          "長照創業輔導→#ltc"
+        ]
+      }
+    ],
+    "details": [
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱"
+    ],
+    "imgs": [
+      {
+        "alt": "手指骨折固定器",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "手指關節組合",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "認知遊戲設計",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "踝部結構設計 (復健用)",
+        "w": 268,
+        "nat": 268
+      }
+    ]
+  },
+  "/services 390 light": {
+    "status": 200,
+    "scrollWidth": 390,
+    "h1": [
+      "服務項目"
+    ],
+    "h2": [
+      "stats:統計諮詢",
+      "coaching:單人教練班",
+      "experts:跨領域專家服務",
+      "ltc:長照創業輔導",
+      "how:洽詢與付款方式"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [],
+    "fontUnder16Count": 0,
+    "primaryButtons": [
+      "寫信洽詢"
+    ],
+    "founder": null,
+    "quoteFontPx": null,
+    "map": null,
+    "mailtos": [
+      {
+        "text": "洽詢統計諮詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：統計諮詢"
+      },
+      {
+        "text": "洽詢單人教練班",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：單人教練班"
+      },
+      {
+        "text": "洽詢跨領域專家服務",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：跨領域專家服務"
+      },
+      {
+        "text": "洽詢長照創業輔導",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：長照創業輔導"
+      },
+      {
+        "text": "寫信洽詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：服務項目"
+      }
+    ],
+    "navs": [
+      {
+        "label": "服務分類",
+        "items": [
+          "統計諮詢→#stats",
+          "單人教練班→#coaching",
+          "跨領域專家服務→#experts",
+          "長照創業輔導→#ltc"
+        ]
+      }
+    ],
+    "details": [
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱"
+    ],
+    "imgs": [
+      {
+        "alt": "手指骨折固定器",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "手指關節組合",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "認知遊戲設計",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "踝部結構設計 (復健用)",
+        "w": 268,
+        "nat": 268
+      }
+    ]
+  },
+  "/services 390 dark": {
+    "status": 200,
+    "scrollWidth": 390,
+    "h1": [
+      "服務項目"
+    ],
+    "h2": [
+      "stats:統計諮詢",
+      "coaching:單人教練班",
+      "experts:跨領域專家服務",
+      "ltc:長照創業輔導",
+      "how:洽詢與付款方式"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [],
+    "fontUnder16Count": 0,
+    "primaryButtons": [
+      "寫信洽詢"
+    ],
+    "founder": null,
+    "quoteFontPx": null,
+    "map": null,
+    "mailtos": [
+      {
+        "text": "洽詢統計諮詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：統計諮詢"
+      },
+      {
+        "text": "洽詢單人教練班",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：單人教練班"
+      },
+      {
+        "text": "洽詢跨領域專家服務",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：跨領域專家服務"
+      },
+      {
+        "text": "洽詢長照創業輔導",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：長照創業輔導"
+      },
+      {
+        "text": "寫信洽詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：服務項目"
+      }
+    ],
+    "navs": [
+      {
+        "label": "服務分類",
+        "items": [
+          "統計諮詢→#stats",
+          "單人教練班→#coaching",
+          "跨領域專家服務→#experts",
+          "長照創業輔導→#ltc"
+        ]
+      }
+    ],
+    "details": [
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱"
+    ],
+    "imgs": [
+      {
+        "alt": "手指骨折固定器",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "手指關節組合",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "認知遊戲設計",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "踝部結構設計 (復健用)",
+        "w": 268,
+        "nat": 268
+      }
+    ]
+  },
+  "/services 1280 light": {
+    "status": 200,
+    "scrollWidth": 1280,
+    "h1": [
+      "服務項目"
+    ],
+    "h2": [
+      "stats:統計諮詢",
+      "coaching:單人教練班",
+      "experts:跨領域專家服務",
+      "ltc:長照創業輔導",
+      "how:洽詢與付款方式"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [],
+    "fontUnder16Count": 0,
+    "primaryButtons": [
+      "寫信洽詢"
+    ],
+    "founder": null,
+    "quoteFontPx": null,
+    "map": null,
+    "mailtos": [
+      {
+        "text": "洽詢統計諮詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：統計諮詢"
+      },
+      {
+        "text": "洽詢單人教練班",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：單人教練班"
+      },
+      {
+        "text": "洽詢跨領域專家服務",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：跨領域專家服務"
+      },
+      {
+        "text": "洽詢長照創業輔導",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：長照創業輔導"
+      },
+      {
+        "text": "寫信洽詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：服務項目"
+      }
+    ],
+    "navs": [
+      {
+        "label": "服務分類",
+        "items": [
+          "統計諮詢→#stats",
+          "單人教練班→#coaching",
+          "跨領域專家服務→#experts",
+          "長照創業輔導→#ltc"
+        ]
+      }
+    ],
+    "details": [
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱"
+    ],
+    "imgs": [
+      {
+        "alt": "手指骨折固定器",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "手指關節組合",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "認知遊戲設計",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "踝部結構設計 (復健用)",
+        "w": 268,
+        "nat": 268
+      }
+    ]
+  },
+  "/services 1280 dark": {
+    "status": 200,
+    "scrollWidth": 1280,
+    "h1": [
+      "服務項目"
+    ],
+    "h2": [
+      "stats:統計諮詢",
+      "coaching:單人教練班",
+      "experts:跨領域專家服務",
+      "ltc:長照創業輔導",
+      "how:洽詢與付款方式"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [],
+    "fontUnder16Count": 0,
+    "primaryButtons": [
+      "寫信洽詢"
+    ],
+    "founder": null,
+    "quoteFontPx": null,
+    "map": null,
+    "mailtos": [
+      {
+        "text": "洽詢統計諮詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：統計諮詢"
+      },
+      {
+        "text": "洽詢單人教練班",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：單人教練班"
+      },
+      {
+        "text": "洽詢跨領域專家服務",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：跨領域專家服務"
+      },
+      {
+        "text": "洽詢長照創業輔導",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：長照創業輔導"
+      },
+      {
+        "text": "寫信洽詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：服務項目"
+      }
+    ],
+    "navs": [
+      {
+        "label": "服務分類",
+        "items": [
+          "統計諮詢→#stats",
+          "單人教練班→#coaching",
+          "跨領域專家服務→#experts",
+          "長照創業輔導→#ltc"
+        ]
+      }
+    ],
+    "details": [
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱"
+    ],
+    "imgs": [
+      {
+        "alt": "手指骨折固定器",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "手指關節組合",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "認知遊戲設計",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "踝部結構設計 (復健用)",
+        "w": 268,
+        "nat": 268
+      }
+    ]
+  },
+  "/services 1440 light": {
+    "status": 200,
+    "scrollWidth": 1440,
+    "h1": [
+      "服務項目"
+    ],
+    "h2": [
+      "stats:統計諮詢",
+      "coaching:單人教練班",
+      "experts:跨領域專家服務",
+      "ltc:長照創業輔導",
+      "how:洽詢與付款方式"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [],
+    "fontUnder16Count": 0,
+    "primaryButtons": [
+      "寫信洽詢"
+    ],
+    "founder": null,
+    "quoteFontPx": null,
+    "map": null,
+    "mailtos": [
+      {
+        "text": "洽詢統計諮詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：統計諮詢"
+      },
+      {
+        "text": "洽詢單人教練班",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：單人教練班"
+      },
+      {
+        "text": "洽詢跨領域專家服務",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：跨領域專家服務"
+      },
+      {
+        "text": "洽詢長照創業輔導",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：長照創業輔導"
+      },
+      {
+        "text": "寫信洽詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：服務項目"
+      }
+    ],
+    "navs": [
+      {
+        "label": "服務分類",
+        "items": [
+          "統計諮詢→#stats",
+          "單人教練班→#coaching",
+          "跨領域專家服務→#experts",
+          "長照創業輔導→#ltc"
+        ]
+      }
+    ],
+    "details": [
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱"
+    ],
+    "imgs": [
+      {
+        "alt": "手指骨折固定器",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "手指關節組合",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "認知遊戲設計",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "踝部結構設計 (復健用)",
+        "w": 268,
+        "nat": 268
+      }
+    ]
+  },
+  "/services 1440 dark": {
+    "status": 200,
+    "scrollWidth": 1440,
+    "h1": [
+      "服務項目"
+    ],
+    "h2": [
+      "stats:統計諮詢",
+      "coaching:單人教練班",
+      "experts:跨領域專家服務",
+      "ltc:長照創業輔導",
+      "how:洽詢與付款方式"
+    ],
+    "tapUnder44": [],
+    "fontUnder16": [],
+    "fontUnder16Count": 0,
+    "primaryButtons": [
+      "寫信洽詢"
+    ],
+    "founder": null,
+    "quoteFontPx": null,
+    "map": null,
+    "mailtos": [
+      {
+        "text": "洽詢統計諮詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：統計諮詢"
+      },
+      {
+        "text": "洽詢單人教練班",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：單人教練班"
+      },
+      {
+        "text": "洽詢跨領域專家服務",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：跨領域專家服務"
+      },
+      {
+        "text": "洽詢長照創業輔導",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：長照創業輔導"
+      },
+      {
+        "text": "寫信洽詢",
+        "href": "mailto:jpmaker1688@gmail.com?subject=詢問：服務項目"
+      }
+    ],
+    "navs": [
+      {
+        "label": "服務分類",
+        "items": [
+          "統計諮詢→#stats",
+          "單人教練班→#coaching",
+          "跨領域專家服務→#experts",
+          "長照創業輔導→#ltc"
+        ]
+      }
+    ],
+    "details": [
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱",
+      "課程大綱"
+    ],
+    "imgs": [
+      {
+        "alt": "手指骨折固定器",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "手指關節組合",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "認知遊戲設計",
+        "w": 268,
+        "nat": 268
+      },
+      {
+        "alt": "踝部結構設計 (復健用)",
+        "w": 268,
+        "nat": 268
+      }
+    ]
+  },
+  "banner / 375 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 375
+  },
+  "banner /about 375 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 375
+  },
+  "banner /services 375 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 375
+  },
+  "banner / 375 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 375
+  },
+  "banner /about 375 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 375
+  },
+  "banner /services 375 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 375
+  },
+  "banner / 390 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 390
+  },
+  "banner /about 390 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 390
+  },
+  "banner /services 390 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 390
+  },
+  "banner / 390 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 390
+  },
+  "banner /about 390 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 390
+  },
+  "banner /services 390 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 227,
+    "scrollWidth": 390
+  },
+  "banner / 1024 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 126,
+    "scrollWidth": 1024
+  },
+  "banner /about 1024 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 126,
+    "scrollWidth": 1024
+  },
+  "banner /services 1024 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 126,
+    "scrollWidth": 1024
+  },
+  "banner / 1024 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 126,
+    "scrollWidth": 1024
+  },
+  "banner /about 1024 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 126,
+    "scrollWidth": 1024
+  },
+  "banner /services 1024 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 126,
+    "scrollWidth": 1024
+  },
+  "banner / 1279 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1279
+  },
+  "banner /about 1279 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1279
+  },
+  "banner /services 1279 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1279
+  },
+  "banner / 1279 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1279
+  },
+  "banner /about 1279 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1279
+  },
+  "banner /services 1279 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1279
+  },
+  "banner / 1440 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1440
+  },
+  "banner /about 1440 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1440
+  },
+  "banner /services 1440 light": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1440
+  },
+  "banner / 1440 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1440
+  },
+  "banner /about 1440 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1440
+  },
+  "banner /services 1440 dark": {
+    "dt": [
+      "示範身分：|lines=1",
+      "模擬時間：|lines=1"
+    ],
+    "dd": [
+      "訪客|lines=1",
+      "2026/10/10（六）21:30（預設）|lines=1"
+    ],
+    "height": 99,
+    "scrollWidth": 1440
+  }
+}

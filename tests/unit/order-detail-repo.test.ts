@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createMockRepos } from '@/lib/data/mock';
 import { DEFAULT_PROTO_NOW } from '@/lib/clock';
-import { COMPANY_NAME_DEMO, CONTACT_EMAIL_DEMO } from '@/lib/copy';
+import { companyContent } from '@/fixtures/company';
 import { isValidShortCode } from '@/lib/format';
 const ctx = { userId: 'u_m_wang', now: DEFAULT_PROTO_NOW };
 const repos = createMockRepos();
@@ -17,5 +17,14 @@ describe('PM3 order detail repo', () => {
   it('supplement note', async () => { expect((await repos.orders.getOrderDetailByCode(ctx, 'T5G7VA'))?.memberNote).toBe('轉帳截圖看不清楚'); });
   it('unknown code', async () => { expect(await repos.orders.getOrderDetailByCode(ctx, 'ZZZZZZ')).toBeNull(); });
   it('preserves PM1 seed order count', async () => { expect((await repos.seed.get(ctx)).orders).toHaveLength(1); });
-  it('organizer uses demo constants', async () => { expect(await repos.settings.getOrganizerInfo(ctx)).toMatchObject({ name: COMPANY_NAME_DEMO, contactEmail: CONTACT_EMAIL_DEMO }); });
+  it('主辦單位使用公司公開資料', async () => {
+    expect(await repos.settings.getOrganizerInfo(ctx)).toEqual({
+      name: companyContent.name,
+      contactEmail: companyContent.contactEmail,
+      address: companyContent.address,
+      serviceHours: null,
+      taxId: null,
+      phone: null,
+    });
+  });
 });

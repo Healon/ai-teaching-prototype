@@ -23,7 +23,7 @@ for(const theme of ['dark','light']) test(`面板 ${theme} axe 與核准`,async(
  await setCookies(context,baseURL!,{proto_host:'unlocked',proto_identity:'m_chang',proto_theme:theme});await page.goto('/dev');await expect(page.getByTestId('demo-panel')).toHaveAttribute('data-ready','true');
  await page.getByRole('button',{name:'示範面板',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();
  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();expect(result.violations.filter(v=>v.impact==='serious'||v.impact==='critical').map(v=>v.id)).toEqual([]);
- const approve=page.getByRole('button',{name:'模擬管理員已核准',exact:true});await approve.click();await expect(approve).toBeDisabled();await expect(page.getByText('沒有待核准的訂單',{exact:true})).toBeVisible();await expect(page.getByRole('dialog').getByRole('status')).toHaveText('已模擬核准，課程已開通。');
+ const approve=page.getByRole('button',{name:'模擬管理員已核准',exact:true});await approve.click();await expect(approve).toBeDisabled();await expect(page.getByText('沒有待核准的訂單',{exact:true})).toBeVisible();await expect(page.getByRole('dialog').getByRole('status')).toHaveText('已模擬核准，課程已開通。訂單編號：P4W8RT。');
  await page.reload();await page.getByRole('button',{name:'示範面板',exact:true}).click();await expect(approve).toBeDisabled();
 });
 

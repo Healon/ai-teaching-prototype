@@ -11,7 +11,7 @@ export function AccountMenu({ label }: { label: string }) {
     clearAllDraftsOnSignOut();
     form.current?.requestSubmit();
   }
-  return <div data-testid="account-menu">
+  return <div data-testid="account-menu" className="max-w-full lg:max-w-44 [&>button]:block [&>button]:max-w-full [&>button]:truncate">
     <Menu label={label} items={[{ label: authCopy.signout.button, onSelect: signOut }]} />
     <form ref={form} method="post" action="/auth/signout" hidden />
   </div>;

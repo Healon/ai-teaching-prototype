@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { companyContent } from "@/fixtures/company";
 import { homeCopy } from "@/lib/copy/home";
 
 const BANNED = ["信用卡", "刷卡", "線上付款", "金流", "分期", "購物車", "退款", "退費"];
@@ -29,8 +30,16 @@ describe("首頁文案（HOME_plan §10 T1）", () => {
       "單位或團體可以洽詢嗎？",
     ]);
   });
-  it("講師簡介全部待業主提供（不得自行填年資或經歷）", () => {
-    expect(homeCopy.instructors.bios).toEqual({ A: null, B: null });
+  it("FAQ 第 6 題在答案末尾提到服務項目", () => {
+    expect(homeCopy.faq.items[5]?.a).toMatch(/實體的單人教練班與諮詢服務，請看『服務項目』頁。$/);
+  });
+  it("首頁文案不含公司名、人名與講師簡介", () => {
+    expect(homeCopy.instructors).not.toHaveProperty("bios");
+    expect(all).not.toContain(companyContent.shortName);
+    for (const teacher of Object.values(companyContent.teachers)) {
+      expect(all).not.toContain(teacher.name);
+      expect(all).not.toContain(JSON.stringify(teacher.summary));
+    }
   });
   it("所有行動按鈕只有報名或洽詢", () => {
     const labels = [homeCopy.hero, homeCopy.contact, homeCopy.sticky].flatMap((x) => [x.primaryCta, x.secondaryCta]);

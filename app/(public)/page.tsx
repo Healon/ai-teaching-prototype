@@ -21,7 +21,6 @@ import { authCopy, courseCopy } from "@/lib/copy";
 import { homeCopy } from "@/lib/copy/home";
 import { getRepos } from "@/lib/data/get-repos";
 import { formatNtd } from "@/lib/format";
-import { instructorLabel } from "@/lib/instructor";
 
 export const metadata: Metadata = { title: homeCopy.metaTitle };
 
@@ -47,6 +46,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   );
   const featured = cards[0] ?? null;
   const slots = [...new Set(courses.flatMap((c) => c.instructors))].sort();
+  const company = await repos.company.get(ctx);
   const organizer = await repos.settings.getOrganizerInfo(ctx);
 
   return (
@@ -165,10 +165,25 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <span className="text-sm text-fg-muted">{homeCopy.instructors.note}</span>
           </p>
           <ul className="grid gap-3 md:grid-cols-2">
-            {slots.map((slot) => (
-              <InstructorCard key={slot} name={instructorLabel(slot)} bio={homeCopy.instructors.bios[slot]} />
-            ))}
+            {slots.map((slot) => {
+              const slug = company.instructorSlots[slot];
+              const { name, title, summary, photo } = company.teachers[slug];
+              return <InstructorCard key={slot} name={name} title={title} bio={summary} photo={photo} href={`/about#${slug}`} />;
+            })}
           </ul>
+        </section>
+
+        <section aria-labelledby="about-title" data-testid="home-about">
+          <SectionTitle id="about-title">{homeCopy.about.title(company.shortName)}</SectionTitle>
+          <p className="max-w-measure text-base">{company.teamIntro}</p>
+          <div className="mt-2 flex flex-wrap gap-x-6">
+            <Link href="/about" prefetch={false} className="inline-flex min-h-tap items-center font-bold">
+              {homeCopy.about.companyLink}
+            </Link>
+            <Link href="/services" prefetch={false} className="inline-flex min-h-tap items-center font-bold">
+              {homeCopy.about.servicesLink}
+            </Link>
+          </div>
         </section>
 
         <section aria-labelledby="faq-title" data-testid="home-faq" className="max-w-content">

@@ -6,9 +6,13 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { chromium, expect } from "@playwright/test";
+import { captureServiceOrderScreens, measureServiceNavigation } from "./screens-services.mjs";
 
 const CHROME = process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
-const outDir = path.resolve("docs/screens");
+const serviceOnly = process.env.SCREEN_SCOPE === "services";
+const outDir = path.resolve(serviceOnly
+  ? process.env.SCREEN_OUT_DIR ?? "docs/handoff/jpmaker-build-b3/screenshots"
+  : "docs/screens");
 const viewports = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 390, height: 844 },
@@ -56,7 +60,11 @@ try {
   await waitFor(base);
   mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: CHROME });
-  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only || homeOnly) ? [] : viewports) {
+  if (serviceOnly) {
+    await captureServiceOrderScreens(browser, base, outDir, themes);
+    await measureServiceNavigation(browser, base, themes);
+  }
+  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only || homeOnly || serviceOnly) ? [] : viewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -75,7 +83,7 @@ try {
       await context.close();
     }
   }
-  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only || homeOnly) ? [] : courseViewports) {
+  for (const vp of (checkoutOnly || pm1Only || pm2Only || pm3Only || homeOnly || serviceOnly) ? [] : courseViewports) {
     for (const theme of themes) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
@@ -246,7 +254,7 @@ try {
     }
   }
   // 階段 A 結帳三種狀態；SCREEN_SCOPE=checkout 只產生這三張。
-  if (!pm1Only && !pm2Only && !pm3Only && !homeOnly) {
+  if (!pm1Only && !pm2Only && !pm3Only && !homeOnly && !serviceOnly) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(base + "/checkout/course/6f1c2a90-3b7e-4d1a-9c55-0a7e2b4d8e01", { waitUntil: "networkidle" });
@@ -268,7 +276,7 @@ try {
     }
     await context.close();
   }
-  if (!checkoutOnly && !pm1Only && !pm2Only && !pm3Only && !homeOnly) {
+  if (!checkoutOnly && !pm1Only && !pm2Only && !pm3Only && !homeOnly && !serviceOnly) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(base + "/orders/K7Q2M9", { waitUntil: "networkidle" });

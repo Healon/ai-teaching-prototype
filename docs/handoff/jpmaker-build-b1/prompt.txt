@@ -1,0 +1,58 @@
+你是 Coco。只做仁品創課教學網站「第 1 批：首頁補強＋共用殼＋匿名規則與測試」。不要做第 2～4 批（不要實作 /about、/services 頁面，不要做服務訂單流程，不要做最終收尾專案以外的驗收）。
+
+工作目錄：/workspace/jpmaker-build（分支 feat/jpmaker-home，基準 commit bbd9dad）。不要改 /workspace/proto-main、不要改 /workspace/ai-teaching-prototype 的程式。
+
+時間用台北時間。畫面與文件用繁體中文。做完寫 SUMMARY 後停下。
+
+════════════════════════════════
+規格與暫行稿（必須遵守）
+════════════════════════════════
+- 規格正本：/workspace/jpmaker-build/docs/spec-jpmaker-content.md（v0.5）。批 1 範圍見第 1 節、2.3、5.4、5.6、5.7、第 7 節（示範帳號那幾段版面）、9.3。
+- 舊站原文只從 /workspace/jpmaker-inventory/pages/ 抄，清冊 INVENTORY.md 只當索引。不發明公司故事、數字、評價、合作單位。
+- 所有〔新寫〕字面、AGENTS.md 規則 3 措辭，一律用 /workspace/jpmaker-build/docs/handoff/jpmaker-build-b1/DRAFTS.md，不得另寫一套。這些是暫行稿，在註解或交接裡標「待業主核定字面」。
+- PROD_open_plan.md：只把 DRAFTS.md 的 C 節複製成 docs/handoff/jpmaker-build-b1/PROD_open_plan-amendment-draft.md，**不要改** docs/plan/PROD_open_plan.md。
+
+════════════════════════════════
+這批要做
+════════════════════════════════
+1. 公司資料檔（fixtures/company/ 等）與 getRepos(ctx).company：公司名、短名、Email、上課地址、團隊簡介原文、兩位師資（A＝許瀚仁／執行長、B＝熊忠磊／護理專家）與簡介原文、instructorSlots。qr.target 維持 null。熊忠磊 photo 為 null。不要有匯款帳號欄位。價格欄位若有則全 null。
+2. Logo：用清冊既有 400×89 PNG（/workspace/jpmaker-inventory/assets/logo.png）。頁首做法見規格 5.6（白膠囊底板用 .fixed-light 的 bg-surface，不寫 bg-white；375 放不下改文字「仁品創課」）。不要放大到 hero。
+3. 創辦人照片：只用 /workspace/jpmaker-inventory/assets/about/創辦人照片.jpg（或同檔的 assets/創辦人照片.jpg）。teacher1* 一律不用。做成師資卡正方形頭肩裁切，去掉 EXIF、壓縮，放到 public/company/。本批首頁／課程頁只用正方形。不要把 QR 圖複製進 public/。
+4. 頁首／頁尾／原型色帶字面（DRAFTS A）、主辦單位資訊（真實公司名、Email、信義上課地點原文「110台北市信義區信義路五段5號7樓7C-15」；客服時間／統編／電話用 PlaceholderTag；標籤「上課地點」「統編」「電話」）。分頁標題改「仁品創課（原型）」這類短名＋原型，Logo 旁不加「（原型）」。
+5. 首頁講師區真名＋照片／圖示＋「看完整介紹」（可先連到 /about#hsu、/about#hsiung，即使那兩頁本批不實作、會 404）。「示意內容」徽章保留，說明用 DRAFTS 字面。熊忠磊用中性人像圖示，不得拿 teacher2_* 或其他圖代替。
+6. 新增「關於仁品創課」塊（講師後、FAQ 前）：團隊簡介完整原文、兩個文字連結「認識我們」「看服務項目」。data-testid="home-about"。
+7. FAQ 第 6 題答案末尾加上 DRAFTS 那一句；題目與其他答案不動。
+8. 課程頁講師卡比照首頁；示範提醒依 DRAFTS 改。
+9. 訂單頁 TransferInfo：加上核對提醒與防詐騙說明（DRAFTS）。**示範帳號、示範戶名「示範有限公司」、標題「轉帳資訊（示範值）」都不要改。** 不要把真實公司名配上示範帳號。確認購買頁仍不顯示完整帳號。不要把任何真實匯款帳號號碼寫進 repo、fixture、測試、註解、規格以外的新檔。
+10. 依規格 9.3 改匿名規則與測試（AGENTS.md 規則 3 用 DRAFTS B 節）。除表列以外的斷言一律不放寬。
+11. 可 npm ci（只用現有 package-lock，不安裝新套件）。可跑單元測試與做得到的 e2e。
+
+本批不要做：/about、/services 頁面本體、服務訂單流程、把 /about 與 /services 加進會失敗的 e2e 逐頁清單（那兩頁還不存在；等第 2 批）。首頁與頁尾可以先放連過去的連結。hero、適合這樣的你、課程列表、學完帶走什麼、課程怎麼進行 4 步、手機固定列的文案與結構維持不動。
+
+閘門暫行作法（G1～G6）：QR 不上頁、不上 public；熊忠磊用圖示；待補三欄用 PlaceholderTag，不准填假電話；錯字先用原文，只在資料檔註記「待校稿」，畫面不顯示「待校稿」；Logo 用 400×89；訂單頁維持示範帳號。
+
+════════════════════════════════
+G7（很重要）
+════════════════════════════════
+不准讀、不准印、不准改：.anonymity-strings、.env*、~/.secrets、.signing-key.json、auth.json、GitHub secret、PROTO_FORBIDDEN_STRINGS 的值。不跑 env／printenv／set。
+若 G-12、ci/anonymity-grep.mjs 或 guards 因為禁用字串清單含公司名／師資姓名／公司 Email 而失敗：停下來，寫 docs/handoff/jpmaker-build-b1/STOP.json（type: g7，說明失敗訊息，不要猜測清單內容），SUMMARY 第一行寫 STOP:G7，不要嘗試打開那些檔來「自己拿掉」。
+
+════════════════════════════════
+禁令
+════════════════════════════════
+- 不 git commit／push／stash／reset／checkout／merge，不部署，不連 Vercel。
+- 不刪檔（不准 rm）。備份用 .bak-* 或 mv -n。
+- 不安裝規格以外的套件。
+- 不寫 /tmp（暫存只用 /workspace/jpmaker-build/docs/handoff/jpmaker-spec-tmp/b1/）。HYPERFRAMES_NO_TELEMETRY=1。
+- ~/.claude 除 skill 資料夾外不准碰。~/.codex 不准讀 auth.json、config*、sessions、history、logs。
+- 不讀 .signing-key.json、~/.secrets、.env*。
+
+════════════════════════════════
+要交的檔
+════════════════════════════════
+- 程式與測試改動都在本 worktree。
+- docs/handoff/jpmaker-build-b1/SUMMARY.md：第一行 READY_FOR_OWNER、PASS 或 STOP:原因。必須寫：改了什麼、測試指令與結果、截圖路徑（若有）、待業主核定的暫行字面、若有 STOP 原因、確認沒有 commit／push、沒有做第 2～4 批。
+- PROGRESS.md；踩坑追加 docs/handoff/jpmaker-build-b1/PITFALLS.md，並追加（不要刪舊內容）docs/handoff/PITFALLS.md（若施工樹沒有就從規格 repo 的概念新建一份只放本批）。
+- 若有截圖，放 docs/handoff/jpmaker-build-b1/screenshots/（不要放在 build/dist/out/.cache）。
+
+做完停下，等克勞德審查。

@@ -1,0 +1,4 @@
+{
+  "type": "env-example",
+  "detail": "依業主 12/02 Q1，G-04、G-12 結構檢查、npm run guards、npm run ci、node --test ci/__tests__/*.test.mjs 和 npm test 都未執行，等業主決定。node --test 會透過 ci/__tests__/guards.test.mjs 在原工作樹執行 G-12 結構檢查並讀取 .env.example。第 4 批現行授權只允許個別執行施工卡列出的其他檢查。"
+}

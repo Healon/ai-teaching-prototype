@@ -7,9 +7,11 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { DateField } from "@/components/ui/DateField";
 import { TextField } from "@/components/ui/TextField";
 import { taipeiDate } from "@/lib/clock";
-import { clearReportDraft, consumeNextUploadResult, readReport, readReportDraft, saveReport, writeReportDraft } from "@/lib/client-store/payment-report";
+import { clearReportDraft, consumeNextUploadResult, readReport, readReportDraft, saveReport, withReportSubmission, writeReportDraft } from "@/lib/client-store/payment-report";
 import { checkoutCopy, reportCopy } from "@/lib/copy";
-import type { OrderDTO, ProtoIdentity, ReportRecord } from "@/lib/data/types";
+import type { OrderDTO, ReportRecord } from "@/lib/data/types";
+import type { StorageScope } from "@/lib/client-store";
+import { serviceOrderCopy } from "@/lib/copy/service-order";
 import { formatNtd } from "@/lib/format";
 import { amountDiffers, checkEvidenceFiles, normalizeDigits, UPLOAD_CHECK_MS, UPLOAD_SIM_MS, validateReport, type EvidenceState, type ReportField, type ReportFieldError } from "@/lib/rules/payment-report";
 
@@ -22,7 +24,7 @@ const emptyEvidence: Evidence = { state: "none", meta: null, problem: null };
 const idMap: Record<ReportField, string> = { evidence: "report-evidence", paidOn: "report-paid-on", amount: "report-amount", last5: "last5", ack: "report-ack" };
 type Props = {
   mode: "new" | "correction";
-  identity: ProtoIdentity;
+  scope: StorageScope;
   order: OrderDTO;
   now: string;
   contactEmail: string;
@@ -31,7 +33,7 @@ type Props = {
   onSubmitted: (record: ReportRecord) => void;
 };
 
-export function ReportPaymentForm({ mode, identity, order, now, contactEmail, prefill, previous, onSubmitted }: Props) {
+export function ReportPaymentForm({ mode, scope, order, now, contactEmail, prefill, previous, onSubmitted }: Props) {
   const [evidence, setEvidence] = useState<Evidence>(emptyEvidence);
   const [paidOn, setPaidOn] = useState("");
   const [amount, setAmount] = useState("");
@@ -50,14 +52,14 @@ export function ReportPaymentForm({ mode, identity, order, now, contactEmail, pr
   const bounds = { today: taipeiDate(now), minDate: taipeiDate(order.createdAt) };
 
   useEffect(() => {
-    const draft = mode === "correction" ? prefill : readReportDraft(identity, order.id);
+    const draft = mode === "correction" ? prefill : readReportDraft(scope, order.id);
     Promise.resolve().then(() => {
       setPaidOn(draft?.paidOn ?? ""); setAmount(draft?.amount ?? ""); setLast5(draft?.last5 ?? ""); setAck(false); setDraftReady(true);
     });
-  }, [mode, identity, order.id, prefill]);
+  }, [mode, scope, order.id, prefill]);
   useEffect(() => {
-    if (draftReady) writeReportDraft(identity, order.id, { paidOn, amount, last5 });
-  }, [draftReady, identity, order.id, paidOn, amount, last5]);
+    if (draftReady) writeReportDraft(scope, order.id, { paidOn, amount, last5 });
+  }, [draftReady, scope, order.id, paidOn, amount, last5]);
   useEffect(() => { if (summaryFocus > 0) errorsRef.current?.focus(); }, [summaryFocus]);
   useEffect(() => { if (interrupted) interruptedRef.current?.focus(); }, [interrupted]);
   useEffect(() => { if (saveFailed) saveFailedRef.current?.focus(); }, [saveFailed]);
@@ -85,37 +87,41 @@ export function ReportPaymentForm({ mode, identity, order, now, contactEmail, pr
   }
   function onRemove() { clearTimer(); if (inputRef.current) inputRef.current.value = ""; setEvidence(emptyEvidence); }
   function markInterrupted() { setInterrupted(true); interruptedRef.current?.focus(); }
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const v = validateReport({ mode, evidenceState: evidence.state, paidOn, amount, last5, ack }, bounds);
     if (!v.ok) { setErrors(v.errors); setSummaryFocus(n => n + 1); return; }
     setErrors([]); setSaveFailed(false);
-    let record: ReportRecord;
-    if (mode === "correction") {
-      record = { orderId: order.id, shortCode: order.shortCode, version: (previous?.version ?? 1) + 1, ...v.value,
-        evidence: previous?.evidence ?? { fileName: reportCopy.previousEvidence, mime: "", sizeBytes: 0 }, submittedAt: now, confirmPending: false };
-    } else {
-      if (readReport(identity, order.id) !== null) { markInterrupted(); return; }
-      const outcome = consumeNextUploadResult();
-      if (outcome === "fail") {
-        setEvidence({ state: "error", meta: null, problem: "failed" });
-        if (inputRef.current) { inputRef.current.value = ""; inputRef.current.focus(); }
-        return;
-      }
-      record = { orderId: order.id, shortCode: order.shortCode, version: 1, ...v.value,
-        evidence: evidence.meta!, submittedAt: now, confirmPending: outcome === "interrupted" };
-      if (outcome === "interrupted") {
-        if (saveReport(identity, order, record)) { clearReportDraft(identity, order.id); markInterrupted(); }
-        else setSaveFailed(true);
-        return;
-      }
+    try {
+      await withReportSubmission(() => {
+        let record: ReportRecord;
+        if (mode === "correction") {
+          record = { orderId: order.id, shortCode: order.shortCode, version: (previous?.version ?? 1) + 1, ...v.value,
+            evidence: previous?.evidence ?? { fileName: reportCopy.previousEvidence, mime: "", sizeBytes: 0 }, submittedAt: now, confirmPending: false };
+        } else {
+          if (readReport(scope, order.id) !== null) { markInterrupted(); return; }
+          const outcome = consumeNextUploadResult();
+          if (outcome === "fail") {
+            setEvidence({ state: "error", meta: null, problem: "failed" });
+            if (inputRef.current) { inputRef.current.value = ""; inputRef.current.focus(); }
+            return;
+          }
+          record = { orderId: order.id, shortCode: order.shortCode, version: 1, ...v.value,
+            evidence: evidence.meta!, submittedAt: now, confirmPending: outcome === "interrupted" };
+        }
+        if (!saveReport(scope, order, record)) { setSaveFailed(true); return; }
+        clearReportDraft(scope, order.id);
+        if (record.confirmPending) markInterrupted();
+        else onSubmitted(record);
+      });
+    } catch {
+      setSaveFailed(true);
     }
-    if (saveReport(identity, order, record)) { clearReportDraft(identity, order.id); onSubmitted(record); }
-    else setSaveFailed(true);
   }
   const errorFor = (field: ReportField) => errors.find(item => item.field === field)?.message;
   const uploadBusy = mode === "new" && (evidence.state === "checking" || evidence.state === "uploading");
 
+  const due = formatNtd(order.amountDueSnapshot);
   return <form noValidate data-testid="report-form" data-mode={mode} onSubmit={onSubmit} className="flex flex-col gap-4">
     {errors.length ? <div ref={errorsRef} role="alert" tabIndex={-1} data-testid="report-errors" className="rounded-lg border border-status-danger-fg bg-status-danger-bg p-5 text-status-danger-fg">
       <h3 className="mb-2 text-lg font-bold">{checkoutCopy.errorSummary(errors.length)}</h3>
@@ -126,7 +132,7 @@ export function ReportPaymentForm({ mode, identity, order, now, contactEmail, pr
     {mode === "new" ? <EvidenceUpload {...evidence} fieldError={errorFor("evidence") ?? null} contactEmail={contactEmail} inputRef={inputRef} onSelect={onSelect} onRemove={onRemove} />
       : <p data-testid="report-evidence-kept" className="rounded-md bg-surface p-3">{reportCopy.correctionEvidenceKept}</p>}
     <DateField id="report-paid-on" data-testid="report-paid-on" label={reportCopy.paidOnLabel} hint={reportCopy.paidOnHint} error={errorFor("paidOn")} min={bounds.minDate} max={bounds.today} value={paidOn} onChange={e => { setPaidOn(e.target.value); clearError("paidOn"); }} />
-    <TextField id="report-amount" data-testid="report-amount" label={reportCopy.amountLabel} hint={reportCopy.amountHint(formatNtd(order.amountDueSnapshot))} inputMode="numeric" autoComplete="off" error={errorFor("amount")} value={amount} onChange={e => { setAmount(normalizeDigits(e.target.value).slice(0, 7)); clearError("amount"); }} />
+    <TextField id="report-amount" data-testid="report-amount" label={reportCopy.amountLabel} hint={reportCopy.amountHint(order.kind === "service" ? serviceOrderCopy.amount(due) : due)} inputMode="numeric" autoComplete="off" error={errorFor("amount")} value={amount} onChange={e => { setAmount(normalizeDigits(e.target.value).slice(0, 7)); clearError("amount"); }} />
     {amountDiffers(amount, order.amountDueSnapshot) ? <p data-testid="amount-mismatch" role="status" className="text-sm text-status-warning-fg">{reportCopy.amountMismatch}</p> : null}
     <div className="flex flex-col gap-1.5">
       <label htmlFor="last5" className="font-bold text-fg-strong">{reportCopy.last5Label}</label>

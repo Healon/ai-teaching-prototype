@@ -1,11 +1,13 @@
 "use client";
 
-import { addDaysIso } from '@/lib/clock';
-import { demoApprovalCopy } from '@/lib/copy';
+import { addDaysIso, diffMs } from '@/lib/clock';
+import { CONTACT_EMAIL_DEMO, demoApprovalCopy } from '@/lib/copy';
 import type { GrantDTO, MockMailDTO, OrderDTO, OrderEventDTO, ProtoIdentity, SeedBundle } from '@/lib/data/types';
 import { formatExpiry } from '@/lib/format';
+import { buildServiceConfirmedMail } from '@/lib/rules/service-order';
 import { userIdFor } from '@/lib/identity';
 import { entityKey, readJSON, storage, writeJSON } from './index';
+import { readStoredReport } from './payment-report';
 
 export function ensureSeeded(identity: ProtoIdentity, seed: SeedBundle, injected?: Storage): void {
  const s=storage(injected);
@@ -28,24 +30,62 @@ export function resetDemoData({identity,seed,local,session}: {identity:ProtoIden
  ensureSeeded(identity,seed,localStore??undefined);
 }
 
-export function pendingOrder(identity:ProtoIdentity,injected?:Storage): OrderDTO | undefined {
- return (readJSON<OrderDTO[]>(entityKey(identity,'orders'),injected)??[]).filter(o=>o.userId===userIdFor(identity)&&o.status==='submitted').sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];
+export function pendingOrder(identity: ProtoIdentity, injected?: Storage): OrderDTO | undefined {
+ const userId = userIdFor(identity);
+ const course = (readJSON<OrderDTO[]>(entityKey(identity, 'orders'), injected) ?? [])
+  .filter(order => order.userId === userId && order.status === 'submitted');
+ const service = (readJSON<OrderDTO[]>(entityKey('service', 'orders'), injected) ?? [])
+  .filter(order => order.status === 'submitted')
+  .reverse();
+ const candidates = [...service, ...course].map(order => {
+  const scope = order.kind === 'service' ? 'service' : identity;
+  return { order, report: readStoredReport(scope, order.id, injected) };
+ });
+ return candidates.sort((a, b) => {
+  if (a.report && b.report) {
+   const byReport = diffMs(b.report.submittedAt, a.report.submittedAt) ||
+    (b.report.writePosition ?? 0) - (a.report.writePosition ?? 0);
+   if (byReport) return byReport;
+  } else if (a.report || b.report) {
+   // 種子訂單可能已待核准，但瀏覽器沒有對應的回報紀錄。
+   return a.report ? -1 : 1;
+  }
+  return diffMs(b.order.createdAt, a.order.createdAt);
+ })[0]?.order;
 }
 
-export function simulateAdminApproval(identity:ProtoIdentity,nowIso:string,injected?:Storage): {status:'approved';order:OrderDTO}|{status:'no_pending'} {
- const order=pendingOrder(identity,injected);
- if(!order || !order.courseId) return {status:'no_pending'};
- const approved:OrderDTO={...order,status:'approved',approvedAt:nowIso};
- const orders=readJSON<OrderDTO[]>(entityKey(identity,'orders'),injected)??[];
- const grants=readJSON<GrantDTO[]>(entityKey(identity,'grants'),injected)??[];
- const events=readJSON<OrderEventDTO[]>(entityKey(identity,`events:${order.id}`),injected)??[];
- const mails=readJSON<MockMailDTO[]>(entityKey(identity,'mails'),injected)??[];
- const members=readJSON<SeedBundle['members']>(entityKey(identity,'members'),injected)??[];
- const endsAt=order.durationDaysSnapshot===null?null:addDaysIso(nowIso,order.durationDaysSnapshot);
- const grant:GrantDTO={userId:order.userId,courseId:order.courseId,sourceKind:'order',orderId:order.id,startsAt:nowIso,endsAt};
- writeJSON(entityKey(identity,'orders'),orders.map(o=>o.id===order.id?approved:o),injected);
- writeJSON(entityKey(identity,`events:${order.id}`),[...events,{event:'approved',memberVisibleNote:demoApprovalCopy.body,adminNote:null,reason:null,actorId:'demo-admin',at:nowIso}],injected);
- writeJSON(entityKey(identity,'grants'),[...grants,grant],injected);
- writeJSON(entityKey(identity,'mails'),[...mails,{to:members[0]?.email??order.userId,subject:demoApprovalCopy.subject(order.productTitleSnapshot),bodyBlocks:[demoApprovalCopy.body,formatExpiry({endsAt,now:nowIso})],cta:{label:demoApprovalCopy.cta,href:'/me'},eventType:'approved',at:nowIso}],injected);
- return {status:'approved',order:approved};
+export function readServiceConfirmationMails(email: string | null, injected?: Storage): MockMailDTO[] {
+ if (!email) return [];
+ return (readJSON<MockMailDTO[]>(entityKey('service', 'mails'), injected) ?? []).filter(mail => mail.to === email);
+}
+
+export function simulateAdminApproval(
+ identity: ProtoIdentity, nowIso: string, injected?: Storage, contactEmail = CONTACT_EMAIL_DEMO,
+): { status: 'approved'; order: OrderDTO } | { status: 'no_pending' } {
+ const order = pendingOrder(identity, injected);
+ if (!order || (order.kind !== 'service' && !order.courseId)) return { status: 'no_pending' };
+ const approved = { ...order, status: 'approved' as const, approvedAt: nowIso };
+ const scope = order.kind === 'service' ? 'service' : identity;
+ const orders = readJSON<OrderDTO[]>(entityKey(scope, 'orders'), injected) ?? [];
+ const events = readJSON<OrderEventDTO[]>(entityKey(scope, `events:${order.id}`), injected) ?? [];
+ const mails = readJSON<MockMailDTO[]>(entityKey(scope, 'mails'), injected) ?? [];
+ let mail: MockMailDTO;
+ if (order.kind === 'service') {
+  mail = buildServiceConfirmedMail(order, contactEmail, nowIso);
+ } else {
+  const endsAt = order.durationDaysSnapshot === null ? null : addDaysIso(nowIso, order.durationDaysSnapshot);
+  const grants = readJSON<GrantDTO[]>(entityKey(identity, 'grants'), injected) ?? [];
+  const members = readJSON<SeedBundle['members']>(entityKey(identity, 'members'), injected) ?? [];
+  const grant: GrantDTO = { userId: order.userId, courseId: order.courseId!, sourceKind: 'order', orderId: order.id, startsAt: nowIso, endsAt };
+  writeJSON(entityKey(identity, 'grants'), [...grants, grant], injected);
+  mail = {
+   to: members[0]?.email ?? order.userId, subject: demoApprovalCopy.subject(order.productTitleSnapshot),
+   bodyBlocks: [demoApprovalCopy.body, formatExpiry({ endsAt, now: nowIso })],
+   cta: { label: demoApprovalCopy.cta, href: '/me' }, eventType: 'approved', at: nowIso,
+  };
+ }
+ writeJSON(entityKey(scope, 'orders'), orders.map(row => row.id === order.id ? approved : row), injected);
+ writeJSON(entityKey(scope, `events:${order.id}`), [...events, { event: 'approved', memberVisibleNote: demoApprovalCopy.body, adminNote: null, reason: null, actorId: 'demo-admin', at: nowIso }], injected);
+ writeJSON(entityKey(scope, 'mails'), [...mails, mail], injected);
+ return { status: 'approved', order: approved };
 }

@@ -193,7 +193,7 @@ test('E-P3U-10 面板結果用一次、同頁送出後重開可核准', async ({
   await trigger.click();
   await expect(approve).toBeEnabled();
   await approve.click();
-  await expect(page.getByRole('dialog').getByRole('status')).toHaveText('已模擬核准，課程已開通。');
+  await expect(page.getByRole('dialog').getByRole('status')).toHaveText('已模擬核准，課程已開通。訂單編號：K7Q2M9。');
   await page.reload();
   await expect(page.getByTestId('order-status')).toHaveAttribute('data-view', 'approved');
   await expect(page.getByTestId('order-status')).toContainText('可觀看至');

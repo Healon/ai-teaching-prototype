@@ -37,7 +37,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 1. **先規格後實作**：要改範圍或行為，先看 `spec.md` 與計畫文件是否已決定；沒有決定的事寫成「待決」，不要默默補定。只做業主要求的範圍，不加範圍。
 2. **守門 G-01～G-12 不得繞過**：不得停用、放寬或跳過任何守門與自訂 ESLint 規則；要改規則須同時改測試並向業主說明。完成前跑 `npm run ci`（本機用 `E2E_PORT=3190 npm run ci`）。
-3. **匿名**：講師一律「講師 A／B」；真名、真實站名、公司名、個人 email 不進 git、不進 fixture、不進文件、不進測試。真名只放不進 git 的 `.env.local`。提交前跑 `npm run guards`。
+3. **匿名**：除下列公司公開資料外，真名、個人 email 不進 git、fixture、文件、測試。公司公開資料（業主 2026-12-01 決定）：公司名「仁品創課有限公司／仁品創課」、師資許瀚仁與熊忠磊的姓名、職稱、學經歷與照片、Logo、公司 Email、上課地址、登記地址。示範課程講師槽位 A＝許瀚仁、B＝熊忠磊。匯款帳號號碼不進 repo。提交前跑 `npm run guards`。
 4. **不連真實網路與服務**：不連資料庫、影片、寄信、金流或任何外部 API；不加 Supabase、Resend、Stripe 等套件與環境變數（G-03、G-04）；元件不從網路載字型或資源。
 5. **不放金鑰**：不提交 `.env.local`、token、密碼；repo 只放 `.env.example`。
 6. **不部署、不公開**：不部署 Vercel、不把 repo 改公開、不分享給受測者，除非業主明確同意（見業主硬規則 1）；分享前須先問業主 Vercel 方案、商業使用與保護方式（PC-11）。

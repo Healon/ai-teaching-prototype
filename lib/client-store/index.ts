@@ -21,7 +21,9 @@ export function storage(injected?: Storage): Storage | null {
   }
 }
 
-export function entityKey(identity: ProtoIdentity, entity: string): string {
+export type StorageScope = ProtoIdentity | "service";
+
+export function entityKey(identity: StorageScope, entity: string): string {
   return `${PREFIX}:${identity}:${entity}`;
 }
 

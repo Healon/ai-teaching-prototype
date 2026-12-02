@@ -30,11 +30,12 @@ export function validateCheckoutInput(input: CheckoutInput): CheckoutResult {
 export async function decideCheckoutSubmission(
   data: FormData,
   create: (input: CheckoutInput) => Promise<{ shortCode: string } | null>,
+  unavailable: string = checkoutCopy.productUnavailable,
 ): Promise<({ ok: false } & CheckoutState) | { ok: true; redirectTo: string }> {
   const text = (name: string) => typeof data.get(name) === "string" ? String(data.get(name)) : "";
   const result = validateCheckoutInput({ phone: text("phone"), taxId: text("taxId"), invoiceTitle: text("invoiceTitle"), termsAccepted: data.get("termsAccepted") === "on" });
   if (!result.ok) return { ok: false, errors: result.errors };
   const order = await create(result.value);
-  if (!order) return { ok: false, errors: [], formError: checkoutCopy.productUnavailable };
+  if (!order) return { ok: false, errors: [], formError: unavailable };
   return { ok: true, redirectTo: `/orders/${order.shortCode}` };
 }

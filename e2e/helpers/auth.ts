@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type BrowserContext, type Page } from "@playwright/test";
 import { findForbidden, loadForbiddenStrings, NO_STRINGS_MESSAGE } from "../../ci/anonymity.mjs";
-import { authCopy, SITE_NAME_DEMO } from "../../lib/copy";
+import { companyContent } from "../../fixtures/company";
+import { authCopy } from "../../lib/copy";
 import { hasNoindexHeader, isExternalRequest } from "./guards";
 
 export const DEMO_PASSWORD = "demo-pass-2026";
@@ -46,6 +47,8 @@ export async function openLatestVerifyMail(page: Page) {
   await expect(page.getByTestId("mock-mailbox")).toHaveAttribute("data-ready", "true");
   await page.getByRole("button", { name: authCopy.mail.subject, exact: true }).first().click();
   await expect(page.getByTestId("mail-content")).toContainText(authCopy.mail.validity);
+  await expect(page.getByTestId("mail-content").getByText("寄件人：示範課程網", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("mail-content").locator("footer")).toHaveText(`聯絡信箱：${companyContent.contactEmail}`);
   await page.getByTestId("mail-content").getByRole("link", { name: authCopy.mail.cta, exact: true }).click();
   await expect(page).toHaveURL(/\/auth\/confirm\?token=/);
   return page.url();
@@ -72,7 +75,7 @@ export async function loginWith(page: Page, email: string, password: string) {
 }
 
 export async function assertAuthAxe(page: Page) {
-  await expect(page).toHaveTitle(new RegExp(SITE_NAME_DEMO));
+  await expect(page).toHaveTitle(new RegExp(`${companyContent.shortName}（原型）$`));
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(result.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => `${v.id}: ${v.nodes.map(n => n.target.join(" ")).join(", ")}`), page.url()).toEqual([]);
   const strings = loadForbiddenStrings(process.env, process.cwd());

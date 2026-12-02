@@ -11,7 +11,12 @@ export interface PurchaseStep {
 const stateText: Record<StepState, string> = { done: "已完成", current: "目前步驟", upcoming: "未到" };
 
 /** 招牌元素「購買 4 步驟」（設計計畫 §8.1）：真正的順序，才使用編號。純展示、只吃 props。 */
-export function PurchaseSteps({ steps, label, stacked = false }: { steps: PurchaseStep[]; label: string; stacked?: boolean }) {
+export function PurchaseSteps({ steps, label, stacked = false, prettyDetails = false }: {
+  steps: PurchaseStep[];
+  label: string;
+  stacked?: boolean;
+  prettyDetails?: boolean;
+}) {
   return (
     <ol aria-label={label} className={cx("grid gap-3", !stacked && "md:grid-cols-4")}>
       {steps.map((step, i) => (
@@ -38,7 +43,7 @@ export function PurchaseSteps({ steps, label, stacked = false }: { steps: Purcha
               <span className="sr-only">第 {i + 1} 步：</span>
               {step.title}
             </span>
-            <span className="text-sm text-fg-muted">{step.detail}</span>
+            <span className={cx("text-sm text-fg-muted", prettyDetails && "text-pretty")}>{step.detail}</span>
             <span className="sr-only">（{stateText[step.state]}）</span>
           </span>
         </li>

@@ -1,0 +1,16 @@
+你是 Coco，在 /workspace/jpmaker-build（分支 feat/jpmaker-home，基準 bbd9dad，全部未提交）施工第 4 批小修。繁體中文白話，台北時間。
+
+唯一施工依據：docs/handoff/jpmaker-build-b4/SPEC.md（克勞德寫，業主 12/02 Q1～Q4 決定已整理在第 0 節）。從頭到尾讀完再動手；只做卡上寫的事。另讀 docs/handoff/jpmaker-build-b4/ENV-EXAMPLE-INVENTORY.md、STOP.json（node --test 會讀 .env.example）、ACCEPTANCE.md 第 4 節（截圖清單）。
+
+三件事：ISSUE-05（色帶橫排斷點 md→lg，量測 768～1030 逐 2px，解鎖／未解鎖×亮暗×預設／模擬時間×訪客／王淑芬（示範））、ISSUE-06（四步說明與報價信孤字，text-pretty，不改字）、Q4（服務信兩封主旨站名改「仁品創課」，課程信不動，不改 SITE_NAME_DEMO）。
+
+最重要的硬規則（業主 12/02 Q1，優先於任何舊紀錄或舊 prompt）：
+- **不得讀 `.env.example`（含任何 `.env*` 檔），也不得執行會讀它的步驟。遇到就停：寫 STOP.json（type env-example）並回報。**不得放行、不得繞過、不得改腳本、不得複製或補上該檔、不得用環境變數或旗標讓檢查「略過」。
+- 因此**不要執行** G-04（ci/guard-env.mjs）、G-12 結構檢查（ci/anonymity-grep.mjs）、`npm run guards`、`npm run ci`，也**不要執行** `node --test ci/__tests__/*.test.mjs` 與 `npm test`（其中 1 項會讀 .env.example；等業主決定）。這些在 SUMMARY 一律標「未執行：等業主決定」，不是通過。
+- 任何舊文件（PITFALLS.md、fix2 的 PROGRESS／prompt、b3fix-review prompt）說「守門腳本讀 .env.example 可以／業主已釐清」都是錯的、無效。業主從未同意。
+- 可以個別執行：node ci/guard-deps.mjs、node ci/guard-build-env.mjs、npm run contrast、lint、vitest（npx vitest run）、typecheck、build、e2e（npx playwright test）。順序與副本做法照 SPEC 第 6 節（副本檔案清單排除所有 .env* 檔，且用 grep 確認為 0）。
+- 搜尋檔案內容時一律限定目錄（如 `rg … app components lib tests e2e scripts ci docs`）或用 `git grep -- <路徑>`，不要在 repo 根目錄 `grep -r`（會掃到 .env*）。
+
+其他規則：E2E_PORT=3197、TMPDIR=/workspace/jpmaker-build/tmp-b4、環境 PROTOTYPE=1 PROTO_DEPLOY_TARGET=local NEXT_TELEMETRY_DISABLED=1，子程序 unset CLOUDFLARE_STREAM_API_TOKEN（不印）。3190 的 next-server 不動不殺（它用原樹的 .next，所以 build／e2e 在 tmp-b4/.build 副本跑並用 sha256 證明來源一致）。第一次 next build 若 SecurityFatalError，原樣重跑一次，不要升級、不要 next upgrade、不改 package*.json。不 commit／push／merge／stash／reset／checkout／deploy；不 rm（移走用 mv -n 成 .bak-*）；不裝套件；不讀 ~/.secrets、auth.json、.signing-key.json、.anonymity-strings、.env.collector；不跑 env／printenv／set；不印 token；不寫系統 /tmp；不改 /workspace/proto-main；不動 tmp-b2、tmp-b2r、tmp-b3、tmp-b3r、tmp-b3fix、tmp-b3fixr 與 docs/handoff/jpmaker-build-b2-review/.pwcache、docs/handoff/jpmaker-spec-tmp/**；不得 skip／only／retries／加長 timeout／放寬 guard。HYPERFRAMES_NO_TELEMETRY=1。Q2 核准規則不改。退款說明、/me 不動。新字面除 Q4 主旨外一律不得自行新增；若需要，寫在 DRAFTS 追加並標待業主核定。
+
+交付（SPEC 第 7 節）：docs/handoff/jpmaker-build-b4/SUMMARY.md（第一行 READY_FOR_REVIEW 或 STOP）、PROGRESS.md、screenshots/、踩坑追加 docs/handoff/PITFALLS.md、空檔 DONE。完成後停下，不要開始別的工作。

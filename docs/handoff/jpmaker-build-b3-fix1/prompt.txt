@@ -1,0 +1,9 @@
+你是 Coco，在 /workspace/jpmaker-build（feat/jpmaker-home，基準 bbd9dad，全部未提交）做第 3 批審查後的小修（第 1 輪）。繁體中文白話，台北時間。先讀 docs/handoff/jpmaker-build-b3-review/ISSUES.md 與 SUMMARY.md，禁令同 docs/handoff/jpmaker-build-b3/prompt.txt 的「禁令」節（全部適用；不 commit／push／rm／裝套件／升 Next；不寫系統 /tmp，暫存用 /workspace/jpmaker-build/tmp-b3；e2e 用 3193；不碰 3190 的 next-server；第一次 build 若 SecurityFatalError 直接重跑）。
+
+要修：
+1. ISSUE-01（中）：PrototypeBanner 的 {panel} 插槽包 md:shrink-0 並讓「示範面板」按鈕 whitespace-nowrap，使 proto_host=unlocked 時 1024／1279／1440 按鈕維持一行。修後在解鎖狀態重量 1024／1279／1440／390 的標題行數（不得再出現孤字「範」、右側標籤不斷行、無水平溢出、390 不變），亮暗都要；scripts/screens-services.mjs 補一組解鎖狀態的色帶量測與截圖（存 docs/handoff/jpmaker-build-b3-fix1/screenshots/，檔名 banner-unlocked-<寬度>-<light|dark>.png）。不改任何既有測試斷言。
+2. ISSUE-03（低）：新增單元測試（只新增，不改既有斷言）：用注入的 Storage 驗證服務訂單核准後 grants 不變、信件 eventType 是 service_confirmed、主旨不含「開通」「開始觀看」；並把 service-order-rules.test.ts:26 那個自證的 not.toHaveProperty("grant") 保留但不當成唯一依據（可不動）。
+3. ISSUE-04（低）：信箱改 break-words 或 @ 前 <wbr>（admin/quotes 卡片與模擬信件）；/services#how 步驟說明與 checkoutCopy.demoNotice 的顯示處加 text-pretty，使 1440 與 390 沒有只剩 1 個字的末行（不改字面常數內容）。重拍 390／1440 亮暗相關截圖到 fix1/screenshots/。
+4. ISSUE-02（低）不改程式，在 docs/jpmaker-service-order-notes.md 補一句「同時有課程與服務待核款時示範面板先核准服務訂單，待業主決定」。
+
+再跑完整 E2E_PORT=3193 npm run ci（沿用你上一批的方式；工作樹與 tmp-b3/.build 副本的處理照舊），回報新數字（基準 Vitest 458、node 91、contrast 198、E2E 290 passed / 4 skipped）。交付：docs/handoff/jpmaker-build-b3-fix1/SUMMARY.md（第一行 READY_FOR_OWNER／PASS／STOP）、PROGRESS.md、踩坑追加 docs/handoff/PITFALLS.md；寫空檔 DONE。

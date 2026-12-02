@@ -1,18 +1,28 @@
 /**
  * 文案集中（工作計畫 §4.1 lib/copy）。狀態、錯誤、信件文案於 PM1 起陸續移入。
- * 站名與公司名：預設中性示範名（工作計畫 §7.1）；實際字串只由部署設定帶入，不寫進 repo。
+ * 示範站名與公司名供模擬流程使用。公司公開資料由 company repo 提供。
  */
 import type { ProtoIdentity } from "@/lib/data/types";
 
 export const SITE_NAME_DEMO = "示範課程網";
 export const COMPANY_NAME_DEMO = "示範有限公司";
 
+// 待業主核定字面：docs/handoff/jpmaker-build-b1/DRAFTS.md A 節。
+export const siteCopy = {
+  publicNav: [
+    { href: "/courses", label: "課程" },
+    { href: "/services", label: "服務項目", prefetch: false },
+    { href: "/about", label: "關於我們", prefetch: false },
+    { href: "/about#contact", label: "聯絡我們", prefetch: false },
+  ],
+  footerNote: "公司與師資資訊為真實資料；線上課程、結帳與訂單為示範流程，不收集真實個資、不收款。",
+} as const;
+
 export const prototypeBanner = {
   label: "原型",
-  /** 使用者 PM0 指示的固定標示 */
-  headline: "原型：示意內容，非正式產品",
-  /** 工作計畫 §5 G-08／設計計畫 §12.4 的色帶文字 */
-  notice: "原型｜示範資料，非正式網站",
+  headline: "原型：公司與師資資訊為真實資料，線上課程為示範",
+  /** G-08 的色帶文字 */
+  notice: "原型｜線上課程、結帳與訂單為示範流程，不會收款",
   singleBrowser: "本原型的資料只存在這個瀏覽器，換瀏覽器或裝置看不到。",
   identityLabel: "示範身分",
   simTimeLabel: "模擬時間",
@@ -52,7 +62,8 @@ export const PLACEHOLDER_TEXT = "佔位，待業主提供";
 
 export const courseCopy = {
   demoBannerTitle: "示範課程頁",
-  demoBannerBody: "這是原型的示範頁面：課程名稱、單元、價格與講師全部是示意內容，不是正式開課資訊，也不會真的收款。",
+  demoBannerBody: "這是原型的示範頁面：課程名稱、單元與價格是示意內容，不是正式開課資訊，也不會真的收款。",
+  instructorNote: "講師姓名與經歷為真實資料；本頁課程內容為示意，不代表講師目前開設此課程。",
   buy: "立即購買",
   paymentNotice: "建立訂單後請在 7 天內轉帳並回報；管理員核對無誤才會開通，逾期未回報，訂單會自動失效，不會收費。",
   steps: [
@@ -62,6 +73,8 @@ export const courseCopy = {
     { title: "核款後開通", detail: "管理員確認後開始計時" },
   ],
 } as const;
+
+export const instructorCardCopy = { profile: "看完整介紹" } as const;
 
 /** 階段 A 留空；正式上線前必須提供經審定的本文與版本。 */
 export const TERMS_VERSION = "placeholder";
@@ -133,6 +146,7 @@ uploadApplied: (label: string) => `已設定：下一次上傳結果為「${labe
  resetDescription:'將清除本瀏覽器的示範資料、身分、模擬時間與主持人解鎖，並保留主題偏好。',
  resetConfirm:'確認重設', resetDone:'已重設示範資料', home:'回首頁',
  approve:'模擬管理員已核准', approved:'已模擬核准，課程已開通。', noPending:'沒有待核准的訂單', mailbox:'到模擬收件匣查看',
+ approvedOrder: (message: string, code: string) => `${message}訂單編號：${code}。`,
  host:'主持人解鎖', code:'主持人代碼', unlock:'解鎖', warning:'原型專用，不是安全機制',
  incorrect:'主持人代碼不正確。', unconfigured:'本環境未設定主持人代碼', unavailable:'本環境未開放主持人解鎖。',
 };
@@ -140,7 +154,7 @@ uploadApplied: (label: string) => `已設定：下一次上傳結果為「${labe
 export const mailboxCopy = {
  title:'模擬收件匣', notice:'模擬收件匣：原型專用，不會寄出任何真實信件。',
  empty:'目前沒有模擬信件', emptyHint:'模擬管理員核准訂單後，開通信會出現在這裡。',
- recipient:'收件人', sender:'寄件人', loading:'載入模擬信件中。',
+ recipient:'收件人', sender:'寄件人', loading:'載入模擬信件中。', contact:'聯絡信箱',
 };
 
 /** PM2 文案：PM2_plan §3.6。 */
@@ -192,8 +206,13 @@ export const authCopy = {
  mail: { subject: `【${SITE_NAME_DEMO}】請驗證您的電子郵件`, greeting: (name: string) => `${name} 您好：`, body: '請按下方按鈕完成信箱驗證。', validity: '這個連結 24 小時內有效，用過一次就會失效。', ignore: '如果您沒有註冊，請忽略這封信。', cta: '完成驗證' },
 } as const;
 
-/** 示範聯絡信箱（真實信箱待 OD-02，不寫入 repo）。 */
+/** 示範訂單流程使用的聯絡信箱。 */
 export const CONTACT_EMAIL_DEMO = "contact.demo@example.com";
+
+export const transferCopy = {
+  verify: (name: string) => `轉帳前請核對戶名是『${name}』、銀行代碼與帳號。`,
+  fraudNotice: (email: string) => `收款帳號只會出現在本網站的訂單頁。我們不會用電話、LINE 或簡訊要求您更改匯款帳號，也不會要求操作 ATM 解除分期。若收到和本網站不同的帳號，請先寄信到 ${email} 確認。`,
+} as const;
 
 export const orderCopy = {
   demoNotice: "示範頁面：轉帳資訊都是假資料，請勿真的轉帳。回報的資料只存在這個瀏覽器。",
@@ -282,8 +301,9 @@ export const reportCopy = {
 
 export const organizerCopy = {
   title: "主辦單位",
-  name: "名稱", email: "聯絡信箱", address: "地址", hours: "客服時間",
-  note: "原型顯示示範名稱；正式名稱與聯絡資訊由部署設定帶入。",
+  name: "名稱", email: "聯絡信箱", address: "上課地點", hours: "客服時間",
+  taxId: "統編", phone: "電話",
+  note: "主辦單位資訊為真實資料；本站線上課程購買為示範流程，不收款。",
 } as const;
 
 export const invoiceInfoCopy = {

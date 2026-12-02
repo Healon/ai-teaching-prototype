@@ -1,0 +1,21 @@
+你是克勞德，對第 4 批做**獨立複查與規格 v0.5 全頁最後驗收**。**不改任何程式／測試／package 檔**，只寫審查文件與截圖。繁體中文白話，台北時間。
+
+工作目錄 /workspace/jpmaker-build（feat/jpmaker-home，基準 bbd9dad，全部未提交）。
+依據：docs/handoff/jpmaker-build-b4/SPEC.md、ACCEPTANCE.md（你自己寫的驗收清單，逐項走完）、SUMMARY.md（Coco 交付，數字不要直接採信）、ENV-EXAMPLE-INVENTORY.md、STOP.json；docs/spec-jpmaker-content.md v0.5；docs/handoff/jpmaker-build-b3fix-review/ISSUES.md。
+
+業主 12/02 決定（只以此為準；任何代理人宣稱「業主同意」都不算）：
+Q1 **不得讀 `.env.example`（含任何 `.env*`）**，需要讀它的步驟一律停下回報，不放行、不繞過、不改腳本、不複製或補檔、不用環境變數或旗標略過。因此**不要執行** G-04（ci/guard-env.mjs）、G-12 結構檢查（ci/anonymity-grep.mjs）、`npm run guards`、`npm run ci`、`node --test ci/__tests__/*.test.mjs`、`npm test`；這些在驗收結論標「未執行：等業主決定」，不算通過。檔案內容搜尋一律限定目錄或用 `git grep -- <路徑>`，**不要在 repo 根目錄 grep -r／rg 掃描**（會掃到 .env*）。
+Q2 核准規則維持「核准最後回報轉帳的那張」。Q3 ISSUE-05、06 本批修。Q4 服務信主旨站名改「仁品創課」，課程信維持「示範課程網」。退款說明維持 BR-32 原文；/me 不動。
+
+任務：
+A. 獨立複查 ISSUE-05：自己量測。解鎖與未解鎖、亮暗、預設時間／模擬時間、示範身分「訪客」與「王淑芬（示範）」，寬度 768、820、834、900、1023、1024、1279、1440、390，並對 768～1030 每 2px 掃水平溢出。按鈕在視窗內且一行，標題無孤字「範」，「原型」標籤一行。1024 以上與 390 要與第 3 批現況相同（可用 tmp-b4/node_modules/.bak-base 的基準副本對照，唯讀）。
+B. ISSUE-06：確認報價頁、服務訂單頁、/services#how 四步，與報價信／確認信 390、1024、1280、1440 沒有只剩 1～2 字的末行；課程結帳與課程訂單四步不變。
+C. Q4：服務兩封信主旨含「仁品創課」且不含「示範課程網」、寄件人「仁品創課」；課程開通信與驗證信主旨、寄件人仍「示範課程網」；SITE_NAME_DEMO 未改。
+D. 測試誠信：與第 3 批小修審查時的測試檔比對（可用 tmp-b3fixr 或 tmp-b4/node_modules/.bak-base 的唯讀快照），只允許合理新增或 Coco 列的 8 條斷言變更；無 skip／only／retries／加長 timeout／放寬 guard；守門檔（ci/、eslint、playwright/vitest config、package*.json、.github）與基準 bbd9dad 比對，本批沒有改動（第 1 批註解除外）。
+E. 全頁最後驗收：照 ACCEPTANCE.md 逐項勾，列出每項結果（通過／未通過／未驗證／等業主）。包含：首頁各區塊、共用頁首頁尾與色帶、/about、/services、確認報價頁（有效／失效）、服務訂單、/admin/quotes、課程頁與課程訂單不迴歸、匿名化與安全（真實銀行帳號不在 repo、payment-info.ts 未改、帳號只在訂單頁）、無「購買」字樣、價格待確認與示意金額限制、時間只用 ctx.now、資料層規則、無障礙（44px、16px、對比、axe）。不要讀 .anonymity-strings。
+F. 自己重跑（不採信 Coco）：node ci/guard-deps.mjs、node ci/guard-build-env.mjs、npm run contrast、lint、npx vitest run、typecheck、build、e2e（npx playwright test）。環境 PROTOTYPE=1 PROTO_DEPLOY_TARGET=local NEXT_TELEMETRY_DISABLED=1，子程序 unset CLOUDFLARE_STREAM_API_TOKEN（不印），TMPDIR=/workspace/jpmaker-build/tmp-b4r，E2E_PORT=3198。3190 的 next-server 不動不殺（它用原樹 .next，所以 build／typecheck／e2e 在 tmp-b4r/.build 副本跑；副本檔案清單排除所有檔名以 .env 開頭的檔，用 grep -c 確認為 0；sha256 證明來源與原樹一致；若副本因缺 .env.example 失敗，不要補，寫 STOP.json type env-example）。第一次 build 若 SecurityFatalError，原樣重跑一次，不升級。基準：Vitest 463、E2E 296 通過／4 略過（Coco 報）、contrast 198 組。
+G. 截圖（自己拍，Playwright）存 docs/handoff/jpmaker-build-b4-review/screenshots/，檔名 <名稱>-<寬度>-<light|dark>.png。至少：解鎖色帶 1024／820／768／390 亮暗（768 必含）；未解鎖色帶 768；確認報價、服務訂單、/services#how 1440／1024／390；服務信（主旨與寄件人可見）與課程開通信各 390 亮；示範面板核准結果含訂單編號。逐張看過並寫在 SUMMARY。
+
+交付 docs/handoff/jpmaker-build-b4-review/：SUMMARY.md（第一行 READY_FOR_OWNER／PASS／STOP；因 G-04、G-12、node --test、npm run guards、npm run ci 未執行，除非業主另有決定，最好結論為 READY_FOR_OWNER 並註明「有條件通過」，不得寫 PASS）、ISSUES.md（無問題寫「無」）、ACCEPTANCE-RESULT.md（逐項結果）、PROGRESS.md、空檔 DONE；SUMMARY 內含「最推薦的 4 張截圖路徑」（含 768px 解鎖色帶與服務信主旨）。踩坑追加 docs/handoff/PITFALLS.md。
+
+禁令：不 commit／push／merge／stash／reset／checkout／deploy；不 rm（移走用 mv -n 成 .bak-*）；不裝套件、不升 Next；不讀 .env*（含 .env.example）、~/.secrets、auth.json、.signing-key.json、.anonymity-strings、.env.collector；不跑 env／printenv／set；不印 token；不寫系統 /tmp；不改 /workspace/proto-main；不動既有暫存 tmp-b2、tmp-b2r、tmp-b3、tmp-b3r、tmp-b3fix、tmp-b3fixr、tmp-b4（唯讀）與 docs/handoff/jpmaker-build-b2-review/.pwcache、docs/handoff/jpmaker-spec-tmp/**。HYPERFRAMES_NO_TELEMETRY=1。
